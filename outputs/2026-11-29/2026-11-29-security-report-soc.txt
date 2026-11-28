@@ -1,0 +1,58 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-11-29 08:30 JST
+調査期間: 2026-11-28 07:00 〜 2026-11-29 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 4: SOC推奨情報
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【高優先度】
+------------------------------------------------------------
+SOC-2026-11-29-001 [high] Hex.pm 自己ホスト運用者は CVE-2026-129514 を修正・依存整合性を点検（hex.pm 本体はホスト側修正済・実悪用確認）
+------------------------------------------------------------
+対象: Hex.pm（Elixir/Erlang パッケージレジストリ・hexpm サーバコード）
+【概要】
+hexpm サーバコードの CVE-2026-129514（CVSS 10.0）が実悪用され、本番サーバ 6 台で OS コマンドが実行された（単発・ホスト側修正済）。Hex クライアント側に脆弱性はないが、自己ホストのレジストリを運用する組織は修正版へ更新が必要。依存取得の整合性・不審なパッケージ改ざんを点検する。
+【推奨アクション】
+['自己ホストの Hex/hexpm レジストリを修正版へ更新', 'Elixir/Erlang 依存の取得整合性と改ざんを点検（CVE-2026-124283/133555/130411 の関連ライブラリ更新も確認）', 'hexpm サーバの不審な OS コマンド実行ログを点検']
+【監視】
+自己ホスト hexpm サーバの不審な OS コマンド実行・レジストリ改ざん。
+参照: https://thehackernews.com/2026/11/hackers-exploited-cvss-100-hexpm-rce.html (The Hacker News)
+------------------------------------------------------------
+SOC-2026-11-29-002 [high] Azure API Management Classic 利用組織は資格情報をローテーション（実悪用の疑い・CVE 未採番・Microsoft が 11-19 遮断）
+------------------------------------------------------------
+対象: Microsoft Azure API Management（Classic 層）
+【概要】
+Azure APIM Classic の脆弱性で、アクセストークン・秘密情報・named values が能動的に探索された（NSM 開示）。Microsoft は 11-19 に遮断・11-21 にローテーション指針を公開。v2 層は影響なし。CVE は未採番。APIM Classic に保存した資格情報をローテーションする。
+【推奨アクション】
+['APIM Classic インスタンスの保存秘密情報・named values をローテーション', 'APIM への異常なトークン/秘密情報アクセスを点検', '可能なら v2 層への移行を検討']
+【監視】
+APIM Classic への異常な秘密情報・named values アクセス。
+参照: https://thehackernews.com/2026/11/microsoft-fixes-azure-api-management.html (The Hacker News)
+------------------------------------------------------------
+SOC-2026-11-29-003 [high] VMware vCenter を緊急更新（CVE-2026-123890 実悪用・既 KEV／新規 CVE-2026-123903 9.8）し vmdir 露出を点検
+------------------------------------------------------------
+対象: VMware vCenter（VMware Directory Service）
+【概要】
+vCenter の認証回避 CVE-2026-123890（9.8）が中国系 Armory Castle にゼロデイ実悪用され管理者奪取・SSO 管理者作成・DB 窃取に至った（既 KEV）。別個の CVE-2026-123903（9.8・vmdir・Broadcom は実悪用言及なし）も公開。即時更新が必要。
+【推奨アクション】
+['vCenter を修正版へ更新', 'vCenter 管理面をインターネット非公開化し侵害痕跡（不審な管理者/SSO 作成）を点検', 'CVE-2026-123890 の既知 TTP（BONESAW 等）に照らしログを精査']
+【監視】
+vCenter への未認証アクセス・新規管理者/SSO 管理者作成・LMDB 窃取の痕跡。
+参照: https://thehackernews.com/2026/11/vmware-vcenter-hit-by-another-critical.html (The Hacker News)
+【中優先度】
+------------------------------------------------------------
+SOC-2026-11-29-004 [medium] 既 KEV の実悪用に期限内対処（Confluence 90436・PeopleSoft 35273・Mr_Rot13 41940）・Java/Cacti/Citrix も対処
+------------------------------------------------------------
+対象: Atlassian Confluence／Oracle PeopleSoft／OpenJDK／Cacti／Citrix NetScaler
+【概要】
+Rapid7 が Confluence Data Center（CVE-2026-90436・既 KEV）と N-able N-central の実悪用を検知。PeopleSoft（ShinyHunters）・Mr_Rot13（CVE-2026-41940）も既 KEV で実悪用継続。Java4Shell（CVE-2026-114938・実悪用観測報告なし）・Cacti（CVE 未採番・PoC）・Citrix NetScaler も対処を要する。
+【推奨アクション】
+['既 KEV CVE（Confluence 90436・PeopleSoft 35273・Mr_Rot13 41940）を期限内に対処し侵害痕跡を点検', 'Java（OpenJDK/Oracle Java）を Java4Shell 修正版へ更新・Cacti の guest を無効化', 'Citrix NetScaler ADC/Gateway をベンダー勧告に従い更新']
+【監視】
+Confluence/PeopleSoft/NetScaler の既知 Web シェル・異常セッション、Cacti guest 経由の不審リクエスト。
+参照: https://www.rapid7.com/blog/post/etr-rapid7-detected-exploitation-of-cve-2026-90436-against-atlassian-confluence-data-center-n-able-n-central-also-exploited (Rapid7)
+参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【低優先度】 なし
+【除外】
+  - なし
