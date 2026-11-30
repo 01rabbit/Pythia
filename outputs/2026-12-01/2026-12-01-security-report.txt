@@ -1,0 +1,257 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-01 08:30 JST
+調査期間: 2026-11-30 07:00 〜 2026-12-01 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 1: AI攻撃動向
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【本編】
+ なし
+【参考B】 なし
+【参考A】 なし
+【除外】
+  - なし
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 2: ゼロデイ・セキュリティトレンド
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】 なし
+【APT活動-本編】 なし
+【APT活動-注目動向】 なし
+【注目CVE（リスト外）】
+------------------------------------------------------------
+CVE-2026-61500 [9] Rejetto HTTP File Server (HFS)（暗号学的に脆弱な PRNG・管理セッション偽造→RCE）
+------------------------------------------------------------
+対象: Rejetto / HFS 3.0.0〜3.2.0（修正版 3.2.1）
+KEV 追加: 2026-11-30（FCEB 期限 2026-12-03）
+評点: CVSS v3 9.8 / CVSS v4 9.3
+【概要】
+CISA は 2026-11-30、Rejetto HFS（HTTP File Server）3.0.0〜3.2.0 の暗号学的に脆弱な擬似乱数生成（Math.random 由来のセッション署名鍵）CVE-2026-61500 を実悪用を根拠に KEV へ追加した（期限 12-03）。ログイン応答に含まれる予測可能値からセッション Cookie 署名鍵を復元し、管理者セッションを偽造、server_code 設定機能で任意コードを実行できる。VulnCheck Canary が 2026-10-01 から実悪用（主にスキャン/探索）を観測し約 100 の露出インスタンスを確認、本脆弱性は AI 支援で発見されたと報じられている。修正版 3.2.1 への即時更新が必要。本リポジトリでは発行済み予報が無いため遡及発行はせず、観測（kev_listed）として記録する（的中判定は検証ステージ 04 が担当・verified_outcome は書き込まない＝行動原則4）。
+【一時緩和】
+  - HFS を 3.2.1 以降へ更新し、管理面をインターネット非公開化する。異常な管理者ログイン・server_code 変更の痕跡を点検する。
+【TTP】
+  - T1190 (initial-access): VulnCheck Canary が 2026-10-01 から実悪用（スキャン/探索）を観測、CISA が 2026-11-30 に実悪用を根拠に KEV 追加。ログイン応答の予測可能値からセッション署名鍵を復元し管理者セッション Cookie を偽造→server_code で任意コード実行
+【IOC】IP: なし / ファイル: なし
+【監視】HFS の管理者セッションの不審な確立、server_code の変更、未知 IP からの管理操作の痕跡。
+  参照: https://www.securityweek.com/exploitation-hits-rejetto-hfs-vulnerability-discovered-by-ai (SecurityWeek)
+  参照: https://github.com/rejetto/hfs/releases/tag/v3.2.1 (GitHub (rejetto/hfs))
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+CVE-2026-125160 [7] TYPO3 CMS（エラーメッセージからの情報漏えい・アップロードパス/公開 URL の特定）
+------------------------------------------------------------
+対象: TYPO3 / TYPO3 Core（勧告 SA-2026-029 の対象版・修正版へ更新）
+KEV 追加: 2026-11-30（FCEB 期限 2026-12-14）
+評点: CVSS v3 6.3
+【概要】
+CISA は 2026-11-30、TYPO3 CMS の情報漏えい脆弱性 CVE-2026-125160（CVSS 6.3）を実悪用を根拠に KEV へ追加した（期限 12-14）。未認証リモート攻撃者が、機微情報を含むエラーメッセージの生成を通じてアップロード格納パスや攻撃者アップロードファイルの公開 URL を特定でき、特定構成下では XSS に連鎖し得る。TYPO3 勧告 SA-2026-029 の修正版への更新が必要。発行済み予報が無いため遡及発行はせず観測（kev_listed）として記録する（行動原則4）。
+【一時緩和】
+  - TYPO3 Core を SA-2026-029 の修正版へ更新する。詳細エラーメッセージの本番無効化・アップロード経路のアクセス制御を点検する。
+【TTP】
+  - T1190 (initial-access): CISA が 2026-11-30 に実悪用を根拠に KEV 追加。未認証リモートでエラーメッセージからアップロード格納パス・攻撃者アップロードファイルの公開 URL を特定可能、構成次第で XSS に連鎖
+【IOC】IP: なし / ファイル: なし
+【監視】未認証リクエストによる詳細エラー誘発、アップロード格納パスの探索、XSS 連鎖の痕跡。
+  参照: https://news.typo3.com/security/advisory/typo3-core-sa-2026-029 (TYPO3 Security Team)
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【動向・トレンド】
+------------------------------------------------------------
+TREND-2026-12-01-001 CISA KEV に 2 件追加 — Rejetto HFS CVE-2026-61500（AI 発見・実悪用 RCE・期限 12-03）と TYPO3 CMS CVE-2026-125160（情報漏えい・期限 12-14）
+------------------------------------------------------------
+本窓（11-30 07:00〜12-01 07:00 JST）で CISA は KEV カタログ（2026.11.30 版）へ 2 件を追加した。Rejetto HFS CVE-2026-61500 は暗号学的に脆弱な PRNG により管理者セッションを偽造し server_code 経由で RCE に至る重大脆弱性（CVSS 9.3/9.8）で、VulnCheck が 2026-10-01 から実悪用を観測・約 100 の露出インスタンスを確認、AI 支援で発見されたと報じられている（期限 12-03 の短期限）。TYPO3 CMS CVE-2026-125160 は未認証でアップロードパス/公開 URL を特定できる情報漏えい（CVSS 6.3・期限 12-14）。いずれも既に KEV 収載済のため新規 E1 予報の対象ではなく、観測（kev_listed）として記録する。HFS は 3.2.1 へ、TYPO3 は SA-2026-029 の修正版へ即時更新する。
+  参照: https://www.securityweek.com/exploitation-hits-rejetto-hfs-vulnerability-discovered-by-ai (SecurityWeek)
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+TREND-2026-12-01-002 Erlang/OTP の TLS 1.3 サーバなりすまし CVE-2026-89422（Critical・CVSS4.0 9.3）— 開示段階・確証ある実悪用の報告なし
+------------------------------------------------------------
+The Hacker News（本窓 RSS）が Erlang/OTP の ssl アプリの重大な TLS 脆弱性 CVE-2026-89422 を報じた。TLS 1.3 のクライアント接続に応答するピアが本来のサーバになりすませる認証欠如で、ssl:connect を用いる Erlang/OTP 利用アプリ（httpc 経由の HTTPS 含む）が既定で影響を受ける。影響版は OTP 22.2〜（27.3.4.18／28.5.0.7／29.1.1 未満）。TLS 1.3 を維持したまま緩和する設定は無く更新が必要。ただし本件は開示/勧告であり確証ある in-the-wild 実悪用の報告は無く、CVE 採番済・KEV 未収載のため E1 条件を満たさない。Erlang/OTP を修正版へ更新する。
+  参照: https://thehackernews.com/2026/11/critical-erlangotp-tls-flaw-could-let.html (The Hacker News)
+------------------------------------------------------------
+TREND-2026-12-01-003 攻撃的 AI ツール/AI 支援マルウェアの動向（Section 1 相当）— ThreatBook が悪用されたオープンソース版 CyberStrikeAI を停止・AI で高額標的を選ぶ Android バンキングマルウェア
+------------------------------------------------------------
+本窓の RSS には AI 攻撃の動向が複数現れた。(1) ThreatBook は、攻撃者が攻撃自動化に悪用したことを受けオープンソース版の攻撃エージェント『CyberStrikeAI』を停止した。(2) 182 の銀行を標的とする Android マルウェアが、AI を用いて最も資金を持つ被害者を選別すると報じられた。(3) Qi An Xin XLab が、世界の Android TV ボックスを悪用して収益化する GreedyRat ボットネットを詳報。これらは観測・ベースライン・予報の入力層ではなく AI 攻撃動向/トレンドの文脈として記録する。自動化・AI 支援型攻撃の実運用化が進んでおり、露出資産の継続点検と迅速なパッチ運用の重要度が増している。
+  参照: https://thehackernews.com/2026/11/threatbook-kills-open-source-version-of.html (The Hacker News)
+  参照: https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html (The Hacker News)
+------------------------------------------------------------
+TREND-2026-12-01-004 米当局が Drupal/GeoServer の既 KEV 脆弱性悪用に注意喚起（継続）・新規のベンダー勧告（RealVNC RCE・libexpat DoS・NVIDIA Jetson・RubyGems〈修正済〉）
+------------------------------------------------------------
+本窓では、米当局（CISA）が Drupal および GeoServer の脆弱性悪用への注意喚起を出した（Security NEXT が報道・いずれも既 KEV 収載済の CVE-2026-120705／129243／136716 等）。あわせて RealVNC の深刻な RCE 脆弱性、XML パーサ libexpat の DoS、NVIDIA Jetson Linux/IGX OS の複数脆弱性のベンダー勧告、および RubyGems の重大な権限昇格欠陥（修正済・実悪用報告なし）が報じられた。既 KEV は期限内対処を継続し、各ベンダー勧告は該当資産を更新する。
+  参照: https://www.security-next.com/193502 (Security NEXT)
+  参照: https://www.security-next.com/193514 (Security NEXT)
+【攻撃予報】 本日の新規予報なし。forecaster/forecasts/daily を参照
+【除外】
+  - なし
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 3: 製品別CVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】 なし
+【本編】 なし
+【参考A（国内）】 なし
+【参考B（国際先行）】 なし
+【除外サマリー】 46 件（CVSS 9.0 以上の新規公開・EUVD 窓内該当分を含む。窓内に悪用・KEV の報告無し）
+  - CVE-2026-138355 A vulnerability has been found in D-Link R95 1.04B04Beta. This impacts the function SetTri (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138361 A security vulnerability has been detected in D-Link R18 1.20.B01. This issue affects the  (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138362 A vulnerability was detected in D-Link R18 A1 1.20.B01. Impacted is the function GetDevice (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138365 A vulnerability was found in D-Link R18 A1 1.20.B01. This affects the function is_session_ (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138366 A vulnerability was determined in D-Link R18 A1 1.20.B01. This impacts the function GetDev (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138391 A vulnerability has been found in D-Link DI-8100 16.07.26A1. Affected by this issue is the (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138407 A vulnerability has been found in Beetel 777VR1 Broadband Router 01.00.09/01.00.09_55. Thi (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138417 A vulnerability was determined in Tenda AX9 22.03.01.46. This issue affects the function s (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138424 A vulnerability has been found in TOTOLINK N350RT 9.3.5u.6466/9.3.5u.6468. Affected by thi (CVSS 10.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-137180 Breeze is an open source IT platform combining remote monitoring and management, professio (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-138354 A flaw has been found in Tenda AC6 15.03.05.19. This affects the function GetValue in the  (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138357 A vulnerability was determined in D-Link DMS-3130 and DXS-3130 1.20.P006. Affected by this (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138358 A vulnerability was identified in D-Link DMS-3130 and DXS-3130 1.20.P006. Affected by this (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138392 A vulnerability was found in Tenda CP3 Pro 27.5.52.101. This affects the function CNetApp: (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138416 A vulnerability was found in D-Link R15 1.22.01. This vulnerability affects the function s (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138445 Umami through 3.5.0 contains an sql injection vulnerability that allows share token holder (CVSS 9.9) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2023-54425 Kedacom Phoenix surveillance platform streaming media server through 1R2SP8Fix5L contains  (CVSS 9.8) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-127148 The CmpChannelMgr and CmpChannelMgrEmbedded components of the CODESYS Control runtime syst (CVSS 9.8) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（info@cert.vde.com 採番）。
+  - CVE-2026-137018 Enclave OS Mini is a Rust-based runtime for confidential applications inside Intel SGX enc (CVSS 9.8) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-137903 Improper neutralization of special elements used in an SQL command ('SQL injection') vulne (CVSS 9.8) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（iletisim@usom.gov.tr 採番）。
+  - CVE-2026-138670 A weakness has been identified in TOTOLINK X6000R up to 9.4.0cu.1458_B20250708. The impact (CVSS 9.8) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-126628 Missing Authentication for Critical Function vulnerability in Apache Unomi. This issue aff (CVSS 9.3) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security@apache.org 採番）。
+  - CVE-2026-137189 Jupyter MCP Server is a Model Context Protocol server for Jupyter. Prior to 2.1.3, Managem (CVSS 9.3) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-80278 The Bluetooth connection is secured by a secret retrieved from Elecq’s cloud platform. Due (CVSS 9.3) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（csirt@divd.nl 採番）。
+  - CVE-2026-80279 Due to missing authorization on Elecq’s cloud platform, the PIN code of a charging station (CVSS 9.3) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（csirt@divd.nl 採番）。
+  - CVE-2026-80304 The EYE-SV600 (EyeM4 logger) web management interface uses an HMAC-based request authentic (CVSS 9.3) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（csirt@divd.nl 採番）。
+  - CVE-2026-119224 A stack-based buffer overflow in the embedded web server of Reprise Software Reprise Licen (CVSS 9.2) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（psirt@thalesgroup.com 採番）。
+  - CVE-2026-127071 The affected products contain a use-after-free vulnerability in the WebSocket handling of  (CVSS 9.2) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（info@cert.vde.com 採番）。
+  - CVE-2026-137199 cross-spawn is a cross-platform solution for Node.js spawn and spawnSync. Prior to 6.0.7 a (CVSS 9.2) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-139872 Armatiek XSLWeb through 4.2.0 contains a path traversal vulnerability in the unzip XPath e (CVSS 9.2) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-137019 Enclave OS Mini is a Rust-based runtime for confidential applications inside Intel SGX enc (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-137179 arduino-esp32 is an Arduino core for the ESP32, ESP32-S2, ESP32-S3, ESP32-C3, ESP32-C6 and (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-137182 Tinyauth is an authentication and authorization server. From 5.0.5 until 5.2.0, the /api/a (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-138356 A vulnerability was found in D-Link DMS-3130 and DXS-3130 1.20.P006. Affected is an unknow (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-138436 A vulnerability was identified in TRENDnet TEW-824DRU 1.00b18. Affected by this issue is s (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-139877 mysql2 before 3.25.0 contains an sql injection vulnerability in Connection.format() and Co (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-81068 Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains an I (CVSS 9.1) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security_alert@emc.com 採番）。
+  - CVE-2026-116770 The Host Group Updater, a standalone tool available with Secure Access prior to 14.10, has (CVSS 9.0) … 窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（SecurityResponse@netmotionsoftware.com 採番）。
+  - CVE-2026-134019 PyTables: Remote code execution via auto-unpickled HDF5 attributes (EUVD-2026-134175・CVSS 9.8) … EUVD-only（NVD 未反映・GitHub_M 採番）。窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - CVE-2026-94565 NukeViet CMS: Unauthenticated Stored XSS in the Contact Module (EUVD-2026-131735・CVSS 9.3) … EUVD-only（NVD 未反映・GitHub_M 採番）。窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - CVE-2026-94567 NukeViet CMS: Stored XSS via internal DTD entities in SVG uploads (EUVD-2026-131741・CVSS 9.3) … EUVD-only（NVD 未反映・GitHub_M 採番）。窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - CVE-2026-135388 Pion DTLS: DTLS handshake signature scheme confusion allows peer impersonation (EUVD-2026-134203・CVSS 9.1) … EUVD-only（NVD 未反映・GitHub_M 採番）。窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - CVE-2026-140004 websocket-driver is a WebSocket protocol handler with pluggable input and output (EUVD-2026-139727・CVSS 9.1) … EUVD-only（NVD 未反映・GitHub_M 採番）。窓内（11-30 07:00〜12-01 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - CVE-2026-120705 GeoServer（既 KEV・CVE-2026-129243 と対・11-27/28 収載済・既報） … GeoServer CVE-2026-120705（未認証任意ファイル読み取り）・CVE-2026-129243（不正認可）: いずれも 11-27/11-28 に KEV 収載済の既報 CVE。本窓では EUVD が再掲し、CISA が Drupal/GeoServer の既 KEV 悪用に注意喚起を継続。新規事象ではないため観測化せずトレンド/注意喚起として記録。
+  - CVE-2026-89422 Erlang/OTP（ssl アプリ・TLS 1.3・実悪用の報告なし） … Erlang/OTP CVE-2026-89422（TLS 1.3 サーバなりすまし・Critical・CVSS4.0 9.3）: The Hacker News が本窓で報道したが、開示/勧告段階であり確証ある in-the-wild 実悪用の報告は無い・KEV 未収載。CVE 採番済だが実悪用の第三者確認が無く E1 条件を満たさない。トレンド/SOC で記録し更新を推奨。
+  - (CVE未採番)  … RubyGems の重大な権限昇格欠陥（任意の gem 公開者がレジストリ上でコード実行可能だった）: The Hacker News が報道したが既に修正済で確証ある in-the-wild 実悪用の報告は無い・KEV 未収載・CVE は公開要約で未確認。E1 条件を満たさない。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 4: SOC推奨情報
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【高優先度】
+------------------------------------------------------------
+SOC-2026-12-01-001 [high] Rejetto HFS を 3.2.1 以降へ即時更新し管理面を非公開化（CVE-2026-61500・実悪用・KEV 期限 12-03）
+------------------------------------------------------------
+対象: Rejetto HTTP File Server (HFS) 3.0.0〜3.2.0
+【概要】
+Rejetto HFS の弱 PRNG による管理者セッション偽造→RCE（CVE-2026-61500・CVSS 9.3/9.8）が実悪用下にあり CISA が KEV 収載（期限 12-03）。修正版 3.2.1 への即時更新と管理面の非公開化が必要。
+【推奨アクション】
+['HFS を 3.2.1 以降へ更新（期限 12-03）', 'HFS 管理面をインターネット非公開化しアクセス元を限定', '不審な管理者ログイン・server_code 変更の痕跡を点検']
+【監視】
+HFS 管理者セッションの不審確立・server_code 変更・未知 IP からの管理操作。
+参照: https://www.securityweek.com/exploitation-hits-rejetto-hfs-vulnerability-discovered-by-ai (SecurityWeek)
+参照: https://github.com/rejetto/hfs/releases/tag/v3.2.1 (GitHub (rejetto/hfs))
+------------------------------------------------------------
+SOC-2026-12-01-004 [high] 既 KEV（Drupal/GeoServer 等）の期限内対処と新規ベンダー勧告（RealVNC/libexpat/NVIDIA Jetson）への対応
+------------------------------------------------------------
+対象: Drupal／GeoServer（既 KEV）／RealVNC／libexpat／NVIDIA Jetson Linux・IGX OS
+【概要】
+米当局が Drupal/GeoServer の既 KEV 脆弱性（CVE-2026-120705／129243／136716 等）悪用に注意喚起を継続。あわせて RealVNC の深刻な RCE、libexpat の DoS、NVIDIA Jetson Linux/IGX OS の複数脆弱性の勧告が出ている。既 KEV は期限内対処、各ベンダー勧告は該当資産を更新する。
+【推奨アクション】
+['Drupal/GeoServer の既 KEV CVE を期限内に対処し侵害痕跡を点検', 'RealVNC を修正版へ更新し露出を限定', 'libexpat 依存ソフト・NVIDIA Jetson Linux/IGX OS を勧告に従い更新']
+【監視】
+Drupal/GeoServer への未認証悪用痕跡・RealVNC への不審接続・Jetson 機器の異常。
+参照: https://www.security-next.com/193502 (Security NEXT)
+参照: https://www.security-next.com/193514 (Security NEXT)
+【中優先度】
+------------------------------------------------------------
+SOC-2026-12-01-002 [medium] TYPO3 Core を SA-2026-029 の修正版へ更新（CVE-2026-125160・情報漏えい・KEV 期限 12-14）
+------------------------------------------------------------
+対象: TYPO3 CMS（Core）
+【概要】
+TYPO3 CMS の情報漏えい CVE-2026-125160（CVSS 6.3）が実悪用下にあり CISA が KEV 収載（期限 12-14）。未認証でアップロードパス/公開 URL を特定でき構成次第で XSS に連鎖。SA-2026-029 の修正版へ更新する。
+【推奨アクション】
+['TYPO3 Core を SA-2026-029 の修正版へ更新（期限 12-14）', '本番環境の詳細エラーメッセージ表示を無効化', 'アップロード格納先のアクセス制御・公開範囲を点検']
+【監視】
+未認証リクエストによる詳細エラー誘発・アップロードパス探索・XSS 連鎖の痕跡。
+参照: https://news.typo3.com/security/advisory/typo3-core-sa-2026-029 (TYPO3 Security Team)
+------------------------------------------------------------
+SOC-2026-12-01-003 [medium] Erlang/OTP を修正版へ更新（CVE-2026-89422・TLS 1.3 サーバなりすまし・Critical・実悪用報告なし）
+------------------------------------------------------------
+対象: Erlang/OTP（ssl アプリ・httpc 等）
+【概要】
+Erlang/OTP の ssl アプリの TLS 1.3 サーバなりすまし CVE-2026-89422 は、ssl:connect 利用アプリ（httpc 経由 HTTPS 含む）が既定で影響を受ける。実悪用の報告は無いが設定での緩和ができないため更新が必要。影響版 OTP 22.2〜（27.3.4.18／28.5.0.7／29.1.1 未満）。
+【推奨アクション】
+['Erlang/OTP を OTP 27.3.4.18／28.5.0.7／29.1.1 以降へ更新', 'Erlang/OTP 製アプリの外部 TLS 接続の依存関係を棚卸し', '実悪用・PoC の続報を注視']
+【監視】
+Erlang/OTP 製サービスへの TLS 1.3 接続の異常・中間者の兆候。
+参照: https://thehackernews.com/2026/11/critical-erlangotp-tls-flaw-could-let.html (The Hacker News)
+【低優先度】 なし
+【除外】
+  - なし
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【攻撃基盤プロファイル】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-01
+状態: 対象のIoCなし / 指標 0件（補強 0 / スキップ 0 / 解析不能 0）/ 照会 0回（成功 0 / データなし 0 / 失敗 0）
+※ すべて公開データベースへの受動照会である。IoC の指す IP・ドメインへは接続していない。
+※ 取得時刻は照会した時点であり、攻撃が行われた時点の状態ではない。
+※ 要約はスクリプトが応答から機械的に作ったもので、推測は含まない。インフラの類似だけで帰属しない。
+
+（本日、補強の対象となる IoC はありません）
+
+攻撃基盤プロファイル — 補強0件 / スキップ0件 / 解析不能0件
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【周辺諸国動向】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-01
+走査: 候補 98件 / ゲート対象 1件 / 処理済 1件 / 未処理 0件（状態: ok）
+※ 国への該当は『記事がその国に言及している』ことを示すだけで、攻撃の主体を意味しない。
+※ 事実は出典番号付きで記し、推測は『（推測）』と確度を付けて分けている。
+
+■ 中国（CN）
+
+（本日の該当なし）
+
+■ ロシア（RU）
+
+（本日の該当なし）
+
+■ 北朝鮮（KP） [primary]
+
+------------------------------------------------------------
+[nbr-2026-12-01-001] 北朝鮮の金正恩が列車で訪中の見通しと韓国情報機関が評価（Yonhap 報道・事前/単一ソース）
+------------------------------------------------------------
+
+区分: 地政学（非サイバー情勢）
+国との関係: 当該国に所在する組織・当該国の政策
+原題: (URGENT) N. Korea's Kim set to head for China later Mon. via train: spy agency（言語: en）
+
+【事実】
+・聯合ニュース（Yonhap・英語版）は 2026-11-30、韓国の情報機関（国家情報院）の見立てとして、北朝鮮の金正恩総書記が同日（月曜）遅くに列車で中国へ向かう見通しだと報じた。 [1]
+
+【評価】
+（推測）金正恩の訪中が実現すれば、制裁下の北朝鮮と中国の戦略的連携強化を示す外交シグナルとなり得る。ただし本件は単一ソース（Yonhap が国家情報院の見立てを引用）かつ事前・未確認情報であり、訪問の実施・目的・時期は確定していない。サイバー事象ではないが、両国の戦略的連携は周辺諸国のサイバー・情報活動の方針理解の文脈として記録する。（確度: 低）
+
+【非サイバー情勢との関連: 国家戦略】
+事実: 北朝鮮の最高指導者の訪中という二国間外交（中朝関係）に関する国家情報院の評価報道。 [1]
+（推測）中朝の戦略的連携は、サイバー・情報活動の協調や制裁回避の資金調達にも波及し得る安全保障上の文脈として位置づけられる。（確度: 低）
+
+【出典の評価】
+一次情報: いいえ / 独立した情報源: 1件 / 国営メディア等の政府系: いいえ
+注意: Yonhap（韓国の半官通信社）が国家情報院（韓国情報機関）の見立てを引用した単一ソースの事前情報。独立した裏付けは無く、訪問の実施は未確認。
+
+【参照】
+[1] https://en.yna.co.kr/view/AEN20261130006800320（Yonhap News (EN) / 報道 / en）
+
+■ 韓国（KR）
+
+（本日の該当なし）
+
+■ 台湾（TW）
+
+（本日の該当なし）
+
+周辺諸国動向 — サイバー関連活動0件 / 政策・法制0件 / 組織0件 / サイバーセキュリティ関連企業0件 / 地政学（非サイバー情勢）1件 / 除外0件

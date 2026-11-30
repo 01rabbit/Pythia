@@ -1,0 +1,72 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-01 08:30 JST
+調査期間: 2026-11-30 07:00 〜 2026-12-01 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 2: ゼロデイ・セキュリティトレンド
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】 なし
+【APT活動-本編】 なし
+【APT活動-注目動向】 なし
+【注目CVE（リスト外）】
+------------------------------------------------------------
+CVE-2026-61500 [9] Rejetto HTTP File Server (HFS)（暗号学的に脆弱な PRNG・管理セッション偽造→RCE）
+------------------------------------------------------------
+対象: Rejetto / HFS 3.0.0〜3.2.0（修正版 3.2.1）
+KEV 追加: 2026-11-30（FCEB 期限 2026-12-03）
+評点: CVSS v3 9.8 / CVSS v4 9.3
+【概要】
+CISA は 2026-11-30、Rejetto HFS（HTTP File Server）3.0.0〜3.2.0 の暗号学的に脆弱な擬似乱数生成（Math.random 由来のセッション署名鍵）CVE-2026-61500 を実悪用を根拠に KEV へ追加した（期限 12-03）。ログイン応答に含まれる予測可能値からセッション Cookie 署名鍵を復元し、管理者セッションを偽造、server_code 設定機能で任意コードを実行できる。VulnCheck Canary が 2026-10-01 から実悪用（主にスキャン/探索）を観測し約 100 の露出インスタンスを確認、本脆弱性は AI 支援で発見されたと報じられている。修正版 3.2.1 への即時更新が必要。本リポジトリでは発行済み予報が無いため遡及発行はせず、観測（kev_listed）として記録する（的中判定は検証ステージ 04 が担当・verified_outcome は書き込まない＝行動原則4）。
+【一時緩和】
+  - HFS を 3.2.1 以降へ更新し、管理面をインターネット非公開化する。異常な管理者ログイン・server_code 変更の痕跡を点検する。
+【TTP】
+  - T1190 (initial-access): VulnCheck Canary が 2026-10-01 から実悪用（スキャン/探索）を観測、CISA が 2026-11-30 に実悪用を根拠に KEV 追加。ログイン応答の予測可能値からセッション署名鍵を復元し管理者セッション Cookie を偽造→server_code で任意コード実行
+【IOC】IP: なし / ファイル: なし
+【監視】HFS の管理者セッションの不審な確立、server_code の変更、未知 IP からの管理操作の痕跡。
+  参照: https://www.securityweek.com/exploitation-hits-rejetto-hfs-vulnerability-discovered-by-ai (SecurityWeek)
+  参照: https://github.com/rejetto/hfs/releases/tag/v3.2.1 (GitHub (rejetto/hfs))
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+CVE-2026-125160 [7] TYPO3 CMS（エラーメッセージからの情報漏えい・アップロードパス/公開 URL の特定）
+------------------------------------------------------------
+対象: TYPO3 / TYPO3 Core（勧告 SA-2026-029 の対象版・修正版へ更新）
+KEV 追加: 2026-11-30（FCEB 期限 2026-12-14）
+評点: CVSS v3 6.3
+【概要】
+CISA は 2026-11-30、TYPO3 CMS の情報漏えい脆弱性 CVE-2026-125160（CVSS 6.3）を実悪用を根拠に KEV へ追加した（期限 12-14）。未認証リモート攻撃者が、機微情報を含むエラーメッセージの生成を通じてアップロード格納パスや攻撃者アップロードファイルの公開 URL を特定でき、特定構成下では XSS に連鎖し得る。TYPO3 勧告 SA-2026-029 の修正版への更新が必要。発行済み予報が無いため遡及発行はせず観測（kev_listed）として記録する（行動原則4）。
+【一時緩和】
+  - TYPO3 Core を SA-2026-029 の修正版へ更新する。詳細エラーメッセージの本番無効化・アップロード経路のアクセス制御を点検する。
+【TTP】
+  - T1190 (initial-access): CISA が 2026-11-30 に実悪用を根拠に KEV 追加。未認証リモートでエラーメッセージからアップロード格納パス・攻撃者アップロードファイルの公開 URL を特定可能、構成次第で XSS に連鎖
+【IOC】IP: なし / ファイル: なし
+【監視】未認証リクエストによる詳細エラー誘発、アップロード格納パスの探索、XSS 連鎖の痕跡。
+  参照: https://news.typo3.com/security/advisory/typo3-core-sa-2026-029 (TYPO3 Security Team)
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【動向・トレンド】
+------------------------------------------------------------
+TREND-2026-12-01-001 CISA KEV に 2 件追加 — Rejetto HFS CVE-2026-61500（AI 発見・実悪用 RCE・期限 12-03）と TYPO3 CMS CVE-2026-125160（情報漏えい・期限 12-14）
+------------------------------------------------------------
+本窓（11-30 07:00〜12-01 07:00 JST）で CISA は KEV カタログ（2026.11.30 版）へ 2 件を追加した。Rejetto HFS CVE-2026-61500 は暗号学的に脆弱な PRNG により管理者セッションを偽造し server_code 経由で RCE に至る重大脆弱性（CVSS 9.3/9.8）で、VulnCheck が 2026-10-01 から実悪用を観測・約 100 の露出インスタンスを確認、AI 支援で発見されたと報じられている（期限 12-03 の短期限）。TYPO3 CMS CVE-2026-125160 は未認証でアップロードパス/公開 URL を特定できる情報漏えい（CVSS 6.3・期限 12-14）。いずれも既に KEV 収載済のため新規 E1 予報の対象ではなく、観測（kev_listed）として記録する。HFS は 3.2.1 へ、TYPO3 は SA-2026-029 の修正版へ即時更新する。
+  参照: https://www.securityweek.com/exploitation-hits-rejetto-hfs-vulnerability-discovered-by-ai (SecurityWeek)
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+TREND-2026-12-01-002 Erlang/OTP の TLS 1.3 サーバなりすまし CVE-2026-89422（Critical・CVSS4.0 9.3）— 開示段階・確証ある実悪用の報告なし
+------------------------------------------------------------
+The Hacker News（本窓 RSS）が Erlang/OTP の ssl アプリの重大な TLS 脆弱性 CVE-2026-89422 を報じた。TLS 1.3 のクライアント接続に応答するピアが本来のサーバになりすませる認証欠如で、ssl:connect を用いる Erlang/OTP 利用アプリ（httpc 経由の HTTPS 含む）が既定で影響を受ける。影響版は OTP 22.2〜（27.3.4.18／28.5.0.7／29.1.1 未満）。TLS 1.3 を維持したまま緩和する設定は無く更新が必要。ただし本件は開示/勧告であり確証ある in-the-wild 実悪用の報告は無く、CVE 採番済・KEV 未収載のため E1 条件を満たさない。Erlang/OTP を修正版へ更新する。
+  参照: https://thehackernews.com/2026/11/critical-erlangotp-tls-flaw-could-let.html (The Hacker News)
+------------------------------------------------------------
+TREND-2026-12-01-003 攻撃的 AI ツール/AI 支援マルウェアの動向（Section 1 相当）— ThreatBook が悪用されたオープンソース版 CyberStrikeAI を停止・AI で高額標的を選ぶ Android バンキングマルウェア
+------------------------------------------------------------
+本窓の RSS には AI 攻撃の動向が複数現れた。(1) ThreatBook は、攻撃者が攻撃自動化に悪用したことを受けオープンソース版の攻撃エージェント『CyberStrikeAI』を停止した。(2) 182 の銀行を標的とする Android マルウェアが、AI を用いて最も資金を持つ被害者を選別すると報じられた。(3) Qi An Xin XLab が、世界の Android TV ボックスを悪用して収益化する GreedyRat ボットネットを詳報。これらは観測・ベースライン・予報の入力層ではなく AI 攻撃動向/トレンドの文脈として記録する。自動化・AI 支援型攻撃の実運用化が進んでおり、露出資産の継続点検と迅速なパッチ運用の重要度が増している。
+  参照: https://thehackernews.com/2026/11/threatbook-kills-open-source-version-of.html (The Hacker News)
+  参照: https://thehackernews.com/2026/11/android-malware-targets-182-banks-and.html (The Hacker News)
+------------------------------------------------------------
+TREND-2026-12-01-004 米当局が Drupal/GeoServer の既 KEV 脆弱性悪用に注意喚起（継続）・新規のベンダー勧告（RealVNC RCE・libexpat DoS・NVIDIA Jetson・RubyGems〈修正済〉）
+------------------------------------------------------------
+本窓では、米当局（CISA）が Drupal および GeoServer の脆弱性悪用への注意喚起を出した（Security NEXT が報道・いずれも既 KEV 収載済の CVE-2026-120705／129243／136716 等）。あわせて RealVNC の深刻な RCE 脆弱性、XML パーサ libexpat の DoS、NVIDIA Jetson Linux/IGX OS の複数脆弱性のベンダー勧告、および RubyGems の重大な権限昇格欠陥（修正済・実悪用報告なし）が報じられた。既 KEV は期限内対処を継続し、各ベンダー勧告は該当資産を更新する。
+  参照: https://www.security-next.com/193502 (Security NEXT)
+  参照: https://www.security-next.com/193514 (Security NEXT)
+【攻撃予報】 本日の新規予報なし。forecaster/forecasts/daily を参照
+【除外】
+  - なし
