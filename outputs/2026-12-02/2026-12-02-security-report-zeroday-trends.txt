@@ -1,0 +1,67 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-02 08:30 JST
+調査期間: 2026-12-01 07:00 〜 2026-12-02 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 2: ゼロデイ・セキュリティトレンド
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】 なし
+【APT活動-本編】 なし
+【APT活動-注目動向】 なし
+【注目CVE（リスト外）】
+------------------------------------------------------------
+CVE-2026-125812 [9] WP Rocket（WordPress キャッシュプラグイン・公開 AJAX エンドポイントの URL 検証不備→未認証 PHP RCE）
+------------------------------------------------------------
+対象: WP Media / WP Rocket 3.24.2 未満（LazyLoad for CSS background images もしくは Host Fonts Locally 有効時・いずれも既定オフ・修正版 3.24.2〈2026-11-19 公開〉）
+評点: CVSS v3 9.8 / EPSS 0.07323
+【概要】
+WP Media の WordPress キャッシュプラグイン WP Rocket の未認証 PHP RCE CVE-2026-125812（CVSS 9.8）が大規模に実悪用されている。公開 AJAX エンドポイント（rocket_beacon）へ報告させる URL の検証が不十分で、未認証攻撃者が外部内容を PHP として書き込み実行できる（LazyLoad for CSS background images もしくは Host Fonts Locally 有効時・いずれも既定オフ）。Patchstack が 2026-11-25 15:27 UTC に初回観測、11-26 に大規模自動化攻撃へ拡大（25,000+ の悪意リクエストを遮断）、Wordfence も独立に確認。修正版 3.24.2 は 2026-11-19 公開。CVE 採番済・第三者が実悪用確認・CISA KEV 未収載の 3 条件を満たすため E1 予報 fc-20261202-1 を発行し、観測（active_exploitation）として記録する（的中判定は検証ステージ 04・verified_outcome は書き込まない＝行動原則4）。
+【一時緩和】
+  - WP Rocket を 3.24.2 以降へ即時更新する。暫定緩和として LazyLoad for CSS background images・Host Fonts Locally を無効化し、wp-content/wp-rocket-config/・uploads/ 配下の不審な wp-media-*.php を点検する。
+【TTP】
+  - T1190 (initial-access): Patchstack が 2026-11-25 15:27 UTC に初回実悪用を観測、11-26 に大規模自動化攻撃へ拡大（25,000+ の悪意リクエストを遮断）。Wordfence も独立に 24h で 135 件遮断。未認証で公開 AJAX エンドポイント（rocket_beacon）へ細工した URL を報告させ、外部から取得した内容を PHP ファイルとして書き込み実行
+【IOC】IP: なし / ファイル: なし
+【監視】ページ未読込クライアントからの rocket_beacon リクエスト、wp-content/wp-rocket-config/・uploads/・wp-content/ 配下の予期せぬ wp-media-*.php、nip.io/trycloudflare.com 等からの取得。
+  参照: https://patchstack.com/articles/critical-wp-rocket-rce-cve-2026-125812-under-active-attack/ (Patchstack)
+  参照: https://thehackernews.com/2026/12/hackers-target-critical-wp-rocket-flaw.html (The Hacker News)
+  参照: https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-wordpress-wp-rocket-flaw-to-breach-sites (BleepingComputer)
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【動向・トレンド】
+------------------------------------------------------------
+TREND-2026-12-02-001 WP Rocket の未認証 PHP RCE CVE-2026-125812（CVSS 9.8）が大規模実悪用 — Patchstack/Wordfence が確認・KEV 未収載→E1 予報発行
+------------------------------------------------------------
+WP Media の WordPress キャッシュプラグイン WP Rocket の未認証 RCE CVE-2026-125812（CVSS 9.8）が大規模に実悪用されている。Patchstack が 2026-11-25 15:27 UTC に初回の手動試行を観測し、11-26 には大規模な自動化攻撃へ拡大（25,000+ の悪意リクエストを遮断）、Wordfence も独立に 24h で 135 件遮断と報告した。公開 AJAX エンドポイント（rocket_beacon）の URL 検証不備により未認証で PHP コードを書き込み実行できる（LazyLoad for CSS background images もしくは Host Fonts Locally 有効時・いずれも既定オフ）。修正版 3.24.2 は 2026-11-19 公開。CVE 採番済・第三者が実悪用確認・CISA KEV 未収載の 3 条件を満たすため E1 予報 fc-20261202-1 を発行した。WP Rocket を 3.24.2 以降へ即時更新する。
+  参照: https://patchstack.com/articles/critical-wp-rocket-rce-cve-2026-125812-under-active-attack/ (Patchstack)
+  参照: https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-wordpress-wp-rocket-flaw-to-breach-sites (BleepingComputer)
+------------------------------------------------------------
+TREND-2026-12-02-002 Rejetto HFS CVE-2026-61500 が Check Point サーバ標的に悪用・CISA が HFS/TYPO3 を KEV 収載（12-01 の続報）
+------------------------------------------------------------
+The Hacker News（本窓）は、CISA が 2026-11-30 に Rejetto HFS CVE-2026-61500（CVSS v4 9.3）と TYPO3 CMS CVE-2026-125160 を実悪用を根拠に KEV へ収載したこと、および HFS の実悪用が Check Point サーバを標的にしていることを報じた。いずれも本リポジトリが 12-01 に観測（kev_listed）として記録済の事案の続報である。HFS を 3.2.1 へ、TYPO3 を SA-2026-029 の修正版へ更新し、管理面を非公開化する。
+  参照: https://thehackernews.com/2026/12/hackers-exploit-rejetto-hfs-to-target.html (The Hacker News)
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+TREND-2026-12-02-003 カナダの軍事輸出許可システム（NEXCOL）が侵害 — AI 支援型の疑い（Section 1 相当）
+------------------------------------------------------------
+The Hacker News（本窓）は、カナダの軍事・戦略物資の輸出許可オンラインシステム『New Export Controls Online（NEXCOL）』が侵害され、連邦ネットワーク上で数週間の不正活動があったこと、カナダ政府がこの侵害に AI 対応ツールの関与を疑っていることを報じた。Global Affairs Canada は同システムを一時停止し復旧した。特定 CVE の実悪用ではなく、AI 支援型攻撃の動向として記録する（観測・ベースライン・予報の入力層には入れない）。外部公開の行政システムの露出点検と多要素認証・異常検知の強化が重要度を増している。
+  参照: https://thehackernews.com/2026/12/hackers-breach-canadas-military-export.html (The Hacker News)
+------------------------------------------------------------
+TREND-2026-12-02-004 ベンダー勧告の多発 — HPE（12 件）・Android セキュリティ速報（8 件）・Red Hat（5 件）・ABB/CERT@VDE 等の ICS 勧告
+------------------------------------------------------------
+本窓（12-01 07:00〜12-02 07:00 JST）の NVD 窓内 CVSS 9.0 以上 58 件には、HPE PSIRT（12 件・Networking Central On-Premises の認証バイパス CVE-2026-137296 等）、Android セキュリティ速報（8 件）、Red Hat（5 件・FreeIPA の SMB/NTLM 認証不備 CVE-2026-90958 等）、ABB・CERT@VDE・ICS-CERT の ICS/OT 勧告が含まれる。いずれも窓内に実悪用・KEV 収載・公開 PoC の確認は無く、各ベンダー勧告に従い該当資産を更新する。
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【攻撃予報（48〜72時間）】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・予報1: WP Rocket CVE-2026-125812（Patchstack/Wordfence が大規模実悪用を確認した未認証 PHP RCE）の CISA KEV 初回追加（fc-20261202-1）
+Tier: T1 / 確度: 低 / 観測出口クラス: E1 / 検証窓: fast_72h / 検証期限: 2026-12-05
+Evidence: [Patchstack / Wordfence / The Hacker News / BleepingComputer 2026-11-30〜12-01] WP Media の WordPress キャッシュプラグイン WP Rocket の未認証 PHP RCE CVE-2026-125812（CVSS 9.8・3.24.2 未満・LazyLoad for CSS background images もしくは Host Fonts Locally 有効時・いずれも既定オフ）について、Patchstack が『2026-11-25 15:27 UTC に初回の手動試行を観測、11-26 に大規模な自動化攻撃へ拡大し 25,000+ の悪意リクエストを遮断』と公表（研究者 Dave Jong が『未認証攻撃者が PHP コードを書き込み実行できる』と明言）。Wordfence も独立に『過去 24 時間で 135 件の攻撃を遮断』と勧告。公開 AJAX エンドポイント（rocket_beacon）へ報告させる URL の検証不備により、外部から取得した内容を wp-media-*.php として書き込み実行できる。ペイロードは bare IP・nip.io ワイルドカード DNS・trycloudflare トンネル・被侵害 WordPress にホスト。修正版 3.24.2 は 2026-11-19 公開。攻撃主体の帰属なし。[CISA KEV スナップショット ev-20261202-c376a・カタログ 2026.11.30・1,810 件] 当該 CVE は未収載。EPSS は 2026-12-01 時点で score 0.07323・percentile 0.94512。
+過去パターン: 類似過去事例 5 件（E1・fast_72h・T1）: 4 hit / 1 miss・empirical_hit_rate 0.80・gate 通過（matched: fc-20260925-1/fc-20260721-1/fc-20260826-1/fc-20260908-1/fc-20260707-1）。E1 内部実績 12/36=0.3333（Wilson 95%CI 0.20–0.50）を基準アンカーとした。retrieval の高的中率は確度引き上げには用いない（M3 非対称性）。（過去実績）
+脅威情報: Patchstack が CVE-2026-125812 の実悪用を 2026-11-25 15:27 UTC に初回観測、11-26 に大規模自動化攻撃へ拡大（25,000+ 遮断）。Wordfence も独立に 24h で 135 件遮断と勧告。未認証で公開 AJAX エンドポイント（rocket_beacon）経由に PHP を書き込み実行。攻撃主体の帰属なし。
+確度アンカー: EPSS score 0.07323（percentile 0.94512・2026-12-01）/ KEV 未収載 / Automatable=yes
+推定部分: （推測）Patchstack と Wordfence という信頼できる第三者が、大規模かつ自動化された in-the-wild の実悪用（25,000+ の遮断）を独立に観測・公表した未認証 RCE（CVSS 9.8）であり、CISA の収載基準（実悪用の証拠）を発行時点で満たす可能性が高い。一方、悪用には既定オフの設定（LazyLoad for CSS background images もしくは Host Fonts Locally）の有効化という前提があり悪用可能母集団が絞られること、修正版 3.24.2 が既に公開済（2026-11-19）であること、WordPress プラグイン CVE の CISA 収載挙動にばらつきがあることから、72h 窓内での収載の可否・時期には不確実性が残る。
+先回り監視: CISA KEV の更新（CVE-2026-125812）、Patchstack/Wordfence/他ベンダーの悪用観測の続報、WP Media の追加勧告、JPCERT/CC・IPA の注意喚起。
+的中判定: 対象CVE（CVE-2026-125812）がCISA KEVカタログへ dateAdded が2026-12-02〜2026-12-05（両端を含む）の範囲で初回追加されること
+関連CVE: CVE-2026-125812
+※ 予報サイドカー: forecaster/forecasts/daily/2026-12-02.json
+【除外】
+  - なし
