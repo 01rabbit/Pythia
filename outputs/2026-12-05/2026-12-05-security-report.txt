@@ -1,0 +1,224 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-05 08:30 JST
+調査期間: 2026-12-04 07:00 〜 2026-12-05 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 1: AI攻撃動向
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【本編】
+ なし
+【参考B】 なし
+【参考A】 なし
+【除外】
+  - なし
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 2: ゼロデイ・セキュリティトレンド
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】 なし
+【APT活動-本編】 なし
+【APT活動-注目動向】 なし
+【注目CVE（リスト外）】
+------------------------------------------------------------
+CVE-2026-136858 [8] JetBrains TeamCity On-Premises（CI/CD サーバ・認証回避によるビルドエージェントなりすまし）
+------------------------------------------------------------
+対象: JetBrains / 修正版（2026.1.7／2026.2.3／2026.3）未満の全 On-Premises 版。TeamCity Cloud は自動更新済（対応不要）
+評点: CVSS v3 9.1
+【概要】
+JetBrains は 2026-12-02、TeamCity On-Premises の認証回避 CVE-2026-136858（CVSS 9.1）を開示した。未認証攻撃者が既存ビルドエージェントになりすまし、そのエージェント宛ジョブの資格情報・シークレットを傍受し、ビルド結果・成果物を改ざんできる。改ざんした成果物を後続ビルドが取り込むとコード実行に至り得る（サプライチェーン影響）。watchTowr は自社ハニーポット網 Attacker Eye で公開の約 1 日後に in-the-wild の悪用試行（ビルドエージェント ID 推測）を観測したと SecurityWeek・BleepingComputer に報告した（単一ソース観測・侵害確認なし。JetBrains は 2026-12-02 時点で悪用を認識していないとする）。TeamCity On-Premises を 2026.1.7／2026.2.3／2026.3 へ更新する（Cloud は更新済）。CISA KEV 未収載（カタログ 2026.12.04 で未収載を確認）。第三者による in-the-wild 悪用観測・KEV 未収載・CVE 採番済の 3 条件を字義上満たすため E1 予報 fc-20261205-1 の対象とした（確度低・観測はハニーポットの探索/試行段階で侵害確認なし）。的中判定は検証ステージ 04 が担当・verified_outcome は書き込まない（行動原則4）。
+【一時緩和】
+  - TeamCity On-Premises を修正版（2026.1.7／2026.2.3／2026.3）へ即時更新する。更新不能時は 2021.2 以降向けのセキュリティパッチプラグイン（再起動不要）を適用し、TeamCity サーバの外部露出を限定する。ビルドエージェント宛ジョブの資格情報ローテーションと成果物の完全性検証を行う。
+【TTP】
+  - T1190 (initial-access): watchTowr が Attacker Eye ハニーポット網で公開（JetBrains 2026-12-02）の約 1 日後に未認証の悪用試行を観測（ビルドエージェント ID を推測しエージェントを乗っ取る試み）。SecurityWeek・BleepingComputer が報道
+【IOC】IP: なし / ファイル: なし
+【監視】TeamCity サーバへの未認証アクセス試行・ビルドエージェント ID の総当たり・エージェントなりすまし・成果物/ビルド結果の改ざん痕跡。
+  参照: https://www.securityweek.com/jetbrains-teamcity-vulnerability-exploited-one-day-after-disclosure/ (SecurityWeek)
+  参照: https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/ (BleepingComputer)
+  参照: https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/ (JetBrains)
+------------------------------------------------------------
+CVE-2026-139934 [7] Microsoft Azure API Management（APIM・不適切な認可による不正アクセス）
+------------------------------------------------------------
+対象: Microsoft / Azure API Management（クラウドサービス・Microsoft 側で修正）
+KEV 追加: 2026-12-04（FCEB 期限 2026-12-07）
+評点: CVSS v3 9.8
+【概要】
+CISA は 2026-12-04、Microsoft Azure API Management（APIM）の不適切な認可 CVE-2026-139934（CVSS 9.8）を実悪用を根拠に KEV へ追加した（期限 12-07）。権限外/未認証の操作が可能なクラウド側の脆弱性で、Microsoft がサービス側で修正。本リポジトリでは発行済み予報が無いため遡及発行せず観測（kev_listed）として記録する（的中判定は検証ステージ 04・verified_outcome は書き込まない＝行動原則4）。
+【一時緩和】
+  - Microsoft の勧告に従い API Management の構成・認可ポリシー・アクセス権を点検する。Microsoft 側修正の適用状況を確認する。
+【TTP】
+  - T1190 (initial-access): CISA が 2026-12-04 に実悪用を根拠に KEV 追加。Azure API Management の不適切な認可により権限外/未認証の操作が可能
+【IOC】IP: なし / ファイル: なし
+【監視】Azure API Management 経由の権限外アクセス・不正な API 呼び出しの痕跡。
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+CVE-2026-80325 [7] Ping Identity PingIDM（Critical Resource への不適切な権限割り当て）
+------------------------------------------------------------
+対象: Ping Identity / PingIDM（Ping Identity の勧告に従い更新）
+KEV 追加: 2026-12-04（FCEB 期限 2026-12-07）
+評点: CVSS v3 9.3
+【概要】
+CISA は 2026-12-04、Ping Identity PingIDM の Critical Resource への不適切な権限割り当て CVE-2026-80325（CVSS 9.3）を実悪用を根拠に KEV へ追加した（期限 12-07。EUVD も 2026-12-04 に exploited を記録）。認証済みユーザが権限外の操作を行い得る ID 管理基盤の脆弱性。発行済み予報が無いため遡及発行せず観測（kev_listed）として記録する（行動原則4）。
+【一時緩和】
+  - Ping Identity の勧告に従い PingIDM を更新する。特権付与・ロール設定を点検し、ID 管理基盤の権限境界を監査する。
+【TTP】
+  - T1068 (privilege-escalation): CISA が 2026-12-04 に実悪用を根拠に KEV 追加。PingIDM の Critical Resource への不適切な権限割り当てにより認証済みユーザが権限外の操作を行い得る（EUVD も 2026-12-04 に exploited を記録）
+【IOC】IP: なし / ファイル: なし
+【監視】PingIDM 上の権限外操作・不審な権限昇格・ロール変更の痕跡。
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+CVE-2026-80326 [7] Ping Identity PingIDM（権限保持の不備による権限制御回避）
+------------------------------------------------------------
+対象: Ping Identity / PingIDM（Ping Identity の勧告に従い更新）
+KEV 追加: 2026-12-04（FCEB 期限 2026-12-07）
+評点: CVSS v3 9.3
+【概要】
+CISA は 2026-12-04、Ping Identity PingIDM の権限保持の不備 CVE-2026-80326（CVSS 9.3）を実悪用を根拠に KEV へ追加した（期限 12-07。EUVD も 2026-12-04 に exploited を記録）。低権限ユーザが権限制御を回避し得る ID 管理基盤の脆弱性。発行済み予報が無いため遡及発行せず観測（kev_listed）として記録する（行動原則4）。
+【一時緩和】
+  - Ping Identity の勧告に従い PingIDM を更新する。低権限アカウントの操作範囲・権限保持の挙動を点検する。
+【TTP】
+  - T1068 (privilege-escalation): CISA が 2026-12-04 に実悪用を根拠に KEV 追加。PingIDM の権限保持の不備により低権限ユーザが権限制御を回避し得る（EUVD も 2026-12-04 に exploited を記録）
+【IOC】IP: なし / ファイル: なし
+【監視】PingIDM 上の低権限ユーザによる権限制御回避・権限外操作の痕跡。
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【動向・トレンド】
+------------------------------------------------------------
+TREND-2026-12-05-001 CISA KEV に 3 件追加 — Azure API Management CVE-2026-139934（CVSS 9.8）・PingIDM CVE-2026-80325／80326（CVSS 9.3・いずれも実悪用・期限 12-07）
+------------------------------------------------------------
+本窓（12-04 07:00〜12-05 07:00 JST）で CISA は KEV カタログ（2026.12.04 版・1,814 件）へ 3 件を実悪用を根拠に追加した（いずれも期限 12-07）: Microsoft Azure API Management の不適切な認可 CVE-2026-139934（CVSS 9.8）、Ping Identity PingIDM の不適切な権限割り当て CVE-2026-80325（CVSS 9.3）、PingIDM の権限保持の不備 CVE-2026-80326（CVSS 9.3）。いずれも既 KEV 収載済のため新規 E1 予報の対象ではなく観測（kev_listed）として記録する。APIM は Microsoft 側修正、PingIDM は Ping Identity の勧告に従い更新する。
+  参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+------------------------------------------------------------
+TREND-2026-12-05-002 ★新規 E1 予報 fc-20261205-1 — JetBrains TeamCity CVE-2026-136858（watchTowr がハニーポットで公開翌日に in-the-wild 悪用試行を観測・KEV 未収載・確率 0.30）
+------------------------------------------------------------
+JetBrains は 2026-12-02、TeamCity On-Premises の認証回避 CVE-2026-136858（CVSS 9.1）を開示した。未認証攻撃者が既存ビルドエージェントになりすまし、ジョブの資格情報・シークレットを傍受し、ビルド成果物を改ざんできる（改ざん成果物を後続ビルドが取り込むとコード実行＝サプライチェーン影響）。watchTowr は自社ハニーポット網 Attacker Eye で公開の約 1 日後に in-the-wild の悪用試行を観測したと SecurityWeek・BleepingComputer に報告した（単一ソース・侵害確認なし。JetBrains は 2026-12-02 時点で悪用を認識せず）。第三者による in-the-wild 悪用観測・CISA KEV 未収載・CVE 採番済の 3 条件を字義上満たすため、72h 窓の KEV 初回追加を予報する E1（fc-20261205-1・確度低・確率 0.30）を発行した。観測が探索/試行段階（ハニーポット・侵害確認なし）で修正版が既公開（2026-12-02）のため確率は GeoServer 先例（11-27・0.30）に倣い低位に固定。TeamCity On-Premises を 2026.1.7／2026.2.3／2026.3 へ即時更新する。
+  参照: https://www.securityweek.com/jetbrains-teamcity-vulnerability-exploited-one-day-after-disclosure/ (SecurityWeek)
+  参照: https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/ (BleepingComputer)
+------------------------------------------------------------
+TREND-2026-12-05-003 重大脆弱性の開示相次ぐも実悪用の確証なし（E1 条件未充足）— CODESYS（PLC・40 件）・Linux カーネル IPv6 CVE-2026-139281／USB2Shell・M365 Copilot『ReLeak』CVE-2026-118743・RubyGems・vBulletin CVE-2026-137330・Cacti ゼロデイ（CVE 未採番）
+------------------------------------------------------------
+本窓では重大脆弱性の開示・PoC・研究報告が相次いだが、いずれも『第三者が確認した in-the-wild 実悪用・KEV 未収載・CVE 採番済』の 3 条件を同時に満たさず E1 の対象外: (1) CODESYS Control に 40 件の新規脆弱性（PLC を無認証で乗っ取り可能・ベンダー修正進行中・実悪用報告なし）、(2) Linux カーネル Netfilter の IPv6 ファイアウォール回避 CVE-2026-139281（Red Hat 評価 9.1・『could let』＝能力記述・実悪用報告なし）と USB2Shell（USB 経由ローカル root・9 月に修正済・研究者 PoC・実悪用なし）、(3) Microsoft 365 Copilot のゼロクリック情報窃取『ReLeak』CVE-2026-118743（研究・Microsoft サービス側で対処・実悪用の確証なし）、(4) RubyGems の重大脆弱性（修正済・『could have let』）、(5) vBulletin CVE-2026-137330『vBulletin2Shell』（公開 PoC のみ・確認された実攻撃なし・11-19 修正済・12-04 既除外）、(6) Cacti ゼロデイ『4HTTP2SHELL』（CVE 未採番）。『Lets/Could/Public Exploit』は能力・PoC であり実悪用観測ではない（★教訓・一次記事で峻別）。各製品はベンダー修正/通常のパッチ運用で対処する。
+  参照: https://thehackernews.com/2026/12/critical-codesys-flaw-lets-hackers-take.html (The Hacker News)
+  参照: https://thehackernews.com/2026/12/critical-21-year-old-linux-kernel-flaw.html (The Hacker News)
+  参照: https://www.bleepingcomputer.com/news/security/zero-click-attacks-in-microsoft-365-copilot-enabled-data-theft (BleepingComputer)
+------------------------------------------------------------
+TREND-2026-12-05-004 既 KEV 実悪用の継続・攻撃的 AI 動向 — Citrix NetScaler／Apache Axis／cPanel／vCenter 等の実悪用継続・GTIG の AI 時代の悪用トレンド・AI 支援攻撃の相次ぐ報告
+------------------------------------------------------------
+本窓のトレンド/文脈として、(1) 既 KEV の重大脆弱性の実悪用継続（Citrix NetScaler・Apache Axis CVE-2026-90436・cPanel CVE-2026-41940・VMware vCenter CVE-2026-123890・Rejetto HFS CVE-2026-61500 等）、(2) GTIG の『AI 時代の脆弱性発見/悪用トレンド』、(3) AI 支援攻撃の相次ぐ報告（DoorDash・米法曹協会への AI 駆動攻撃、Perplexity を標的にした自律 AI 攻撃、スイス/カナダの AI 支援侵害、Microsoft の AI 支援 ISP 攻撃詳報）を記録する。これらはトレンド/文脈であり観測・ベースライン・予報の入力層には入れない。露出資産の継続点検・迅速なパッチ運用・AI 速度の攻撃を想定した監視を徹底する。
+  参照: https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-exploitation-trends-ai-era (Google Threat Intelligence (Mandiant))
+  参照: https://thehackernews.com/2026/12/how-hackers-exploit-mfa-webinar.html (The Hacker News)
+【攻撃予報（48〜72時間）】
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+・予報1: JetBrains TeamCity CVE-2026-136858（watchTowr がハニーポットで in-the-wild 悪用試行を観測した認証回避）の CISA KEV 初回追加（fc-20261205-1）
+Tier: T1 / 確度: 低 / 観測出口クラス: E1 / 検証窓: fast_72h / 検証期限: 2026-12-08
+Evidence: [SecurityWeek / BleepingComputer 2026-12-04] JetBrains は 2026-12-02 に TeamCity On-Premises の認証回避 CVE-2026-136858（CVSS 9.1）を開示。攻撃的セキュリティ企業 watchTowr（threat intelligence 責任者 Jake Knott）が、自社ハニーポット網 Attacker Eye に対し公開の約 1 日後に『in the wild で悪用された』悪用試行（ビルドエージェント ID の推測＝悪用の前提）を観測したと報告。未認証攻撃者が既存ビルドエージェントになりすまし、ジョブの資格情報・シークレットを傍受し、ビルド結果・成果物を改ざんできる（改ざん成果物を後続ビルドが取り込むとコード実行＝サプライチェーン影響）。JetBrains は 2026-12-02 時点で悪用を認識していないとする。修正版 2026.1.7／2026.2.3／2026.3、Cloud は自動更新済。攻撃主体の帰属なし。[CISA KEV スナップショット ev-20261205-ae395・カタログ 2026.12.04・1,814 件] 当該 CVE は未収載。EPSS は未付与（情報なし）。
+過去パターン: 類似過去事例 0 件（n_cases=0・較正不可）。watchTowr ハニーポットでの in-the-wild 悪用観測という点で 11-27 GeoServer CVE-2026-120705（確率 0.30）が最も近い先例。E1 内部実績 12/36=0.3333（Wilson 95%CI 0.20–0.50）を上限の目安に、観測が探索/試行段階（侵害確認なし）・修正版既公開を織り込み下側の 0.30 とした。（過去実績）
+脅威情報: watchTowr が Attacker Eye ハニーポット網で CVE-2026-136858 の in-the-wild 悪用試行を公開（2026-12-02）の約 1 日後に観測（SecurityWeek・BleepingComputer）。単一ソース・侵害確認なし。JetBrains は悪用を認識せずとする。攻撃主体の帰属なし。CISA は過去に別の TeamCity On-Premises 脆弱性 CVE-2026-63077 をランサムウェア悪用を理由に注意喚起した実績がある。
+確度アンカー: EPSS score None（percentile 不明・None）/ KEV 未収載 / Automatable=yes
+推定部分: （推測）watchTowr という信頼できる第三者が、公開の約 1 日後に in-the-wild の悪用試行を自社ハニーポット網で観測した認証回避（CVSS 9.1・CI/CD サプライチェーンへの影響）であり、CISA の収載基準（実悪用の証拠）を満たし得る。CISA は過去に別の TeamCity 脆弱性をランサムウェア悪用で注意喚起した実績があり、収載優先度は低くない。一方、観測はハニーポットに対する探索/試行段階で実被害（侵害）は未確認、単一ソースであり JetBrains 自身は悪用を認識していないとすること、修正版が既に公開済（2026-12-02）で収載判断を遅らせ得ること、watchTowr ハニーポット観測から 2 日で KEV 収載に至った GeoServer 先例（11-27）に倣い桁の目安を 0.30 に置くことから、72h 窓内での収載の可否・時期には不確実性が残る。EPSS 未付与のため層アンカーは用いず、確度は低に固定。
+先回り監視: CISA KEV の更新（CVE-2026-136858）、watchTowr/他ベンダーの悪用観測の続報（ハニーポット外の実被害報告）、JetBrains の追加勧告、JPCERT/CC・IPA の注意喚起。
+的中判定: 対象CVE（CVE-2026-136858）がCISA KEVカタログへ dateAdded が2026-12-05〜2026-12-08（両端を含む）の範囲で初回追加されること
+関連CVE: CVE-2026-136858
+※ 予報サイドカー: forecaster/forecasts/daily/2026-12-05.json
+【除外】
+  - なし
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 3: 製品別CVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】 なし
+【本編】 なし
+【参考A（国内）】 なし
+【参考B（国際先行）】 なし
+【除外サマリー】 40 件（CVSS 9.0 以上の新規公開・EUVD 窓内該当分を含む。窓内に悪用・KEV の報告無し）
+  - CVE-2026-115523 ほか7件（CVE-2026-126099・CVE-2026-64883・CVE-2026-64884・CVE-2026-115977・CVE-2026-115991・CVE-2026-126106・CVE-2026-126111） dotCMS PSIRT … dotCMS PSIRT が窓内（12-04 07:00〜12-05 07:00 JST）に dotCMS の複数脆弱性（不適切な認可・Velocity テンプレートサンドボックス回避・WebDAV パストラバーサル・dotSAML 検証不備・XSLT 処理不備等・CVSS 9.0〜9.4）を一括公開。dotCMS の勧告に従い更新（実悪用・KEV 収載・公開 PoC の報告なし）。
+  - CVE-2026-130609 Deserialization of untrusted data vulnerability in DİA Yazılım Sanayi ve Ticaret A.Ş. DİA  (CVSS 10.0) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（iletisim@usom.gov.tr 採番）。
+  - CVE-2026-133300 Incorrect authorization in Azure Center for SAP Solutions allows an unauthorized attacker  (CVSS 10.0) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（secure@microsoft.com 採番）。
+  - CVE-2026-144884 A vulnerability was determined in D-Link DIR-505 1.10B02. The affected element is the func (CVSS 10.0) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（cna@vuldb.com 採番）。
+  - CVE-2026-45262 FacturaScripts is an open source accounting and invoicing software. Prior to version 2026. (CVSS 9.9) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-77526 FacturaScripts is an open source accounting and invoicing software. From version 2025 to b (CVSS 9.9) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-105103 A backdoor in Elinktek UZ801 4G LTE USB Dongle firmware UFI003S_V03_ZX_DD_250226 and earli (CVSS 9.8) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（309f9ea4-e3e9-4c6c-b79d-e8eb01244f2c 採番）。
+  - CVE-2026-105104 Use of hard-coded credentials in Elinktek UZ801 4G LTE USB Dongle firmware UFI003S_V03_ZX_ (CVSS 9.8) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（309f9ea4-e3e9-4c6c-b79d-e8eb01244f2c 採番）。
+  - CVE-2026-121827 ZohoCorp ManageEngine Applications Manager versions 182800 and below were affected by an r (CVSS 9.8) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（0fc0942c-577d-436f-ae8e-945763c79b02 採番）。
+  - CVE-2026-145040 WWBN AVideo before 29.9.0 contains a blind sql injection vulnerability that allows unauthe (CVSS 9.8) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-145051 WWBN AVideo before 29.9.0 contains an authentication bypass vulnerability in the LoginWord (CVSS 9.8) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-145055 PraisonAI pip praisonai before 4.8.0, praisonaiagents and npm praisonai before 1.8.0, and  (CVSS 9.8) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-118743 Server-side request forgery in Microsoft Copilot allows an authorized attacker to elevate  (CVSS 9.6) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（secure@microsoft.com 採番）。
+  - CVE-2026-145025 Grav API plugin before 1.1.21 validates the client-supplied admin_base_url or Origin heade (CVSS 9.6) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-129109 Calico installations managed by the Tigera Operator install a FlexVolume driver (nodeagent (CVSS 9.4) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（psirt@tigera.io 採番）。
+  - CVE-2026-145039 SiYuan before 3.8.11 contains a stored cross-site scripting vulnerability in the protyle a (CVSS 9.4) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-136358 Joomla Extension - joomboost.com - Unauthenticated SQL injection in JoomMedia extension 1. (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security@joomla.org 採番）。
+  - CVE-2026-136369 Joomla Extension - joomboost.com - Unauthenticated SQL injection in JoomInvoice extension  (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security@joomla.org 採番）。
+  - CVE-2026-136376 Joomla Extension - joomboost.com - SQL injection in search time filters in JoomRecipe exte (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security@joomla.org 採番）。
+  - CVE-2026-144337 osTicket before 1.17.9 and 1.18.0 before 1.18.5 contains an unauthenticated stored cross-s (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-47677 FacturaScripts is an open source accounting and invoicing software. Prior to version 2026. (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-77308 Witness is a pluggable framework for software supply chain risk management. Prior to versi (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-77432 activity_notification provides integrated user activity notifications for Ruby on Rails. P (CVSS 9.3) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security-advisories@github.com 採番）。
+  - CVE-2026-141488 The AIDB MCP endpoint (edb-endpoints) in AIDB 7.7.0 through 7.8.0 authenticates HTTP Basic (CVSS 9.2) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（20be33e2-bf35-4d13-8fad-18bd2f3e3659 採番）。
+  - CVE-2026-144499 ASN1SCC before 4.7.0.1 contains an out-of-bounds write vulnerability in the SequenceOf_dec (CVSS 9.2) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（1a4f025a-074d-4105-b4e2-52bd8eabe2ea 採番）。
+  - CVE-2026-144500 ASN1SCC before 4.7.0.1 contains a buffer overflow vulnerability in Xer_DecodePrimitiveElem (CVSS 9.2) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（1a4f025a-074d-4105-b4e2-52bd8eabe2ea 採番）。
+  - CVE-2026-144579 curl_cffi 0.15.0 through 0.17.0 contains a server-side request forgery protection bypass i (CVSS 9.2) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-144598 Homebox 0.22.0-rc.2 through 0.27.1 contains an authentication bypass vulnerability in User (CVSS 9.2) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-145153 LangChain4j before 1.5.4-beta11, 1.11.12-beta19, 1.19.4-beta29, and 1.23.0-beta33 contains (CVSS 9.2) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-144956 Hoverfly before 1.12.17 contains an improper certificate validation vulnerability in GetHt (CVSS 9.1) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-11705 On affected platforms running Arista EOS with Streaming Telemetry Agent (TerminAttr) confi (CVSS 9.0) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（psirt@arista.com 採番）。
+  - CVE-2026-136364 Joomla Extension - joomboost.com - Unrestricted file upload in JoomMedia extension 1.0.0-6 (CVSS 9.0) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（security@joomla.org 採番）。
+  - CVE-2026-145038 SiYuan 3.8.8-alpha.4 before 3.8.11 contains a stored cross-site scripting vulnerability be (CVSS 9.0) … 窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正／通常のパッチ運用で対応（disclosure@vulncheck.com 採番）。
+  - CVE-2026-145359 MCPJungle 0.1.11 through 0.4.7 contains a missing authentication vulnerability i (EUVD-2026-144836・CVSS 9.2) … EUVD-only（NVD 未反映）。窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - CVE-2026-145360 bb-browser 0.12.0 through 0.14.2 contains a missing authentication vulnerability (EUVD-2026-144835・CVSS 9.1) … EUVD-only（NVD 未反映）。窓内（12-04 07:00〜12-05 07:00 JST）に実悪用・KEV 収載・公開 PoC の報告を確認できず、ベンダー修正で対応。
+  - (CVE未採番)  … CODESYS Control の 40 件の新規脆弱性（PLC を無認証で乗っ取り可能・The Hacker News/Dark Reading）: ベンダー修正が進行中の開示段階で、確証ある in-the-wild 実悪用の報告が無く E1 条件（第三者の実悪用確認）を満たさない。『Lets hackers take over』は能力記述であり実悪用観測ではない。OT/PLC 運用者はベンダー修正版へ更新し到達性を制限。トレンド/SOC で記録。
+  - CVE-2026-139281 Linux カーネル IPv6 ファイアウォール回避／USB2Shell（開示/PoC・実悪用の確証なし） … Linux カーネル Netfilter の IPv6 ファイアウォール回避 CVE-2026-139281（Red Hat 評価 9.1）および USB2Shell（USB 経由ローカル root・9 月に修正済・研究者 PoC）: いずれも『could let』『researchers showed』の能力/PoC 段階で、確証ある in-the-wild 実悪用の報告が無く E1 条件を満たさない。カーネルを最新へ更新。
+  - CVE-2026-118743 Microsoft 365 Copilot『ReLeak』（研究・MS サービス側対処・実悪用の確証なし） … Microsoft 365 Copilot のゼロクリック情報窃取『ReLeak』CVE-2026-118743（BleepingComputer）: 研究（3 件のゼロクリック攻撃がプロンプトインジェクション保護を回避し内部メールから情報抽出『could let』）であり、Microsoft がサービス側で対処。確証ある in-the-wild 実悪用の報告が無く E1 条件を満たさない。トレンドで記録。
+  - CVE-2026-137330 vBulletin 137330（公開 PoC）／Cacti ゼロデイ（CVE 未採番）／RubyGems（修正済） … vBulletin CVE-2026-137330『vBulletin2Shell』（未認証 RCE・公開 PoC・11-19 修正済・KEV 未収載・12-04 既除外）および Cacti ゼロデイ『4HTTP2SHELL』（CVE 未採番）: 前者は確認された実攻撃の報告が無く公開 PoC 段階、後者は CVE 未採番で E1 の前提を満たさない。RubyGems の重大脆弱性も修正済（『could have let』）で実悪用なし。
+  - CVE-2026-90436 既 KEV/既報の実悪用継続（NetScaler・Apache Axis・cPanel・vCenter・BeyondTrust・HFS・Drupal・PeopleSoft） … Citrix NetScaler CVE-2026-88771/88772（NCSC/Mandiant 喚起）・Apache Axis CVE-2026-90436・cPanel CVE-2026-41940・VMware vCenter CVE-2026-123890／BeyondTrust CVE-2026-102764（ARMORY CASTLE）・Rejetto HFS CVE-2026-61500・Drupal core CVE-2026-136716・Oracle PeopleSoft CVE-2026-35273（ShinyHunters）: いずれも既 KEV または既報の実悪用継続。新規事象でないためトレンド/SOC で記録。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 4: SOC推奨情報
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【高優先度】
+------------------------------------------------------------
+SOC-2026-12-05-001 [high] JetBrains TeamCity On-Premises を即時更新（CVE-2026-136858・認証回避→ビルドエージェントなりすまし・watchTowr が悪用試行観測）
+------------------------------------------------------------
+対象: JetBrains TeamCity On-Premises（CI/CD サーバ）
+【概要】
+TeamCity On-Premises の認証回避 CVE-2026-136858（CVSS 9.1）で未認証攻撃者がビルドエージェントになりすまし、資格情報傍受・成果物改ざん（サプライチェーン影響）が可能。watchTowr が悪用試行を観測。2026.1.7／2026.2.3／2026.3 へ即時更新する。
+【推奨アクション】
+['TeamCity On-Premises を 2026.1.7／2026.2.3／2026.3 へ即時更新（Cloud は更新済）', '更新不能時は 2021.2 以降向けセキュリティパッチプラグイン（再起動不要）を適用し外部露出を限定', 'ビルドエージェント宛ジョブの資格情報ローテーションと成果物の完全性検証、なりすまし/ID 総当たりの痕跡点検']
+【監視】
+TeamCity への未認証アクセス試行・ビルドエージェント ID 総当たり・エージェントなりすまし・成果物改ざんの痕跡。
+参照: https://www.securityweek.com/jetbrains-teamcity-vulnerability-exploited-one-day-after-disclosure/ (SecurityWeek)
+参照: https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/ (BleepingComputer)
+------------------------------------------------------------
+SOC-2026-12-05-002 [high] CISA KEV 新規 3 件を期限内対処（Azure API Management 139934・PingIDM 80325/80326・期限 12-07）
+------------------------------------------------------------
+対象: Microsoft Azure API Management／Ping Identity PingIDM
+【概要】
+Azure API Management の不適切な認可 CVE-2026-139934（CVSS 9.8・Microsoft 側修正）と PingIDM の権限不備 CVE-2026-80325/80326（CVSS 9.3）が実悪用下で KEV 収載（期限 12-07）。APIM は Microsoft の修正適用と構成点検、PingIDM は Ping Identity の勧告に従い更新する。
+【推奨アクション】
+['Azure API Management の Microsoft 側修正の適用状況と認可ポリシー・権限を点検（期限 12-07）', 'Ping Identity PingIDM を勧告に従い更新し特権付与・ロール設定を監査（期限 12-07）', 'API 基盤・ID 管理基盤への権限外アクセス・権限昇格の痕跡を点検']
+【監視】
+APIM 経由の権限外 API 呼び出し・PingIDM 上の権限昇格/権限制御回避の痕跡。
+参照: https://www.cisa.gov/known-exploited-vulnerabilities-catalog (CISA)
+【中優先度】
+------------------------------------------------------------
+SOC-2026-12-05-003 [medium] 重大脆弱性の開示/PoC への先行対処（CODESYS 40 件・Linux IPv6 139281・vBulletin 137330・Cacti ゼロデイ）
+------------------------------------------------------------
+対象: CODESYS Control（PLC）／Linux カーネル／vBulletin／Cacti
+【概要】
+実悪用の確証は無いが悪用の敷居が下がる重大脆弱性/PoC が相次いだ。CODESYS Control（40 件・PLC 無認証乗っ取り）、Linux カーネル IPv6 ファイアウォール回避 CVE-2026-139281、vBulletin 未認証 RCE CVE-2026-137330（公開 PoC）、Cacti ゼロデイ（CVE 未採番）。該当資産はベンダー修正/通常パッチ運用で先行対処する。
+【推奨アクション】
+['CODESYS Control 搭載 PLC をベンダー修正版へ更新し OT ネットワークの到達性を制限', 'Linux カーネルを最新へ更新し IPv6 フィルタ/USB 自動処理のリスクを点検', 'vBulletin を 2026-11-19 修正版へ更新、Cacti はゲストアクセス無効化と続報監視']
+【監視】
+PLC オンラインサービスへの不審接続・IPv6 断片化パケット・vBulletin/Cacti への未認証 RCE 試行。
+参照: https://www.darkreading.com/ics-ot-security/millions-plcs-risk-40-codesys-bugs (Dark Reading)
+参照: https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html (The Hacker News)
+------------------------------------------------------------
+SOC-2026-12-05-004 [medium] 既 KEV 実悪用の継続対処と攻撃的 AI への備え（NetScaler/Axis/cPanel/vCenter・GTIG の AI 悪用トレンド）
+------------------------------------------------------------
+対象: Citrix NetScaler／Apache Axis／cPanel／VMware vCenter／露出資産全般
+【概要】
+既 KEV の重大脆弱性の実悪用が継続し、AI 支援攻撃（自律 AI・ISP 攻撃・重要インフラ侵害）の報告も相次ぐ。該当資産を KEV 期限内に更新し、AI 速度の攻撃を想定した露出点検・監視を強化する。
+【推奨アクション】
+['Citrix NetScaler・Apache Axis 同梱製品・cPanel・vCenter を KEV 期限内に更新', '露出資産の棚卸しと侵害痕跡（Web シェル・不正アカウント・横展開）の点検', 'AI 支援攻撃を想定した短時間大量探索・異常アクセスの監視強化']
+【監視】
+既 KEV 製品への悪用痕跡・自律/自動化された大量探索・異常な認証/アクセス。
+参照: https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-exploitation-trends-ai-era (Google Threat Intelligence (Mandiant))
+【低優先度】 なし
+【除外】
+  - なし
