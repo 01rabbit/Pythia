@@ -1,0 +1,54 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-08 07:50 JST
+調査期間: 2026-12-07 07:00 〜 2026-12-08 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 4: SOC推奨情報
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【高優先度】
+------------------------------------------------------------
+SOC-2026-12-08-001 [high] Exchange Server（OWA）CVE-2026-145693 の緩和策適用状況を即日確認 — KEV 期限 12-10・恒久パッチなし
+------------------------------------------------------------
+対象: Microsoft Exchange Server（OWA）
+【概要】
+オンプレミス Exchange の OWA で細工メールを開くだけでメール読み取り・なりすまし送信が可能になるゼロデイが悪用されている（事実）。恒久パッチは無く、一時緩和策（CVE-2026-42897 と同じ）が唯一の防御。緩和策を過去に外したサーバーは自動では再適用されない。
+【推奨アクション】
+- 全 Exchange サーバーで Get-ExchangeServer | Format-List Name,MitigationsApplied,MitigationsBlocked を実行し緩和策が適用済みか確認
+- 未適用・ブロック済みは EOMT.ps1 -CVE "CVE-2026-42897" で手動適用し副作用（カレンダー印刷等）を周知
+- OWA の外部公開の要否を見直し、Exchange 2016／2019 は移行計画を前倒し
+- OWA 経由の不審な送信・転送ルール・メールボックス読み取りを点検（KEV 期限 12-10）
+【監視】
+OWA セッション後の異常な送信・転送ルール作成、MitigationsBlocked の増加。
+参照: https://thehackernews.com/2026/12/new-microsoft-exchange-zero-day-cve.html (The Hacker News)
+参照: https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks (BleepingComputer)
+参照: https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/ (SecurityWeek)
+【中優先度】
+------------------------------------------------------------
+SOC-2026-12-08-002 [medium] APT 対応: Patchwork の BADNEWS 系キャンペーンに備え LNK 入りパスワード付きアーカイブとスケジュールタスク偽装を検知
+------------------------------------------------------------
+対象: メールゲートウェイ／EDR
+【概要】
+パスワード付き RAR に同梱した LNK・難読化 PowerShell・DLL サイドローディング・更新サービス名を装うスケジュールタスクが特徴（情報源の記述・事実）。対象地域は限られるが TTP は一般的な検知に応用できる。
+【推奨アクション】
+- パスワード付きアーカイブ内 LNK の実行をブロック／隔離
+- GoogleReport・MicrosoftEdgeUpdateTask 等を名乗る不審なスケジュールタスクを棚卸し
+- wtechnote[.]org への通信ログを検索
+【監視】
+1分間隔で動作するスケジュールタスク、pester.bat 経由の PowerShell。
+参照: https://thehackernews.com/2026/12/patchwork-hackers-target-123.html (The Hacker News)
+------------------------------------------------------------
+SOC-2026-12-08-003 [medium] リモート管理・監視製品の更新確認: TeamViewer（CVE-2026-125690）・WhatsUp Gold（CVE-2026-124048）・Shibboleth SP（CVE-2026-145755）
+------------------------------------------------------------
+対象: TeamViewer／Progress WhatsUp Gold／Shibboleth Service Provider
+【概要】
+TeamViewer のクライアント連鎖（CVSS 10.0・未認証）、WhatsUp Gold 26.1.0 未満の不安全なデシリアライズ（9.8）、Shibboleth SP の認証情報偽造（CVSS v4 9.1・ECP 既定有効・修正版あり）。悪用は未確認（事実）で、露出が大きい製品のため通常より早い更新を推奨。
+【推奨アクション】
+- TeamViewer クライアントを最新へ更新
+- WhatsUp Gold を 26.1.0 以降へ更新
+- Shibboleth SP の勧告 secadv_20261130 を確認し修正版へ更新
+【監視】
+各製品の管理面への不審アクセス・認証異常。
+参照: https://www.security-next.com/193829 (Security NEXT)
+【低優先度】
+（該当なし）
