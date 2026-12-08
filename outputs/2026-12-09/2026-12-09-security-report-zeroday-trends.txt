@@ -1,0 +1,64 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-09 07:55 JST
+調査期間: 2026-12-08 07:00 〜 2026-12-09 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 2: ゼロデイ・セキュリティトレンド
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】
+本窓の新規ゼロデイ特報なし（KEV 窓内追加 0 件。Exchange OWA ゼロデイは 12-08 報告済み・KEV 期限 12-10 で継続監視）。
+【APT活動-本編】
+------------------------------------------------------------
+Kimsuky-2026-JPCERTLnkAnyDesk [P7/Q4] Kimsuky（JPCERT/CC が攻撃グループ名として記載）
+------------------------------------------------------------
+帰属: 情報源（JPCERT/CC 記事）は国家との関係を本記事の範囲で明示していない（確認できず）（確信度 medium）
+標的: 日本の組織が標的。韓国でも類似の TTP の攻撃が報告されていると記事が言及（別報告）
+【概要】
+JPCERT/CC は 2026-12-08、2026年10月に観測した攻撃グループ Kimsuky による日本の組織への攻撃を公表した（事実）。送信元を偽装した標的型メールのリンクから圧縮ファイルを取得させ、PDF アイコンを偽装した LNK が VBS・bat を段階的にダウンロードし、特定日時にのみ内容が変わる bat で追加ファイルを取得、タスクスケジューラ登録の後 PowerShell で AnyDesk を起動して遠隔操作する流れ。韓国でも類似の TTP が報告されているとの言及がある。帰属の根拠詳細は記事に記載が無く、本紙は情報源の記述の引用にとどめる。
+【TTP】
+T1566.002 (initial-access): JPCERT/CC: 送信元を偽装した標的型メールのクラウドストレージ上リンクから圧縮ファイルをダウンロードさせる
+T1204.002 (execution): JPCERT/CC: PDF アイコンを偽装した LNK ファイルの実行で感染
+T1059.005 (execution): JPCERT/CC: LNK が VBS をダウンロードし cmd.exe 経由で実行
+T1059.003 (execution): JPCERT/CC: VBS が bat をダウンロード・実行（Windows コマンドシェル）
+T1547.001 (persistence): JPCERT/CC: VBS をスタートアップフォルダへコピーして自動起動
+T1053.005 (persistence): JPCERT/CC: タスクスケジューラ用 XML（bimage.vmd）で VBS をタスク登録
+T1059.001 (execution): JPCERT/CC: 登録された VBS が PowerShell スクリプトを実行
+T1219 (command-and-control): JPCERT/CC: AnyDesk を起動し攻撃者が遠隔操作
+【マルウェア】 LNK ダウンローダ、VBS／bat ダウンローダ（Downloader2〜4）、AnyDesk（正規ツールの悪用）
+【IoC】 IP: 103.65.234[.]235, 103.77.242[.]187, 13.140.166[.]117, 160.187.147[.]119, 85.155.224[.]121, 124.46.130[.]180 ／ SHA256: 13件（JSON の ioc.hashes を参照）／ 
+【検知】PDF アイコンの LNK からの VBS／bat ダウンロード、スタートアップ・タスクスケジューラへの VBS 登録、AnyDesk（default_an.exe）の想定外起動、記載 IP への通信。記事記載の攻撃者リポジトリ（GitHub: bormanye/chseirfkks・pcy55/asai、GitLab: kickball12/bahubali）への取得通信。api.github.com／github.com／gitlab.com は正規サービスで単独では指標にならない。
+【推奨アクション】
+- LNK を含む圧縮ファイルのメール・クラウド経由受信を制限し、LNK 実行を EDR で検知
+- AnyDesk の未承認起動（default_an.exe）と、スタートアップ／タスクスケジューラへの VBS 登録を点検
+- 記載 IoC（IP・SHA256）を過去ログ・プロキシで照合
+参照: https://blogs.jpcert.or.jp/ja/2026/12/kimsuky.html (JPCERT/CC Eyes)
+【注目CVE（リスト外）】 なし
+【APT活動-注目動向】 なし
+【トレンド】
+------------------------------------------------------------
+TREND-2026-12-09-001 NHN Cloud（韓国）が NVIDIA GPU ドライバの脆弱性を悪用されハイパーバイザ侵害を確認
+------------------------------------------------------------
+BleepingComputer（12-07）によれば、NHN Cloud は光州リージョンのコンテナが侵害され、NVIDIA GPU ドライバの脆弱性が悪用されたと確認した（事実）。初回侵入試行は 11-29、通知は 12-06 公表、一部顧客インスタンスで外部通信の痕跡があるが個人情報の持ち出しは未確認。攻撃元 IP のブロック・管理ツール API の無効化・ノード隔離・KISA への報告を実施。顧客向け確認用 IoC として 84.32.70[.]155 と 66.165.226[.]43 が示された。悪用された具体的な CVE は未特定（9月30日開示の NVIDIA ドライバ 5 件が記事に列挙されるが、侵害との対応は記事も断定していない）。攻撃主体は情報源に無く、帰属は付与しない。12-04 の別リージョン DDoS とも関連は示されていない。
+12-07 に BleepingComputer が報道。
+参照: https://www.bleepingcomputer.com/news/security/hackers-exploit-nvidia-driver-flaws-in-nhn-cloud-hypervisor-breach/ (BleepingComputer)
+------------------------------------------------------------
+TREND-2026-12-09-002 Fortra が Cobalt Strike のダウンロードサーバを停止し全ライセンスキーを失効（『AI-driven cybersecurity event』）
+------------------------------------------------------------
+BleepingComputer（12-08）によれば、Fortra は 11-30 15:38 UTC に Cobalt Strike のダウンロードサーバをオフラインにし、全ライセンスキーを失効させた（事実）。同社は『AI-driven cybersecurity event』と説明し、Cobalt Strike のダウンロードパッケージと顧客データへの影響の証拠は無いとする。Brand Protection・Suspicious Email Analysis・Cloud Email Protection の外部公開サービスも停止。外部 IR 企業が調査中で、4.13.1（4.13 ライセンスを拒否）を準備し週内に新ライセンスを発行予定。検知時期・侵入経路・AI の使われ方・データ窃取の有無は未公表。特定の脅威アクターやフレームワークとの関連は記事に示されていない（帰属なし）。
+12-08 に報道。
+参照: https://www.bleepingcomputer.com/news/security/fortra-revokes-all-cobalt-strike-license-keys-after-cyberattack/ (BleepingComputer)
+------------------------------------------------------------
+TREND-2026-12-09-003 HashiCorp が Terraform・Vault 等の自動アップグレード停止を呼びかけ（CI の自動化アカウント悪用）
+------------------------------------------------------------
+The Hacker News（12-08）によれば、HashiCorp は新規リリースを制限し、Terraform・Vault 等の自動アップグレードを一時的に避けるよう利用者に助言した（事実）。先週末の攻撃で同社の自動化アカウントがリポジトリ内で認証情報窃取コードの実行に使われたと研究者が確認。同社は（要約の範囲で）顧客への影響の証拠は未確認とする。全文は未取得で、影響成果物・攻撃主体は確認できていない（帰属なし）。ソフトウェアサプライチェーンの CI 侵害として注視（推測・確度低）。
+12-08 に報道。
+参照: https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html (The Hacker News)
+------------------------------------------------------------
+TREND-2026-12-09-004 米国務省が外交官向け支払システム（SHIFTS）へのサイバー攻撃を確認
+------------------------------------------------------------
+The Record（12-08）の見出し・要約の範囲では、米国務省が大使館が住居・交通・給与の資金支払いに使う SHIFTS システムへのサイバー攻撃を最近発見したと確認した（事実）。侵入経路・データ流出の有無・攻撃主体は確認できておらず、帰属は付与しない。
+12-08 に報道。
+参照: https://therecord.media/state-department-confirms-cyberattack-on-diplomat-payment-system (The Record)
+【攻撃予報】
+本日の新規予報なし（forecaster/forecasts/daily/2026-12-09.md 参照）。

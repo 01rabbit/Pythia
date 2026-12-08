@@ -778,3 +778,4 @@
 | CVE-2026-24849 | OpenEMR（任意ファイル読取・CVSS v3 9.9・ほか 7 件 CVE-2026-32238/124469/124450/124490/124446/124488/126443 が集合として悪用） | 2026-12-06 | active_exploitation | 2026-12-06 | YES | 注目 CVE 欄・VulnCheck ハニーポットが 2026-11-09 頃から悪用観測（THN 12-05）・8.5.0（2026-10-26）で修正済・CISA KEV 未収載・帰属なし・E1 予報は見送り（観測開始から約 27 日経過） |
 | CVE-2026-145693 | Microsoft Exchange Server OWA（XSS ゼロデイ・CVSS v3 9.3） | 2026-12-08 | kev_listed | 2026-12-08 | YES | ゼロデイ特報・Microsoft が 12-06 に悪用検知・緩和策を公表・CISA が 12-07 に KEV 追加（期限 12-10）・恒久パッチなし・発見 Proofpoint・帰属なし・E1 は発行時点で収載済みのため対象外 |
 | CVE-2026-129817 | Apache Submarine（認証不備・CVSS v3 9.8） | 2026-12-08 | none | 2026-12-08 | NO | トレンド欄・全版影響・Attic 送りで修正予定なし・悪用/PoC 報告なし・KEV 未収載 |
+| CVE-2026-125690 | TeamViewer Remote／Tensor／ONE クライアント（脆弱性チェーン・CVSS v3.1 10.0・15.84.7 で修正） | 2026-12-09 | none | 2026-12-09 | NO | SOC欄（中）・Security NEXT 報道・悪用の兆候なし・影響版範囲は未確認 |
