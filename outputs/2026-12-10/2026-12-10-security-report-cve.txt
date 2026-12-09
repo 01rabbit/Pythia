@@ -1,0 +1,271 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-10 07:55 JST
+調査期間: 2026-12-09 07:00 〜 2026-12-10 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 3: 製品別CVE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ゼロデイ特報 3件 / 本編 3件 / 参考A 0件 / 参考B 0件
+【ゼロデイ特報】
+------------------------------------------------------------
+CVE-2026-142748 [high] Microsoft .NET Framework（ASP.NET）— 実行時コンパイルを経由した認証不要のコード実行「NemesIIS」
+------------------------------------------------------------
+ベンダー: Microsoft / CVSS v3: 9.8 / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: IIS 上のクラシック ASP.NET（.NET Framework）で実行時コンパイルを許す構成。.NET 5+ と .NET Core は対象外と報じられた（版の詳細は要確認）
+【概要】
+Microsoft が 12-08 に修正した、IIS 上の ASP.NET（.NET Framework）の認証不要 RCE（CVSS 9.8・CWE-94）。細工した HTTP リクエストだけで実行され、ユーザー操作は不要（Microsoft）。Searchlight Cyber が報告したと The Hacker News は伝える。公開から 24 時間以内に悪用の試みが観測された（事実）: Previdian が 16 の IP から 126 件の試行を観測（成功は未確認）、watchTowr が無差別の散布型に変化と更新、Huntress は約 200 組織・約 400 台の IIS で実際のコード実行と探索コマンドを確認（横展開・認証情報窃取・データ窃取は確認していない）。CISA が 12-09 に KEV へ追加（期限 12-12）。攻撃者名は情報源に無く帰属なし。VulnCheck は IIS・ASP.NET・Exchange・SharePoint を動かす公開ホストを 220 万台以上と見積もる。
+【攻撃の流れ】
+1. 細工した HTTP リクエストを実行時コンパイルを許す ASP.NET アプリへ送る（Microsoft の記述）
+2. ASP.NET ランタイムのコンパイル処理でコードが実行される（Huntress：vbc.exe の二重起動が痕跡）
+3. 確認された範囲では探索コマンドの実行まで（Huntress）。第 2 段階のマルウェア取得を試みる散布型の試行も報告（watchTowr）
+【推奨アクション】
+- 12 月の Microsoft 更新を直ちに適用し IIS を再起動する（最優先は外部公開サーバ）
+- 適用できない場合は暫定の緩和策を Microsoft の案内で確認する（具体策は取得した報道に記載なし）
+- KEV 期限 12-12 を踏まえ、インターネット公開の IIS／ASP.NET 資産を棚卸す
+【監視】Huntress の指標のみ。IOC（IP・ハッシュ）は取得した情報に含まれない。
+参照: https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-draws.html / https://www.securityweek.com/microsoft-nemesiis-vulnerability-exploited-within-hours-of-disclosure / https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework / https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-020
+------------------------------------------------------------
+CVE-2026-145717 [high] F5 BIG-IP APM — VDI プロファイル構成下で認証不要のリモートコード実行（TMM）
+------------------------------------------------------------
+ベンダー: F5 / CVSS v3: 9.8 / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: BIG-IP APM をプロビジョニングし Virtual Desktop Infrastructure（VDI）プロファイルを構成した環境（対象版は F5 アドバイザリで要確認。EoTS 版は評価対象外）
+【概要】
+F5 BIG-IP APM に VDI プロファイルを構成している場合、未開示のリクエストにより未認証の攻撃者が TMM に攻撃者のコードを実行させられる（CVSS 9.8・NVD 12-09 公開）。制御プレーンの露出は無くデータプレーンのみの問題。CISA が 12-09 に KEV へ追加（期限 12-12・ランサムウェア利用 Unknown）。悪用主体・規模・手口は取得した情報に無く、帰属なし。
+【攻撃の流れ】
+1. VDI プロファイルを構成した BIG-IP APM へ未開示の細工したリクエストを送る（NVD の記述）
+2. TMM が攻撃者のコードを実行する（NVD の記述）
+【推奨アクション】
+- F5 の修正版へ更新する
+- VDI プロファイルを構成した APM の仮想サーバを特定し、公開範囲を点検する
+- KEV 期限 12-12 を踏まえ最優先で対処する
+【監視】NVD 記述では制御プレーンは影響を受けずデータプレーンのみの問題。IOC は取得した情報に含まれない。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-145717 / https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+------------------------------------------------------------
+CVE-2026-131530 [high] Cisco Secure Email Gateway（AsyncOS）— アンチスパムエンジンのメールヘッダ解析を介した root 権限での任意コマンド実行
+------------------------------------------------------------
+ベンダー: Cisco / CVSS v3: 取得できず / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: Cisco AsyncOS を搭載した Cisco Secure Email Gateway（対象版・修正版は Cisco アドバイザリで要確認）
+【概要】
+Cisco AsyncOS の Secure Email Gateway のアンチスパムエンジンに、メールヘッダ解析の保護不足により、未認証のリモート攻撃者が細工したメールを送るだけで root 権限で任意のコマンドを実行できる脆弱性がある（NVD 記述・12-09 公開）。CISA が 12-09 に KEV へ追加（期限 12-12）。悪用主体・規模・手口は取得した情報に無く、帰属なし。
+【攻撃の流れ】
+1. 細工したヘッダを含むメールを Secure Email Gateway へ送る（NVD の記述）
+2. ヘッダ解析の不備によりコードが注入され、root 権限で OS のコマンドが実行される（NVD の記述）
+【推奨アクション】
+- Cisco が案内する修正版／対処へ更新する
+- メールゲートウェイの管理面・隔離機能の公開範囲を確認する
+- KEV 期限 12-12 を踏まえ最優先で対処する
+【監視】CVSS 基本値は取得できず cvss_v3: null。IOC は取得した情報に含まれない。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-131530 / https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+【本編】
+------------------------------------------------------------
+CVE-2026-144435 [medium] F5 AI Guardrails and Red Team — 管理者権限を持つ認証済み攻撃者によるローカルネットワーク宛 HTTP 要求（SSRF 類）
+------------------------------------------------------------
+ベンダー: F5 / CVSS v3: 取得できず / KEV追加: 2026-12-09（期限 2026-12-23）
+影響: CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL を非既定値 True に設定した AI Guardrails and Red Team（版は F5 アドバイザリで要確認）
+【概要】
+F5 は、AI Guardrails and Red Team の管理画面へ高権限でアクセスできる認証済み攻撃者が、非既定設定が有効な場合にローカルネットワーク上のサービスへ HTTP 要求を送れる脆弱性について、『悪用されたことを把握している』と述べている（NVD に引用された F5 の記述）。CISA が 12-09 に KEV へ追加（期限 12-23）。前提が管理者権限・非既定設定のため、影響範囲は限定的とみられる（推測・確度中）。
+【攻撃の流れ】
+1. 管理者権限で AI Guardrails and Red Team の管理画面にアクセスする（F5 の記述）
+2. 非既定設定が有効な場合、ローカルネットワーク上のサービスへ HTTP 要求を送る（F5 の記述）
+【推奨アクション】
+- 該当設定を既定値（無効）へ戻す
+- F5 の修正・緩和情報を確認する
+【監視】F5 は『悪用された』と明記。悪用主体・手口は情報源に無い。Technique は根拠が無く付与しない。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-144435
+------------------------------------------------------------
+CVE-2026-23871 [medium] WhatsApp for Android／WhatsApp Business for Android — Click to WhatsApp 広告返信 URL の検証不備による端末 IP 情報の露出
+------------------------------------------------------------
+ベンダー: Meta Platforms / CVSS v3: 取得できず / KEV追加: 2026-12-09（期限 2026-12-23）
+影響: WhatsApp for Android・WhatsApp Business for Android の 2.26.17.4 未満
+【概要】
+外部の広告返信 URL の検証が不完全なため、細工した Click to WhatsApp 広告返信メッセージの描画時に、攻撃者の管理する URL のメディアを通じて標的端末の IP 情報が攻撃者に露出し得る（NVD 記述）。Meta は特定のスパムメッセージと組み合わせて悪用された可能性があるとする。CISA が 12-09 に KEV へ追加（期限 12-23）。NVD 公開は 2026-11-20 で、今回の変化は KEV 収載。攻撃主体は情報源に無く、帰属なし。
+【攻撃の流れ】
+1. 細工した Click to WhatsApp 広告返信メッセージを標的に送る（NVD の記述）
+2. 描画時に攻撃者の URL のメディアが取得され、端末の IP 情報が露出する（NVD の記述）
+【推奨アクション】
+- WhatsApp／WhatsApp Business（Android）を 2.26.17.4 以降へ更新する
+【監視】NVD は『特定のスパムメッセージと組み合わせて悪用された可能性』と記述。NVD 公開は 11-20 で、KEV 追加が窓内。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-23871
+------------------------------------------------------------
+CVE-2026-52910 [medium] Linux カーネル — bpf: reuseport の cBPF プログラム解放の RCU 猶予期間の不備（use-after-free 系）
+------------------------------------------------------------
+ベンダー: Linux / CVSS v3: 取得できず / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: Linux カーネル（影響版は各ディストリビューションの情報で要確認）
+【概要】
+UDP reuseport グループの cBPF プログラムを差し替える際に、解放が RCU 猶予期間の後に行われない競合が研究者により報告され、修正された（NVD に引用されたカーネルの記述）。NVD 公開は 2026-06-19 で、今回の変化は CISA の KEV 追加（12-09・期限 12-12）。KEV 追加理由の詳細（悪用主体・規模）は取得した情報に無い。
+【攻撃の流れ】
+1. UDP reuseport グループで cBPF プログラムの差し替えと並行してパケットを送る（NVD の記述）
+2. 解放済みオブジェクトが参照される競合が生じる（NVD の記述）
+【推奨アクション】
+- ディストリビューションのカーネル更新を適用する
+- KEV 期限 12-12 を踏まえ、対象 Linux 資産の更新状況を確認する
+【監視】NVD は 2026-06-19 公開。悪用主体・手口は情報源に無い。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-52910
+【除外サマリー】 166件（網羅スイープ候補。実悪用・KEV 収載・EUVD exploited の報告をスイープ記録上確認できず、通常のパッチ運用で対応。詳細は JSON の exclusions.cve を参照）
+- CVE-2026-118044 [low_score] CVSS 10.0・The Black-Desk WordPress plugin before 1.10.14 does not perform capability or nonce checks on a requ
+- CVE-2026-147482 [low_score] CVSS 10.0・A security vulnerability has been detected in ABUS Secvest up to 3.01.31. Affected is an unknown fun
+- CVE-2026-128839 [low_score] CVSS 9.9・The Sirat Demo Importer WordPress plugin before 0.0.2 does not have authorisation and CSRF checks in
+- CVE-2026-144060 [low_score] CVSS 9.9・Unrestricted Upload of File with Dangerous Type vulnerability in Pdfcrowd Dev Team Save as PDF save-
+- CVE-2026-147358 [low_score] CVSS 9.9・A security vulnerability has been detected in Edimax BR-6478AC 1.23. This issue affects the function
+- CVE-2026-147359 [low_score] CVSS 9.9・A vulnerability was detected in Edimax BR-6208AC 1.03/1.32. Impacted is the function formDNSProxyrul
+- CVE-2026-147360 [low_score] CVSS 9.9・A vulnerability has been found in Edimax BR-6208AC 1.03/1.32. Impacted is the function formDNSProxyr
+- CVE-2026-147484 [low_score] CVSS 9.9・A vulnerability has been found in Finsys Dockhand up to 1.0.54. This affects the function saveStackC
+- CVE-2026-147650 [low_score] CVSS 9.9・Froxlor 2.1.0 before 2.3.17 contains a link-following vulnerability in FileDir::makeCorrectDir(), wh
+- CVE-2026-83824 [low_score] CVSS 9.9・IXP Manager is a full-stack web application for managing Internet Exchange Points. From 4.7.1 until 
+- CVE-2026-84454 [low_score] CVSS 9.9・PicPeak is an open-source, self-hosted photo and video gallery platform for photographers and events
+- CVE-2026-104071 [low_score] CVSS 9.8・ACS (Agence Composants SPIP) plugin for SPIP before 4.3.7, and the 5.1.0 development release, contai
+- CVE-2026-126674 [low_score] CVSS 9.8・The HelpGent WordPress plugin before 3.1.6 does not validate the extension of files uploaded through
+- CVE-2026-135499 [low_score] CVSS 9.8・JSONPath Plus (jsonpath-plus) before 11.0.1 contains a sandbox escape vulnerability in the default s
+- CVE-2026-140900 [low_score] CVSS 9.8・A security vulnerability in HCL Commerce 8.0.0.0 through 8.0.4.30 could allow denial of service, dis
+- CVE-2026-144061 [low_score] CVSS 9.8・Incorrect Privilege Assignment vulnerability in Paul Ryan Authorizer authorizer allows Privilege Esc
+- CVE-2026-146629 [low_score] CVSS 9.8・The Nav Menu Manager plugin for WordPress is vulnerable to Privilege Escalation in all versions up t
+- CVE-2026-147660 [low_score] CVSS 9.8・Hickory DNS from 0.26.0-beta.1 before 0.26.4 contains a DNSSEC validation bypass vulnerability becau
+- CVE-2026-147665 [low_score] CVSS 9.8・Hickory DNS hickory-net 0.26.0-beta.1 before 0.26.4 and hickory-proto through 0.26.0-alpha.1 contain
+- CVE-2026-147791 [low_score] CVSS 9.8・OpenL Studio before 7.0.0 contains an expression language injection vulnerability in TableEditorDisp
+- CVE-2026-147792 [low_score] CVSS 9.8・OpenL Studio from 5.26.0 before 7.0.0 contains a code injection vulnerability in the anonymous Excel
+- CVE-2026-148486 [low_score] CVSS 9.8・The CI-T10 Auto-Tracking PTZ Conferencing Camera developed by AREC has an Initialization of a Resour
+- CVE-2026-77402 [low_score] CVSS 9.8・Spiral Framework is a PHP framework. Prior to 3.13.1 and 3.17.1, the HTTP session component accepts 
+- CVE-2026-83804 [low_score] CVSS 9.8・MagnusBilling is an open-source VoIP billing, routing, and management platform. In MagnusBilling 7 t
+- CVE-2026-86329 [low_score] CVSS 9.8・A flaw was found in the account_api.create_account endpoint of NooBaa, the Multi-Cloud Object Gatewa
+- CVE-2026-132874 [low_score] CVSS 9.6・Adobe Experience Manager Forms JEE is affected by a Server-Side Request Forgery (SSRF) vulnerability
+- CVE-2026-141165 [low_score] CVSS 9.6・Dreamweaver Desktop is affected by an OS Command Injection vulnerability that could result in arbitr
+- CVE-2026-141685 [low_score] CVSS 9.6・Use after free in Input in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leveragin
+- CVE-2026-141691 [low_score] CVSS 9.6・Use after free in ANGLE in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141692 [low_score] CVSS 9.6・Out of bounds write in ANGLE in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to p
+- CVE-2026-141700 [low_score] CVSS 9.6・Use after free in Linux Toolkit Theming in Google Chrome prior to 158.0.8127.107 allowed a remote at
+- CVE-2026-141701 [low_score] CVSS 9.6・Use after free in Chromoting in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to e
+- CVE-2026-141702 [low_score] CVSS 9.6・Use after free in PageInfo in Google Chrome prior to 158.0.8127.107 allowed a remote attacker levera
+- CVE-2026-141707 [low_score] CVSS 9.6・Use after free in Blink AI in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to pot
+- CVE-2026-141710 [low_score] CVSS 9.6・Use after free in SurfaceCapture in Google Chrome on on Windows prior to 158.0.8127.107 allowed a re
+- CVE-2026-141711 [low_score] CVSS 9.6・Use after free in Navigation in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to e
+- CVE-2026-141714 [low_score] CVSS 9.6・Use after free in FedCM in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to execut
+- CVE-2026-141719 [low_score] CVSS 9.6・Use after free in Browser in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leverag
+- CVE-2026-141722 [low_score] CVSS 9.6・Use after free in Preload in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to exec
+- CVE-2026-141725 [low_score] CVSS 9.6・Use after free in Browser in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leverag
+- CVE-2026-141729 [low_score] CVSS 9.6・Buffer overflow in ANGLE in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote att
+- CVE-2026-141736 [low_score] CVSS 9.6・Buffer overflow in ANGLE in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to execu
+- CVE-2026-141741 [low_score] CVSS 9.6・Out of bounds write in Tint in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to ex
+- CVE-2026-141742 [low_score] CVSS 9.6・Use after free in Autofill in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to exe
+- CVE-2026-141753 [low_score] CVSS 9.6・Out of bounds write in Dawn in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote 
+- CVE-2026-141755 [low_score] CVSS 9.6・Type confusion in ANGLE in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141766 [low_score] CVSS 9.6・Use after free in Network in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to exec
+- CVE-2026-141777 [low_score] CVSS 9.6・Out of bounds write in Dawn in Google Chrome on on Windows prior to 158.0.8127.107 allowed a remote 
+- CVE-2026-141778 [low_score] CVSS 9.6・Use after free in Skia in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote attac
+- CVE-2026-141782 [low_score] CVSS 9.6・Use after free in Bluetooth in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to ex
+- CVE-2026-141783 [low_score] CVSS 9.6・Use after free in Extensions in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leve
+- CVE-2026-141785 [low_score] CVSS 9.6・Use after free in ANGLE in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141796 [low_score] CVSS 9.6・Use after free in Skia in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote attac
+- CVE-2026-141800 [low_score] CVSS 9.6・Incorrect authorization in FileSystem in Google Chrome prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141803 [low_score] CVSS 9.6・Out of bounds write in Dawn in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to po
+- CVE-2026-141805 [low_score] CVSS 9.6・Use after free in Selection in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote 
+- CVE-2026-141806 [low_score] CVSS 9.6・Incorrect authorization in FileSystem in Google Chrome prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141809 [low_score] CVSS 9.6・Improper input validation in GPU in Google Chrome prior to 158.0.8127.107 allowed a remote attacker 
+- CVE-2026-141823 [low_score] CVSS 9.6・Use after free in Accessibility in Google Chrome prior to 158.0.8127.107 allowed a remote attacker t
+- CVE-2026-141825 [low_score] CVSS 9.6・Out of bounds write in Tint in Google Chrome on on Mac prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141830 [low_score] CVSS 9.6・Use after free in Payments in Google Chrome prior to 158.0.8127.107 allowed a remote attacker levera
+- CVE-2026-141837 [low_score] CVSS 9.6・Use after free in PictureInPicture in Google Chrome prior to 158.0.8127.107 allowed a remote attacke
+- CVE-2026-141840 [low_score] CVSS 9.6・Use after free in Auth in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to execute
+- CVE-2026-141841 [low_score] CVSS 9.6・Out of bounds write in ANGLE in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote
+- CVE-2026-141842 [low_score] CVSS 9.6・Incorrect authorization in FileSystem in Google Chrome prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141844 [low_score] CVSS 9.6・Use after free in QUIC in Google Chrome on on Android prior to 158.0.8127.107 allowed a remote attac
+- CVE-2026-141847 [low_score] CVSS 9.6・Use after free in Skia in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to potenti
+- CVE-2026-141857 [low_score] CVSS 9.6・Use after free in Web Authentication (Passkeys & Security Keys) in Google Chrome prior to 158.0.8127
+- CVE-2026-141858 [low_score] CVSS 9.6・Use after free in WebRTC in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to execu
+- CVE-2026-141859 [low_score] CVSS 9.6・Use after free in FedCM in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leveragin
+- CVE-2026-141861 [low_score] CVSS 9.6・Use after free in Browser in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leverag
+- CVE-2026-141869 [low_score] CVSS 9.6・Use after free in Ozone in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leveragin
+- CVE-2026-141870 [low_score] CVSS 9.6・Use after free in Cast in Google Chrome prior to 158.0.8127.107 allowed an adjacent attacker to pote
+- CVE-2026-141874 [low_score] CVSS 9.6・Use after free in Views in Google Chrome on on Windows prior to 158.0.8127.107 allowed a remote atta
+- CVE-2026-141877 [low_score] CVSS 9.6・Integer overflow in Skia in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to poten
+- CVE-2026-141878 [low_score] CVSS 9.6・Incomplete cleanup in Build in Google Chrome prior to 158.0.8127.107 allowed a local attacker to pot
+- CVE-2026-141884 [low_score] CVSS 9.6・Use after free in FedCM in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leveragin
+- CVE-2026-141885 [low_score] CVSS 9.6・Buffer overflow in ANGLE in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to execu
+- CVE-2026-141887 [low_score] CVSS 9.6・Improper state validation in ANGLE in Google Chrome on on Android prior to 158.0.8127.107 allowed a 
+- CVE-2026-141889 [low_score] CVSS 9.6・Use after free in Plugins in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to exec
+- CVE-2026-141898 [low_score] CVSS 9.6・Use after free in FileSystem in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to p
+- CVE-2026-141908 [low_score] CVSS 9.6・Use after free in FedCM in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leveragin
+- CVE-2026-147852 [low_score] CVSS 9.6・Improper input validation in FileSystem in Google Chrome prior to 159.0.8154.58 allowed a remote att
+- CVE-2026-147870 [low_score] CVSS 9.6・Use after free in Images in Google Chrome prior to 159.0.8154.58 allowed a remote attacker leveragin
+- CVE-2026-147875 [low_score] CVSS 9.6・Use after free in WebView in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote att
+- CVE-2026-147880 [low_score] CVSS 9.6・Use after free in Cast in Google Chrome prior to 159.0.8154.58 allowed an adjacent attacker leveragi
+- CVE-2026-147890 [low_score] CVSS 9.6・Use after free in USB in Google Chrome prior to 159.0.8154.58 allowed a remote attacker leveraging s
+- CVE-2026-147891 [low_score] CVSS 9.6・Use after free in Device in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote atta
+- CVE-2026-147896 [low_score] CVSS 9.6・Use after free in Media in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to execute
+- CVE-2026-147897 [low_score] CVSS 9.6・Use after free in Google Lens in Google Chrome prior to 159.0.8154.58 allowed a remote attacker leve
+- CVE-2026-147905 [low_score] CVSS 9.6・Use after free in Views in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote attac
+- CVE-2026-147911 [low_score] CVSS 9.6・Use after free in DNS in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to potential
+- CVE-2026-147913 [low_score] CVSS 9.6・Use after free in ANGLE in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote attac
+- CVE-2026-147916 [low_score] CVSS 9.6・Out of bounds read in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to pot
+- CVE-2026-147929 [low_score] CVSS 9.6・Improper neutralization of special elements in output used by a downstream component in Printing in 
+- CVE-2026-147933 [low_score] CVSS 9.6・Buffer overflow in ANGLE in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote atta
+- CVE-2026-147938 [low_score] CVSS 9.6・Memory corruption in Media in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote at
+- CVE-2026-147939 [low_score] CVSS 9.6・Use after free in Chromoting in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to ex
+- CVE-2026-147941 [low_score] CVSS 9.6・Out of bounds write in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to po
+- CVE-2026-147945 [low_score] CVSS 9.6・Incorrect reference resolution in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote att
+- CVE-2026-147950 [low_score] CVSS 9.6・Use after free in Extensions in Google Chrome prior to 159.0.8154.58 allowed a remote attacker lever
+- CVE-2026-147954 [low_score] CVSS 9.6・Use after free in Proxy in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to potenti
+- CVE-2026-147955 [low_score] CVSS 9.6・Out of bounds write in Tint in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote a
+- CVE-2026-147956 [low_score] CVSS 9.6・Use after free in Core in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to execute 
+- CVE-2026-147962 [low_score] CVSS 9.6・Use after free in FileSystem in Google Chrome prior to 159.0.8154.58 allowed a remote attacker lever
+- CVE-2026-147965 [low_score] CVSS 9.6・Out of bounds write in Tint in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote a
+- CVE-2026-147970 [low_score] CVSS 9.6・Buffer overflow in ShapeDetection in Google Chrome on on Android prior to 159.0.8154.58 allowed a re
+- CVE-2026-147973 [low_score] CVSS 9.6・Privilege elevation in OptimizationGuide in Google Chrome prior to 159.0.8154.58 allowed a remote at
+- CVE-2026-147982 [low_score] CVSS 9.6・Use after free in Browser in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to execu
+- CVE-2026-147987 [low_score] CVSS 9.6・Memory corruption in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to pote
+- CVE-2026-147989 [low_score] CVSS 9.6・Use of uninitialized variable in Dawn in Google Chrome on on Android prior to 159.0.8154.58 allowed 
+- CVE-2026-147998 [low_score] CVSS 9.6・Use after free in Mobile in Google Chrome on on iOS prior to 159.0.8154.58 allowed a remote attacker
+- CVE-2026-148023 [low_score] CVSS 9.6・Buffer overflow in WebGL in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote atta
+- CVE-2026-148031 [low_score] CVSS 9.6・Buffer overflow in GPU in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to execute 
+- CVE-2026-148036 [low_score] CVSS 9.6・Use after free in Payments in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote at
+- CVE-2026-148044 [low_score] CVSS 9.6・Use after free in Safebrowsing in Google Chrome prior to 159.0.8154.58 allowed a remote attacker lev
+- CVE-2026-148045 [low_score] CVSS 9.6・Buffer overflow in Dawn in Google Chrome on on Android prior to 159.0.8154.58 allowed a remote attac
+- CVE-2026-148050 [low_score] CVSS 9.6・Missing authorization in Updater in Google Chrome on on Windows prior to 159.0.8154.58 allowed a loc
+- CVE-2026-148064 [low_score] CVSS 9.6・Privilege elevation in Mobile in Google Chrome on on iOS prior to 159.0.8154.58 allowed a remote att
+- CVE-2026-148077 [low_score] CVSS 9.6・Out of bounds write in ANGLE in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote 
+- CVE-2026-148079 [low_score] CVSS 9.6・Use after free in Notifications in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to
+- CVE-2026-148083 [low_score] CVSS 9.6・Use after free in Core in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to potentia
+- CVE-2026-148093 [low_score] CVSS 9.6・Out of bounds write in ANGLE in Google Chrome on on Windows prior to 159.0.8154.58 allowed a remote 
+- CVE-2026-148106 [low_score] CVSS 9.6・Buffer overflow in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to potent
+- CVE-2026-148114 [low_score] CVSS 9.6・Use after free in Contextual Tasks in Google Chrome prior to 159.0.8154.58 allowed a remote attacker
+- CVE-2026-148121 [low_score] CVSS 9.6・Use after free in Permissions in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to p
+- CVE-2026-77509 [low_score] CVSS 9.6・Taskosaur is an open source project management platform with conversational AI for task execution in
+- CVE-2026-144496 [low_score] CVSS 9.4・Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability i
+- CVE-2026-147653 [low_score] CVSS 9.4・Froxlor from 2.0.24 before 2.3.17 contains an argument injection vulnerability that allows admins wi
+- CVE-2026-127023 [low_score] CVSS 9.3・The Coupon API WordPress plugin before 6.2.18 does not properly verify the API key on a public REST 
+- CVE-2026-133557 [low_score] CVSS 9.3・In NLnet Labs Unbound, 1.22.0 up to and including version 1.26.2, the DNS-over-QUIC (DoQ) client ans
+- CVE-2026-133569 [low_score] CVSS 9.3・In NLnet Labs Unbound, 1.22.0 up to and including version 1.26.2, during mesh query jostling, cleanu
+- CVE-2026-136463 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136464 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136465 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136466 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136467 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136468 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136469 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-136470 [low_score] CVSS 9.3・HP has identified potential security vulnerabilities in the HP advance software that may enable elev
+- CVE-2026-141168 [low_score] CVSS 9.3・Dreamweaver Desktop is affected by an Improper Input Validation vulnerability that could result in a
+- CVE-2026-141475 [low_score] CVSS 9.3・Dreamweaver Desktop is affected by an Improper Neutralization of Special Elements used in an OS Comm
+- CVE-2026-149029 [low_score] CVSS 9.3・Goat Simulator through build 1629888 on Windows contains an exposed dangerous method vulnerability t
+- CVE-2026-77624 [low_score] CVSS 9.3・Kargo manages and automates the promotion of software artifacts. From 0.1.0 until 1.9.10, 1.10.9, 1.
+- CVE-2026-77631 [low_score] CVSS 9.3・SQLite MCP Server is a Model Context Protocol server that provides SQLite database operations over s
+- CVE-2025-71481 [low_score] CVSS 9.2・Shinobi before commit faf94ed6 contains an authentication bypass vulnerability in s.superAuth and su
+- CVE-2026-122257 [low_score] CVSS 9.2・PicPeak is an open-source, self-hosted photo and video gallery platform for photographers and events
+- CVE-2026-128875 [low_score] CVSS 9.2・Heap-based Buffer Overflow vulnerability in Erlang OTP erts (inet_drv) allows an unauthenticated rem
+- CVE-2026-147652 [low_score] CVSS 9.2・Froxlor 2.2.0 before 2.3.17 contains a PHP code injection vulnerability in its installer, which writ
+- CVE-2026-148717 [low_score] CVSS 9.2・XWiki Platform is a generic wiki platform. The Extension Repository Application is not bundled with 
+- CVE-2026-148947 [low_score] CVSS 9.2・C-COM Satellite Systems iNetVu 7715 Firmware before 9.11.1.1 contains an authentication bypass vulne
+- CVE-2026-149030 [low_score] CVSS 9.2・D-Link DSL-224 firmware 2.5.0 through 3.0.10 contains a stack-based buffer overflow in the /sbin/tr0
+- CVE-2026-149073 [low_score] CVSS 9.2・Shairport Sync before 5.8 with AirPlay 2 support contains a use-after-free vulnerability in handle_s
+- CVE-2026-52847 [low_score] CVSS 9.2・MantisBT is an open source bug tracker. Prior to 2.28.4, six reflected cross-site scripting injectio
+- CVE-2026-52881 [low_score] CVSS 9.2・MantisBT is an open source bug tracker. Prior to 2.28.4, six reflected cross-site scripting injectio
+- CVE-2026-77039 [low_score] CVSS 9.2・Because the web management interface sets session cookies without the Secure attribute, an unauthent
+- CVE-2026-129343 [low_score] CVSS 9.1・Improper Following of a Certificate's Chain of Trust vulnerability in Erlang OTP public_key (pubkey_
+- CVE-2026-144747 [low_score] CVSS 9.1・Incorrect Comparison vulnerability in elixir-mongo mongodb_ecto allows an unauthenticated remote att
+- CVE-2026-144942 [low_score] CVSS 9.1・The PDF for Ninja Forms + Drag and Drop Template Builder plugin for WordPress is vulnerable to PHP O
+- CVE-2026-147672 [low_score] CVSS 9.1・Kerberos.io Agent before 3.14.4 contains an improper certificate validation vulnerability that allow
+- CVE-2026-147847 [low_score] CVSS 9.1・Palmr through 3.3.2-beta contains a missing authentication vulnerability in the adminPreValidation h
+- CVE-2026-148948 [low_score] CVSS 9.1・C-COM Satellite Systems iNetVu 7715 Firmware before 9.11.1.1 contains a missing authentication vulne
+- CVE-2026-86402 [low_score] CVSS 9.1・An out-of-bounds write vulnerability in Forcepoint NGFW Security Engine allows an unauthenticated re
+- CVE-2026-138263 [low_score] CVSS 9.0・Plesk for Windows up to 18.0.82.5 allows an authenticated hosting user to gain elevated privileges o
+- CVE-2026-148002 [low_score] CVSS 9.0・Use after free in Network in Google Chrome prior to 159.0.8154.58 allowed a remote attacker who had 
+- CVE-2026-148058 [low_score] CVSS 9.0・Use after free in Network in Google Chrome prior to 159.0.8154.58 allowed a remote attacker to poten

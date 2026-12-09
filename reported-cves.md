@@ -779,3 +779,9 @@
 | CVE-2026-145693 | Microsoft Exchange Server OWA（XSS ゼロデイ・CVSS v3 9.3） | 2026-12-08 | kev_listed | 2026-12-08 | YES | ゼロデイ特報・Microsoft が 12-06 に悪用検知・緩和策を公表・CISA が 12-07 に KEV 追加（期限 12-10）・恒久パッチなし・発見 Proofpoint・帰属なし・E1 は発行時点で収載済みのため対象外 |
 | CVE-2026-129817 | Apache Submarine（認証不備・CVSS v3 9.8） | 2026-12-08 | none | 2026-12-08 | NO | トレンド欄・全版影響・Attic 送りで修正予定なし・悪用/PoC 報告なし・KEV 未収載 |
 | CVE-2026-125690 | TeamViewer Remote／Tensor／ONE クライアント（脆弱性チェーン・CVSS v3.1 10.0・15.84.7 で修正） | 2026-12-09 | none | 2026-12-09 | NO | SOC欄（中）・Security NEXT 報道・悪用の兆候なし・影響版範囲は未確認 |
+| CVE-2026-142748 | Microsoft .NET Framework／IIS ASP.NET（NemesIIS・認証不要 RCE・CVSS v3 9.8） | 2026-12-10 | active_exploitation | 2026-12-10 | YES | ゼロデイ特報・12-08 修正・12-09 に悪用試行（Huntress 約400台で実行確認）・CISA が 12-09 に KEV 追加（期限 12-12）・帰属なし・発行時点で収載済みのため E1 対象外 |
+| CVE-2026-145717 | F5 BIG-IP APM（VDI プロファイル構成時の未認証 RCE・CVSS v3 9.8） | 2026-12-10 | kev_listed | 2026-12-10 | YES | ゼロデイ特報・CISA が 12-09 に KEV 追加（期限 12-12）・悪用主体不明・帰属なし |
+| CVE-2026-131530 | Cisco Secure Email Gateway（AsyncOS アンチスパムの未認証 root コマンド実行） | 2026-12-10 | kev_listed | 2026-12-10 | YES | ゼロデイ特報・CISA が 12-09 に KEV 追加（期限 12-12）・悪用主体不明・帰属なし |
+| CVE-2026-144435 | F5 AI Guardrails and Red Team（管理者権限を要する HTTP 要求・非既定設定） | 2026-12-10 | kev_listed | 2026-12-10 | YES | 本編・F5 が悪用を把握と記載・CISA が 12-09 に KEV 追加（期限 12-23） |
+| CVE-2026-23871 | WhatsApp for Android（広告返信 URL 検証不備による IP 露出・2.26.17.4 で修正） | 2026-12-10 | kev_listed | 2026-12-10 | YES | 本編・NVD 公開 11-20・CISA が 12-09 に KEV 追加（期限 12-23） |
+| CVE-2026-52910 | Linux カーネル（bpf reuseport cBPF 解放の RCU 猶予期間不備） | 2026-12-10 | kev_listed | 2026-12-10 | YES | 本編・NVD 公開 2026-06-19・CISA が 12-09 に KEV 追加（期限 12-12）・悪用詳細は情報源に無し |
