@@ -1,0 +1,107 @@
+========================================
+セキュリティインテリジェンス日報
+調査日時: 2026-12-10 07:55 JST
+調査期間: 2026-12-09 07:00 〜 2026-12-10 07:00 JST
+========================================
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+■ Section 2: ゼロデイ・セキュリティトレンド
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【ゼロデイ特報】
+------------------------------------------------------------
+CVE-2026-142748 [high] Microsoft .NET Framework（ASP.NET）— 実行時コンパイルを経由した認証不要のコード実行「NemesIIS」
+------------------------------------------------------------
+ベンダー: Microsoft / CVSS v3: 9.8 / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: IIS 上のクラシック ASP.NET（.NET Framework）で実行時コンパイルを許す構成。.NET 5+ と .NET Core は対象外と報じられた（版の詳細は要確認）
+【概要】
+Microsoft が 12-08 に修正した、IIS 上の ASP.NET（.NET Framework）の認証不要 RCE（CVSS 9.8・CWE-94）。細工した HTTP リクエストだけで実行され、ユーザー操作は不要（Microsoft）。Searchlight Cyber が報告したと The Hacker News は伝える。公開から 24 時間以内に悪用の試みが観測された（事実）: Previdian が 16 の IP から 126 件の試行を観測（成功は未確認）、watchTowr が無差別の散布型に変化と更新、Huntress は約 200 組織・約 400 台の IIS で実際のコード実行と探索コマンドを確認（横展開・認証情報窃取・データ窃取は確認していない）。CISA が 12-09 に KEV へ追加（期限 12-12）。攻撃者名は情報源に無く帰属なし。VulnCheck は IIS・ASP.NET・Exchange・SharePoint を動かす公開ホストを 220 万台以上と見積もる。
+【攻撃の流れ】
+1. 細工した HTTP リクエストを実行時コンパイルを許す ASP.NET アプリへ送る（Microsoft の記述）
+2. ASP.NET ランタイムのコンパイル処理でコードが実行される（Huntress：vbc.exe の二重起動が痕跡）
+3. 確認された範囲では探索コマンドの実行まで（Huntress）。第 2 段階のマルウェア取得を試みる散布型の試行も報告（watchTowr）
+【推奨アクション】
+- 12 月の Microsoft 更新を直ちに適用し IIS を再起動する（最優先は外部公開サーバ）
+- 適用できない場合は暫定の緩和策を Microsoft の案内で確認する（具体策は取得した報道に記載なし）
+- KEV 期限 12-12 を踏まえ、インターネット公開の IIS／ASP.NET 資産を棚卸す
+【監視】Huntress の指標のみ。IOC（IP・ハッシュ）は取得した情報に含まれない。
+参照: https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-draws.html / https://www.securityweek.com/microsoft-nemesiis-vulnerability-exploited-within-hours-of-disclosure / https://www.rapid7.com/blog/post/etr-nemesiis-cve-2026-142748-critical-unauthenticated-remote-code-execution-in-microsoft-net-framework / https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-020
+------------------------------------------------------------
+CVE-2026-145717 [high] F5 BIG-IP APM — VDI プロファイル構成下で認証不要のリモートコード実行（TMM）
+------------------------------------------------------------
+ベンダー: F5 / CVSS v3: 9.8 / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: BIG-IP APM をプロビジョニングし Virtual Desktop Infrastructure（VDI）プロファイルを構成した環境（対象版は F5 アドバイザリで要確認。EoTS 版は評価対象外）
+【概要】
+F5 BIG-IP APM に VDI プロファイルを構成している場合、未開示のリクエストにより未認証の攻撃者が TMM に攻撃者のコードを実行させられる（CVSS 9.8・NVD 12-09 公開）。制御プレーンの露出は無くデータプレーンのみの問題。CISA が 12-09 に KEV へ追加（期限 12-12・ランサムウェア利用 Unknown）。悪用主体・規模・手口は取得した情報に無く、帰属なし。
+【攻撃の流れ】
+1. VDI プロファイルを構成した BIG-IP APM へ未開示の細工したリクエストを送る（NVD の記述）
+2. TMM が攻撃者のコードを実行する（NVD の記述）
+【推奨アクション】
+- F5 の修正版へ更新する
+- VDI プロファイルを構成した APM の仮想サーバを特定し、公開範囲を点検する
+- KEV 期限 12-12 を踏まえ最優先で対処する
+【監視】NVD 記述では制御プレーンは影響を受けずデータプレーンのみの問題。IOC は取得した情報に含まれない。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-145717 / https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+------------------------------------------------------------
+CVE-2026-131530 [high] Cisco Secure Email Gateway（AsyncOS）— アンチスパムエンジンのメールヘッダ解析を介した root 権限での任意コマンド実行
+------------------------------------------------------------
+ベンダー: Cisco / CVSS v3: 取得できず / KEV追加: 2026-12-09（期限 2026-12-12）
+影響: Cisco AsyncOS を搭載した Cisco Secure Email Gateway（対象版・修正版は Cisco アドバイザリで要確認）
+【概要】
+Cisco AsyncOS の Secure Email Gateway のアンチスパムエンジンに、メールヘッダ解析の保護不足により、未認証のリモート攻撃者が細工したメールを送るだけで root 権限で任意のコマンドを実行できる脆弱性がある（NVD 記述・12-09 公開）。CISA が 12-09 に KEV へ追加（期限 12-12）。悪用主体・規模・手口は取得した情報に無く、帰属なし。
+【攻撃の流れ】
+1. 細工したヘッダを含むメールを Secure Email Gateway へ送る（NVD の記述）
+2. ヘッダ解析の不備によりコードが注入され、root 権限で OS のコマンドが実行される（NVD の記述）
+【推奨アクション】
+- Cisco が案内する修正版／対処へ更新する
+- メールゲートウェイの管理面・隔離機能の公開範囲を確認する
+- KEV 期限 12-12 を踏まえ最優先で対処する
+【監視】CVSS 基本値は取得できず cvss_v3: null。IOC は取得した情報に含まれない。
+参照: https://nvd.nist.gov/vuln/detail/CVE-2026-131530 / https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+【APT活動-本編】
+本窓に APT 活動の新規採用なし（Moon Likho〈Kaspersky 第1部〉は取得が概要のみのためトレンド欄で扱う）。
+【注目CVE（リスト外）】 なし
+【APT活動-注目動向】 なし
+【トレンド】
+------------------------------------------------------------
+TREND-2026-12-10-001 Microsoft が 12 月の月例で過去最多の 1,329 件を修正（Exchange OWA ゼロデイは恒久修正なし）
+------------------------------------------------------------
+The Hacker News（12-09）によれば、Microsoft は 2026 年最後の月例更新で 1,329 件の脆弱性を修正した（内訳: Windows 811・Office 220・SQL Server 104・開発者ツール 78・SharePoint Server 43 ほか）。公開済みとされた 2 件は実悪用も確認されており、Azure API Management の CVE-2026-139934（CVSS 9.8）と Exchange Server の CVE-2026-145693（CVSS 9.3）で、いずれも既報（KEV 収載済み）。Krebs on Security（12-09）によれば、CVE-2026-145693（OWA の XSS）は恒久パッチが無く、Microsoft は 7 月の別の Exchange ゼロデイ（CVE-2026-42897）で使った一時緩和策を再有効化した。緩和策には副作用（OWA からのカレンダー印刷不可・インライン画像の非表示・公開カレンダーの HTTP 500・OWACalendar.Proxy ヘルスチェックの異常表示）があり、Exchange 2016・2019 には修正が提供されず恒久的に脆弱として扱うよう助言された（事実）。
+変化: 12-08 の月例公開を 12-09 に各メディアが報道。Exchange の緩和策再有効化と旧版への修正非提供が新たに報じられた。
+参照: https://thehackernews.com/2026/12/microsoft-patches-record-1329-security.html / https://krebsonsecurity.com/2026/12/microsoft-patches-1300-flaws-warns-of-exchange-zero-day / https://www.jpcert.or.jp/at/2026/at260037.html
+------------------------------------------------------------
+TREND-2026-12-10-002 Ivanti ITSM・SAP Commerce Cloud／Kyma API Gateway・WatchGuard が認証不要の最大深刻度脆弱性を修正
+------------------------------------------------------------
+The Hacker News・BleepingComputer（12-09）によれば、Ivanti・SAP・WatchGuard が 12-08 に重大な欠陥の修正を公開し、うち 3 件が CVSS 10.0 で認証を要しない（事実）。最も深刻なのは Ivanti IT Service Management のリモートコード実行（CVE-2026-126124・デシリアライズ）で、ほか SAP Commerce Cloud（CVE-2026-120171）と Kyma API Gateway（CVE-2026-120164）で保護されたデータの読み取り・変更が可能。いずれも悪用・KEV 収載の報告は取得した情報に無い。3 件は先行する日の窓内の NVD 公開として既に除外サマリーに記録済み。
+変化: 12-09 にベンダー修正が報道（既報の CVE の周辺情報）。
+参照: https://thehackernews.com/2026/12/ivanti-sap-and-watchguard-patch.html / https://www.bleepingcomputer.com/news/security/sap-patches-max-severity-flaws-in-commerce-cloud-api-gateway
+------------------------------------------------------------
+TREND-2026-12-10-003 ExtendThemes の WordPress プラグイン 8 本で通知フィード汚染により不正な管理者アカウントを作成
+------------------------------------------------------------
+The Hacker News（12-09）によれば、ExtendThemes のエコシステムで、8 本の WordPress プラグインのリモート通知フィードが汚染され、悪意ある JavaScript の実行と不正な管理者アカウントの作成に使われた（事実）。攻撃者は WordPress.org 上のプラグインのソースコードは改変せず、リモートの通知フィードを汚染した。全文は未取得で、影響サイト数・攻撃主体は確認できていない（帰属なし）。
+変化: 12-09 に研究者の詳細が報道。
+参照: https://thehackernews.com/2026/12/hackers-poison-wordpress-plugin.html
+------------------------------------------------------------
+TREND-2026-12-10-004 Emperador ランサムウェアが Microsoft 署名付きの独自ツール SystemKiller で 30 ベンダーのセキュリティ製品を無効化
+------------------------------------------------------------
+BleepingComputer（12-09）によれば、比較的新しいランサムウェア集団 Emperador は、Microsoft 署名付きの独自ツール「SystemKiller」を使い、暗号化の前に 30 ベンダーのセキュリティ製品を無効化している（事実）。取得できたのは見出しと冒頭のみで、侵入経路・被害規模・署名の入手経緯は確認できていない。国家との関係は情報源に無い。
+変化: 12-09 に報道。
+参照: https://www.bleepingcomputer.com/news/security/emperador-ransomware-uses-new-systemkiller-tool-to-disable-security
+------------------------------------------------------------
+TREND-2026-12-10-005 Munich Re グループ複数社がサイバー攻撃を受け、世界のインターネット接続系を停止
+------------------------------------------------------------
+SecurityWeek（12-09）によれば、再保険大手 Munich Re はグループ複数社への攻撃を受けて世界のインターネット接続系システムをオフラインにし、顧客データが侵害されたかを調査している（事実）。攻撃主体・手口は情報源の取得範囲に無く、帰属なし。
+変化: 12-09 に報道。
+参照: https://www.securityweek.com/cyberattacks-hit-several-munich-re-group-companies
+------------------------------------------------------------
+TREND-2026-12-10-006 Anthropic が Claude による広く使われる暗号の新たな解読手法の開発を利用規約で禁止
+------------------------------------------------------------
+The Hacker News・BleepingComputer（12-09）によれば、Anthropic は 12-08（現地火曜）に新しい保護策を導入し、利用規約で『広く使われる暗号を破る新規または改良された手法の開発』などへの Claude の利用を禁じた（事実）。BleepingComputer は、楕円曲線暗号（ECC）に弱点があるとの報告への懸念が背景にあると伝える。攻撃事象ではなく事業者の方針変更であり、ECC の弱点の実在・内容は取得した報道の範囲では確認できていない。
+変化: 12-08〜09 に方針を公表・報道。
+参照: https://thehackernews.com/2026/12/anthropic-bans-use-of-claude-ai-to.html / https://www.bleepingcomputer.com/news/security/anthropic-blocks-ai-assisted-cryptanalysis-amid-fears-of-ecc-weakness
+------------------------------------------------------------
+TREND-2026-12-10-007 Kaspersky が Moon Likho の活動調査（第 1 部）を公表 — 初期のマイナー CortelMoney と MoonTitle・MoonHauler・HappyLink
+------------------------------------------------------------
+Kaspersky Securelist（ロシア語版・12-09）は、Moon Likho の活動調査の第 1 部として、初期キャンペーンのマイナー CortelMoney と初期ツール MoonTitle・MoonHauler・HappyLink を分析したと公表した（事実・取得は見出しと概要のみ）。キャンペーンの標的・Technique・帰属の詳細は取得した範囲に無く、Technique は付与しない。原文（ロシア語）を参照 URL に残す。
+変化: 12-09 に第 1 部を公開。
+参照: https://securelist.ru/tr/moon-likho-part-1-miners-and-moontitle/117968
+【攻撃予報】
+本日の新規予報なし（窓内 KEV 追加 6 件はすべて発行時点で収載済みのため E1 の起点にならない。詳細は forecaster/forecasts/daily/2026-12-10.md）。
