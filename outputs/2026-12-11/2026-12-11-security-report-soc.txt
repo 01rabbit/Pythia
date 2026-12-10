@@ -1,0 +1,79 @@
+PYTHIA 日次セキュリティレポート 2026-12-11（Section 4: SOC推奨情報）
+調査期間: 2026-12-10T07:00:00+09:00 〜 2026-12-11T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-11-001 FortiManager／FortiAnalyzer（CVE-2026-147577）を更新し、管理インタフェースを限定して侵害指標を確認
+  観点: zeroday / 対象: Fortinet FortiManager／FortiAnalyzer
+  採用契機: CISA KEV 収載（期限 12-13）, ベンダーが悪用を確認
+  24h 変化: 12-10 新規: 悪用確認・KEV 収載。
+  概要: 認証不要でコード／コマンド実行が可能。Fortinet が攻撃元 IP 4 件と侵害指標を公表（事実）。
+  推奨: 8.0.3／7.6.9 以降へ更新
+  推奨: 更新までは local-in policy・trusted hosts で管理接続元を限定、または HTTP／HTTPS 管理を無効化
+  推奨: /tmp/a_auth_keys.bak の有無と、公表された IP からの接続を遡って確認
+  監視: /tmp/a_auth_keys.bak、166.88.100.226・13.193.195.208・96.126.191.254・107.149.105.246 からの接続
+  - The Hacker News: Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html
+
+■ SOC-2026-12-11-002 PAN-OS の SAML 認証（CVE-2026-0342）を修正版へ更新し、Captive Portal の到達範囲を制限
+  観点: zeroday / 対象: Palo Alto Networks PAN-OS／Panorama／Prisma Access
+  採用契機: CISA KEV 収載（期限 12-24）, ベンダーが悪用の試みを把握
+  24h 変化: 12-10 新規: 悪用の試み・KEV 収載。
+  概要: SAML 認証プロファイル有効時、未認証の細工した応答で DoS または内部サービスへの要求が可能（事実）。
+  推奨: 系統別の修正版へ更新
+  推奨: 管理インタフェースと User-ID Authentication Portal を信頼できる内部 IP に限定
+  推奨: SAML 認証プロファイルを使う機器を洗い出し、予期しない再起動の履歴を確認
+  監視: 機器の予期しない再起動・メンテナンスモード移行
+  - The Hacker News: Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html
+
+■ SOC-2026-12-11-003 IIS／ASP.NET（NemesIIS・CVE-2026-142748）の 12 月更新を未適用の資産を確認し、JPCERT/CC の注意喚起に沿って対応
+  観点: zeroday / 対象: Microsoft IIS／ASP.NET（.NET Framework）
+  採用契機: 悪用拡大（2,200 台超）, JPCERT/CC 注意喚起（at260039）
+  24h 変化: 12-10 続報: 悪用拡大・国内注意喚起。
+  概要: 悪用は 2,000 組織超に拡大しペイロードが多様化している（SecurityWeek）。KEV 期限は 12-12。
+  推奨: 外部公開 IIS を優先して更新・再起動
+  推奨: 適用前の侵害を想定し、w3wp.exe 配下の vbc.exe 二重起動・探索コマンドを遡って確認
+  推奨: 同日修正の IIS2Bleed（CVE-2026-145705）、KEV 追加の CVE-2026-105519 もあわせて確認
+  監視: w3wp.exe 配下の vbc.exe 二重起動、IIS からの想定外の外向き通信
+  - JPCERT/CC: 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 https://www.jpcert.or.jp/at/2026/at260039.html
+
+【中優先度】
+■ SOC-2026-12-11-004 Ivanti ITSM のパッチ（CVE-2026-126124 ほか）を直ちに適用し、外向き通信と予期しないプロセスを点検
+  観点: cve / 対象: Ivanti IT Service Management
+  採用契機: パッチ公開翌日の悪用試行（ハニーポット）
+  24h 変化: 12-10 新規: 悪用試行を観測。
+  概要: デシリアライズ型の未認証 RCE（CVSS 10.0）。KEV 未収載・実被害は未確認（事実）。
+  推奨: 2026.3.1.3 または 2026-11 セキュリティパッチを適用
+  推奨: ITSM サーバからの想定外の外向き通信と PowerShell 起動を点検
+  監視: アプリサーバ配下の PowerShell 実行・外部への HTTP 要求
+  - The Hacker News: Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html
+
+■ SOC-2026-12-11-005 クラウドのアクセスキー漏えいによる LLM サービス不正利用への備え（JPCERT/CC）
+  観点: ai_attack / 対象: クラウド（AWS Bedrock など）の LLM 利用
+  採用契機: JPCERT/CC の調査報告
+  24h 変化: 12-10 新規: JPCERT/CC が事例を公開。
+  概要: 漏えい認証情報で LLM サービスを大量利用され数百万円の請求に至った例、侵入した EC2 を踏み台にされた例（JPCERT/CC）。
+  推奨: IAM アクセスキーの棚卸し・ローテーションと、モデル呼び出し権限の最小化
+  推奨: LLM 利用量・課金のアラートを設定
+  監視: 想定外のモデル呼び出し・請求の急増
+  - JPCERT/CC Eyes: 攻撃者によるAIリソースの悪用 https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html
+
+■ SOC-2026-12-11-006 ClickFix と AI コーディングエージェント悪用への対策（Microsoft）
+  観点: ai_attack / 対象: Windows 端末・Chromium 系ブラウザ・AI コーディングエージェント
+  採用契機: Microsoft の公表
+  24h 変化: 12-10 新規。
+  概要: 偽 CAPTCHA から PowerShell を貼り付けさせ、悪意ある拡張と OpenCode の定期実行を仕込む（事実）。
+  推奨: Run ダイアログからの PowerShell 実行を制限
+  推奨: 未承認のブラウザ拡張・AI エージェントの導入を検知・制限
+  監視: wln.ink への通信、毎時のスケジュールタスク、未知の拡張
+  - The Hacker News: Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html
+
+【低優先度】
+■ SOC-2026-12-11-007 Apache HTTP Server 2.4.72 への更新（CVE-2026-137827 ほか 14 件）
+  観点: cve / 対象: Apache HTTP Server
+  採用契機: JVN・Security NEXT 掲載, 重大度 Critical
+  24h 変化: 12-09 公開・12-10 国内報道。
+  概要: HTTP/2 有効かつ逆引き DNS を行う構成が対象。悪用は未報告（事実）。
+  推奨: 2.4.72 へ更新
+  推奨: HTTP/2 と Require host／HostnameLookups の使用状況を確認
+  監視: mod_http2 のクラッシュ（子プロセスの異常終了）
+  - The Hacker News: Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html
+  - JVN: Apache HTTP Server 2.4における複数の脆弱性（2026年12月09日） https://jvn.jp/vu/JVNVU94419353

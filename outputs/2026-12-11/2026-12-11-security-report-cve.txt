@@ -1,0 +1,121 @@
+PYTHIA 日次セキュリティレポート 2026-12-11（Section 3: 製品別CVE）
+調査期間: 2026-12-10T07:00:00+09:00 〜 2026-12-11T07:00:00+09:00
+
+【ゼロデイ特報】
+■ CVE-2026-147577 Fortinet FortiManager／FortiAnalyzer（管理インタフェースの認証回避による未認証コード／コマンド実行・CWE-287）
+  ベンダー: Fortinet / 優先度: high / CVSS v3: 9.6 / 区分: ゼロデイ特報
+  KEV: 登録済み（2026-12-10・期限 2026-12-13） / 悪用確認: あり / 修正: FortiManager／FortiAnalyzer（Cloud 含む）8.0.3 以上、7.6.9 以上
+  影響範囲: FortiAnalyzer／FortiManager（Cloud 含む）8.0.1〜8.0.2 および 7.6.8（Fortinet）
+  24h 変化: [2026-12-10] Fortinet が悪用を確認し、CISA が 12-10 に KEV へ追加（期限 12-13）。[新規: 実悪用確認・KEV 収載]（Fortinet アドバイザリ／The Hacker News／BleepingComputer／CISA KEV）
+  概要: Fortinet は、FortiManager と FortiAnalyzer の管理インタフェースにおける認証不備（CWE-287・CVSS 9.6）を『悪用されたことを確認した』と開示した（事実）。未認証の攻撃者が細工した HTTP／HTTPS 要求でコードやコマンドを実行できる。Fortinet は攻撃元 IP 4 件と、侵害の指標（/tmp/a_auth_keys.bak）を公表した。CISA は 12-10 に KEV へ追加（期限 12-13）。悪用主体・規模・侵入後の行動は情報源に無く、帰属なし。同日 Fortinet は同製品群の別の重大な欠陥（CVE-2026-149137・CVSS 9.8・細工パケットによる未認証コード実行）と FortiWeb のパストラバーサル（CVE-2026-142383・CVSS 9.8）の修正も公開したが、これらの悪用は取得した情報に無い。管理系の機器は構成情報・認証情報を集約するため、侵害時の影響範囲が広いと考えられる（推測・確度中）。
+  Technique: T1190 Exploit Public-Facing Application — 細工した HTTP／HTTPS リクエストで管理インタフェースの認証を回避しコード／コマンドを実行（Fortinet の記述）
+  IOC: IP 166.88.100.226, 13.193.195.208, 96.126.191.254, 107.149.105.246 / ファイル /tmp/a_auth_keys.bak
+  対策: 8.0.3／7.6.9 以降へ更新する
+  対策: 更新できない場合: local-in policy で管理者の接続元 IP のみ許可、全管理者に trusted hosts を設定、または HTTP／HTTPS 管理インタフェースを無効化（Fortinet の案内）
+  対策: KEV 期限 12-13 を踏まえ、管理インタフェースがインターネットに到達できる資産を棚卸す
+  監視: Fortinet が示す侵害の指標は /tmp/a_auth_keys.bak の存在（diagnose system filesystem list tmp で確認）。攻撃元 IP 4 件は Fortinet の開示。
+  - The Hacker News: Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html
+  - BleepingComputer: Fortinet warns of critical FortiManager flaw exploited in attacks https://www.bleepingcomputer.com/news/security/fortinet-warns-of-critical-fortimanager-flaw-exploited-in-attacks
+  - SecurityWeek: Fortinet Warns of Exploited FortiManager Vulnerability https://www.securityweek.com/fortinet-warns-of-exploited-fortimanager-vulnerability
+
+■ CVE-2026-0342 Palo Alto Networks PAN-OS（SAML 認証の署名検証不備による未認証 DoS／内部サービスへの要求）
+  ベンダー: Palo Alto Networks / 優先度: high / CVSS v3: 8.3 / 区分: ゼロデイ特報
+  KEV: 登録済み（2026-12-10・期限 2026-12-24） / 悪用確認: あり / 修正: PAN-OS 12.2.4-h5、12.1.4-h16 ほか系統別の修正版（Palo Alto Networks アドバイザリ参照）
+  影響範囲: SAML 認証プロファイルを有効にした PA-Series／VM-Series／Panorama の PAN-OS（Cloud NGFW は対象外）。Prisma Access の一部版も対象
+  24h 変化: [2026-12-10] 同社が悪用の試みを把握と開示し、CISA が 12-10 に KEV へ追加（期限 12-24）。[新規: 実悪用確認・KEV 収載]（Palo Alto Networks アドバイザリ／The Hacker News／CISA KEV）
+  概要: Palo Alto Networks は、PAN-OS の SAML 認証機能における署名検証不備（CVE-2026-0342・CVSS 8.3）について、未認証の攻撃者が細工した SAML 応答でサービス拒否を起こす、またはファイアウォールから内部サービスへ要求を送らせられると説明し、未適用機器への悪用の試みを把握していると述べた（事実）。繰り返しの試行で機器が再起動しメンテナンスモードに入る。CISA が 12-10 に KEV へ追加（期限 12-24）。発見者は Rotem Bar・Hadrian・OpenAI と記載。悪用主体・規模は情報源に無く帰属なし。
+  Technique: T1190 Exploit Public-Facing Application — 細工した SAML 応答を未認証で送信（Palo Alto Networks の記述）
+  対策: 系統別の修正版へ更新する
+  対策: 管理インタフェースへのアクセスを制限し、User-ID Authentication Portal（Captive Portal）への到達を信頼できる内部 IP に限定する（同社が影響を一部低減すると説明）
+  対策: SAML 認証プロファイルを使う機器を棚卸す
+  監視: 同社は『未適用で緩和策のない PAN-OS への悪用の試みを把握』と記載。繰り返しの試行でファイアウォールが再起動しメンテナンスモードに入る（同社）ため、予期しない再起動の履歴を確認する。
+  - The Hacker News: Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html
+
+【本編】
+■ CVE-2026-105519 Microsoft Windows Internet Information Services（IIS）のパス等価性の不適切な解決
+  ベンダー: Microsoft / 優先度: medium / CVSS v3: 8.1 / 区分: 本編
+  KEV: 登録済み（2026-12-10・期限 2026-12-13） / 悪用確認: あり / 修正: Microsoft の更新プログラム（詳細は MSRC で要確認）
+  影響範囲: 版の詳細は取得した情報に無く、MSRC で要確認
+  24h 変化: [2026-12-10] CISA が 12-10 に KEV へ追加（期限 12-13）。[新規: KEV 収載]（CISA KEV カタログ 2026.12.10／EUVD）
+  概要: EUVD によれば、Microsoft IIS のパス等価性の不適切な解決により、認可されていない攻撃者が（EUVD の記述は途中までで影響の詳細は取得できず）問題を悪用でき、CVSS は 8.1。CISA が 12-10 に KEV へ追加した（期限 12-13）。NemesIIS（CVE-2026-142748）・IIS2Bleed（CVE-2026-145705）との関係は情報源に示されておらず、同一視しない。悪用の手口・主体は情報源に無い。
+  対策: 12 月の Microsoft 更新を適用する（IIS 公開サーバを優先）
+  対策: 同日に別の IIS／ASP.NET の欠陥（NemesIIS・IIS2Bleed）も公開されており、あわせて棚卸す
+  監視: EUVD の記述のみ。悪用の手口・主体は情報源に無く Technique は付与しない。
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - EUVD: EUVD-2026-153468 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-153468
+
+■ CVE-2026-136858 JetBrains TeamCity On-Premises（エージェント登録時の認証回避）
+  ベンダー: JetBrains / 優先度: high / CVSS v3: 9.1 / 区分: 本編
+  KEV: 登録済み（2026-12-10・期限 2026-12-13） / 悪用確認: あり / 修正: TeamCity 2026.3、2026.2.3、2026.1.7
+  影響範囲: 2026.3、2026.2.3、2026.1.7 より前の TeamCity
+  24h 変化: [2026-12-10] 12-05 に既報の CVE が 12-10 に KEV へ追加（期限 12-13）。[状態遷移: kev_listed]（CISA KEV カタログ 2026.12.10／EUVD（exploited_since 12-10））
+  概要: 12-05 に既報の TeamCity の認証回避（CVSS 9.1）が、12-10 に CISA の KEV へ追加された（期限 12-13）。EUVD も同日付で悪用ありと記録している（EUVD の exploited は多くが KEV 由来の集約で独立した観測ではない）。悪用主体・手口は情報源に無く帰属なし。CI/CD 基盤は侵害時にサプライチェーンへ波及し得る（推測・確度中）。
+  Technique: T1190 Exploit Public-Facing Application — TeamCity サーバのエージェント登録の認証回避（NVD／EUVD の記述）
+  対策: 修正版（2026.3／2026.2.3／2026.1.7）へ更新する
+  対策: TeamCity サーバのインターネット公開を避け、ビルドエージェントの登録を監査する
+  監視: ビルド成果物の改ざんと資格情報の傍受が主な懸念（12-05 の既報に記載）。不審なエージェント登録を確認する。
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - NVD: CVE-2026-136858 https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+
+■ CVE-2026-126124 Ivanti IT Service Management（信頼できないデータのデシリアライズによる未認証 RCE）
+  ベンダー: Ivanti / 優先度: high / CVSS v3: 10.0 / 区分: 本編
+  KEV: 未登録 / 悪用確認: 確認なし / 修正: ITSM 2026.3.1.3、2025.3／2025.4／2026.1／2026.2 の 2026-11 セキュリティパッチ
+  影響範囲: Ivanti ITSM 2026.3 系・2025.3〜2026.2（オンプレミス）の修正前の版（Ivanti）
+  24h 変化: [2026-12-10] パッチ公開の翌日に、Ivanti ITSM のハニーポットへデシリアライズ型の RCE 試行を観測。[新規: 悪用試行（ハニーポット）]（Previdian／The Hacker News）
+  概要: Previdian によれば、Ivanti が CVSS 10.0 の RCE（CVE-2026-126124）のパッチを出した翌日、同社のグローバルなハニーポットが Ivanti ITSM を狙う HTTP POST（.NET デシリアライズペイロード）を観測した（事実）。ペイロードは PowerShell で OS コマンドを実行し外部サーバへ HTTP 要求を出すもので、RCE の成否確認が目的とみられる。同社は、狙われたのが本 CVE か、9 月に修正済みの同種の CVE-2026-12744／12745（CVSS 9.8）かは判別できないとしている。KEV 収載・実被害の報告は取得した情報に無く、帰属なし。ハニーポット観測のため実環境への侵害は未確認（事実）。
+  Technique: T1190 Exploit Public-Facing Application — 細工した HTTP POST に .NET のデシリアライズペイロードを載せて RCE を試みる（Previdian のハニーポット観測）
+  対策: Ivanti の修正版・パッチを適用する（同時に修正された SQL インジェクション 3 件 CVE-2026-126125〜126127 も含む）
+  対策: ITSM サーバからの想定外の外向き通信と、アプリサーバ配下の予期しないプロセス起動を点検する（Previdian の助言）
+  監視: Previdian は PowerShell によるコマンド実行と外部サーバへの HTTP 要求（RCE の可否確認）を観測。どの CVE を狙ったかは判別できていない。
+  - The Hacker News: Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html
+
+■ CVE-2026-142748 Microsoft .NET Framework（IIS 上の ASP.NET）— NemesIIS（認証不要 RCE）【続報】
+  ベンダー: Microsoft / 優先度: high / CVSS v3: 9.8 / 区分: 本編
+  KEV: 登録済み（2026-12-09・期限 2026-12-12） / 悪用確認: あり / 修正: 2026-12 月例（12-08）
+  影響範囲: クラシック ASP.NET（.NET Framework）で実行時コンパイルを許す構成（既報）
+  24h 変化: [2026-12-10] 悪用が 2,200 台超・2,000 組織超に拡大しペイロードが多様化と報道。JPCERT/CC が注意喚起を公開。[続報: 悪用拡大・国内注意喚起]（The Hacker News／SecurityWeek／JPCERT/CC）
+  概要: 12-10 に既報の NemesIIS（CVE-2026-142748・CVSS 9.8）の続報。The Hacker News は『2,200 台超のホストに影響する大規模悪用』、SecurityWeek は『2,000 組織超・2,200 台超のサーバに影響し攻撃者がペイロードを多様化している』と報じた（事実）。JPCERT/CC が 12-10 に注意喚起（at260039）を公開した。Security NEXT によれば、CERT-EU は同日公開の IIS2Bleed（CVE-2026-145705）とあわせて注意を呼びかけ、PoC は公開済み。攻撃者名は情報源に無く帰属なし。
+  Technique: T1190 Exploit Public-Facing Application — 細工した HTTP リクエストで IIS 上の ASP.NET を悪用（既報・Microsoft）
+  対策: 12 月の Microsoft 更新を適用して再起動する（外部公開サーバを最優先）
+  対策: JPCERT/CC の注意喚起（at260039）を確認する
+  対策: w3wp.exe 配下の vbc.exe の二重起動など侵害の痕跡を遡って点検する
+  監視: 続報の主眼は悪用規模の拡大。Cisco Talos・Rapid7・CrowdStrike・Unit 42 などが分析を公開。IOC は取得した範囲に含まれない。
+  国内: JPCERT/CC 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 https://www.jpcert.or.jp/at/2026/at260039.html
+  - The Hacker News: Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html
+  - SecurityWeek: Exploitation of NemesIIS .NET Framework Flaw Surges https://www.securityweek.com/exploitation-of-nemesiis-net-framework-flaw-surges
+  - JPCERT/CC: 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 https://www.jpcert.or.jp/at/2026/at260039.html
+  - Security NEXT: 「IIS」に脆弱性「NemesIIS」「iis2bleed」 - すでに一部悪用も https://www.security-next.com/193984
+
+【参考A（国内）】
+■ CVE-2026-137827 Apache HTTP Server mod_http2（逆引き DNS を行う構成でのヒープ破壊・RCE の可能性）
+  ベンダー: Apache Software Foundation / 優先度: medium / CVSS v3: None / 区分: 参考A
+  KEV: 未登録 / 悪用確認: 確認なし / 修正: Apache HTTP Server 2.4.72
+  影響範囲: 2.4.17〜2.4.71。影響は HTTP/2 有効かつ逆引き DNS を行う構成（Require host／HostnameLookups On）に限る（ASF）
+  24h 変化: [2026-12-10] ASF が 2.4.72 で 14 件の脆弱性を修正。国内（JVN・Security NEXT）でも報道。[新規]（The Hacker News／JVN／Security NEXT）
+  概要: ASF は 12-09 に Apache HTTP Server 2.4.72 を公開し 14 件の脆弱性を修正した。うち CVE-2026-137827 は mod_http2 が並列要求を調停できずヒープ破壊を起こし、子プロセスのクラッシュや RCE の可能性につながる（事実）。HTTP/2 が有効で、クライアント IP の逆引き DNS を行う構成のみが対象で、いずれも既定では無効。The Hacker News によれば HTTP/2 モジュールの重大な欠陥は 4 週間で 2 件目。日本語ソース（JVN・Security NEXT）が確認できたため参考 A に置く。悪用の報告は無い。
+  対策: 2.4.72 へ更新する
+  対策: 更新までの間、HTTP/2 の無効化、または逆引き DNS を伴う設定（Require host／HostnameLookups On）の見直しを検討する
+  監視: 悪用・KEV 収載の報告は取得した情報に無い。
+  国内: JVN Apache HTTP Server 2.4における複数の脆弱性（2026年12月09日） https://jvn.jp/vu/JVNVU94419353
+  - The Hacker News: Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html
+  - JVN: Apache HTTP Server 2.4における複数の脆弱性（2026年12月09日） https://jvn.jp/vu/JVNVU94419353
+  - Security NEXT: 「Apache HTTPD」に複数脆弱性 - 「クリティカル」も https://www.security-next.com/194023
+
+【参考B（国際先行）】
+該当なし
+
+【除外サマリー】
+スイープ母集団のうち採用以外の 97 件を理由付きで記録（詳細は JSON の exclusions.cve）。主な理由: 窓内に実悪用・KEV 収載の報告をスイープ記録上確認できず、通常のパッチ運用で対応（悪用なしの断定ではない）。
+  - CVE-2026-100284 CVSS 9.8・Multiple OS command injection vulnerabilities in the SNMP man
+  - CVE-2026-10728 CVSS 9.1・Incorrect interpretation of the BasicConstraints extension in
+  - CVE-2026-116625 CVSS 9.8・The LocateAndFilter plugin for WordPress is vulnerable to Rem
+  - CVE-2026-126961 CVSS 9.8・Devman OpenCart Google Marketing Tools Extension product_id_k
+  - CVE-2026-127238 CVSS 9.8・SolarWinds Web Help Desk was found to be affected by a broken
+  - CVE-2026-129519 CVSS 9.3・An authenticated attacker with access to the /extracted-files
+  - CVE-2026-129842 CVSS 9.8・Improper neutralization of special elements used in an SQL co
+  - CVE-2026-130636 CVSS 9.8・The Infocob CRM Forms plugin for WordPress is vulnerable to A
+  - CVE-2026-130807 CVSS 9.8・Use after free in mod_ssl in Apache Software Foundation Apach
+  - CVE-2026-131840 CVSS 9.1・The ProfilePress – Paid Membership, Online Courses (LMS), Eco
+  - CVE-2026-133559 CVSS 9.1・When configured to use a remote NetBox instance, Malcolm fail
+  - CVE-2026-133567 CVSS 9.1・Malcolm contains an authentication bypass vulnerability affec
+  （以下省略・JSON 参照）

@@ -1,0 +1,475 @@
+PYTHIA 日次セキュリティレポート 2026-12-11（全セクション完全版）
+調査期間: 2026-12-10T07:00:00+09:00 〜 2026-12-11T07:00:00+09:00
+
+=== Section 1: AI攻撃動向 ===
+【本編】
+■ AI-2026-12-11-001 攻撃者が AI コーディングエージェント OpenCode を悪用し、偽 CAPTCHA（ClickFix）経由で暗号資産ユーザーの端末上で攻撃者の指示（プロンプト）を定期実行（Microsoft）
+  カテゴリ: A/A4 / 採用契機: A-Q, A-X / 軸X 7・軸Y 5
+  被害規模: 暗号資産ユーザーを標的とするキャンペーン。被害件数・損失額は取得した情報に無い。
+  概要: Microsoft によれば、偽の reCAPTCHA に従って PowerShell コマンドを Windows の『ファイル名を指定して実行』に貼り付けさせる ClickFix キャンペーンで、悪意ある『PDF Viewer』ブラウザ拡張（Chromium 系ブラウザ向け）と PowerShell タスクランナーが導入される（事実）。拡張は Cookie・閲覧履歴（最大 5,000 件）・スクリーンショット・フォームデータを収集し、遠隔の JavaScript を注入する。タスクランナーは OpenCode（未導入なら取得）に攻撃者が用意した指示を渡し、スケジュールタスクが毎時インストーラを再実行するため、端末上で攻撃者の指示が繰り返し実行される。サーバに接続できない場合はリポジトリ上の既定プロンプトを使う。攻撃者は特定されておらず帰属なし。
+  手順1: 偽 CAPTCHA で PowerShell コマンドの貼り付けを促す（ClickFix・Microsoft）
+  手順2: 悪意ある PDF Viewer 拡張と PowerShell タスクランナーを導入（Microsoft）
+  手順3: OpenCode に攻撃者の指示を渡し、スケジュールタスクで毎時再実行（Microsoft）
+  監視: ブラウザ拡張の棚卸し（上記 ID）、OpenCode など AI エージェントの意図しない導入・起動の検知、Run ダイアログからの PowerShell 実行の制限。
+  - The Hacker News: Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html
+
+【参考B】
+■ AI-2026-12-11-003 米国 17 州の失業給付システムに AI を用いた攻撃、7 州でポータル停止（AP 関係者の話として SecurityWeek が報道）
+  カテゴリ: A/A5 / 採用契機: A-Q / 軸X 4・軸Y 6
+  被害規模: 少なくとも 17 州の失業給付システムが標的、うち 7 州でポータルが停止（AP の情報提供者）。テキサス・メリーランドは IT インシデントを確認（BleepingComputer）。
+  概要: SecurityWeek は AP の関係者の話として、AI が関与したとみられる攻撃が少なくとも 17 州の失業給付システムに影響し、7 州でポータルが停止したと報じた（事実・匿名情報源）。BleepingComputer はテキサス州とメリーランド州が IT インシデントを確認したと報じた。取得できたのは見出しと冒頭のみで、AI の関与の具体的な内容・侵入手口・攻撃者は確認できず、因果関係は未確認。単一の匿名情報源に依存するため参考 B とする。
+  監視: 公的部門のポータル運用者は DDoS・認証試行の急増を監視する（一般論）。
+  - SecurityWeek: AI Attacks Hit at Least 17 States’ Unemployment Systems and 7 Take Portals Offline, AP Source Says https://www.securityweek.com/ai-attacks-hit-at-least-17-states-unemployment-systems-and-7-take-portals-offline-ap-source-says
+  - BleepingComputer: Texas, Maryland confirm cyber incidents as unemployment sites go dark https://www.bleepingcomputer.com/news/security/texas-maryland-confirm-cyber-incidents-as-unemployment-sites-go-dark
+
+【参考A】
+■ AI-2026-12-11-002 JPCERT/CC: AI ペンテストツール悪用の攻撃インフラ（AOF）追跡の中間報告と、攻撃者による AI リソース（LLM サービス）の悪用
+  カテゴリ: A/A5 / 採用契機: A-Q, A-T / 軸X 6・軸Y 6
+  被害規模: 一連の連続不正アクセス事案（9 月以降）。JPCERT/CC は大規模な個人情報漏えいを伴う事案に言及。AI を使ったゼロデイ悪用は確認していないと明記。
+  概要: JPCERT/CC は 12-10 に 2 本のブログを公開した（事実）。(1) 攻撃インフラ追跡: AI ペンテストツールを悪用する攻撃インフラ（Agentic Offensive Framework・AOF）を民間組織と連携して追跡。標的ごとに侵入経路を切り替える高テンポの攻撃で、注意喚起の効果は限定的とみて、特徴的な攻撃インフラの発見・分析に注力する方針。多数のアクターが AOF を使い、新規参入者が増えていると推察（JPCERT/CC の評価）。(2) AI リソース悪用: 漏えいした認証情報での LLM サービス大量利用（数百万円規模の請求例、Amazon Bedrock）や、侵入した EC2 の踏み台化（Claude Code の悪用）を確認。調査した攻撃元サーバー 330 台の設定上、DeepSeek 8・AWS 7・Google 4・Anthropic 4 などの LLM 設定があった（設定の存在は実際の使用や認証情報の窃取を示さない・JPCERT/CC の注記）。Shodan で Ollama 等の AI サーバを探索するスクリプトも確認。攻撃者の特定・帰属は無い。
+  手順1: 標的ごとに脆弱性・管理画面・API の不備を調べ、侵入手段を切り替える（JPCERT/CC）
+  手順2: 漏えい認証情報や侵入サーバ上の AI リソースを攻撃に利用する（JPCERT/CC）
+  監視: クラウドのアクセスキーのローテーションと LLM 呼び出しの利用量監視。詳細な IOC は JPCERT/CC の公開資料を参照。
+  - JPCERT/CC Eyes: AI悪用攻撃インフラの追跡から見えた長期的対処の課題について https://blogs.jpcert.or.jp/ja/2026/12/midterm_report_aof_attacks.html
+  - JPCERT/CC Eyes: 攻撃者によるAIリソースの悪用 https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html
+
+【週次サマリー】
+本日は週次サマリーの対象外（日次実行）。
+
+=== Section 2: ゼロデイ・トレンド ===
+【ゼロデイ特報】
+  - CVE-2026-147577 Fortinet FortiManager／FortiAnalyzer（管理インタフェースの認証回避による未認証コード／コマンド実行・CWE-287）（KEV 2026-12-10・期限 2026-12-13）
+  - CVE-2026-0342 Palo Alto Networks PAN-OS（SAML 認証の署名検証不備による未認証 DoS／内部サービスへの要求）（KEV 2026-12-10・期限 2026-12-24）
+
+【APT活動】
+該当なし（調査窓内で採用条件 P〜W を満たす新規活動は確認できず。ウォッチリスト該当 0 件）
+
+【注目CVE（リスト外）】
+該当なし（トラック B の採用なし）
+
+【動向】
+■ Cisco が Secure Email Gateway の別の悪用ゼロデイを警告（root 権限でのコマンド実行）
+  BleepingComputer は『Cisco が AsyncOS の悪用中のゼロデイについてパッチ適用を警告した。攻撃者が Secure Email Gateway で root 権限のコマンド実行を得られる』と報じ、SecurityWeek は『別の悪用された SEG の脆弱性』と題した（事実）。The Hacker News は CVE-2026-131530（Anti-Spam エンジンのコード注入・CVSS 6.5・Cisco は影響評価を Critical と設定）の修正と、2026 年 12 月に悪用を把握したことを伝えた。CVE-2026-131530 は 12-10 に既報（KEV 収載済み）。本日の記事が同一の欠陥か別の欠陥かは、取得した範囲では CVE を確認できず断定しない。SEG ではメールヘッダ経由の攻撃で、Anti-Spam エンジンの更新（再起動不要）が修正になる（Cisco）。
+  24h 変化: 12-10 に Cisco が悪用の追加情報と修正を公表。
+  - BleepingComputer: Cisco warns of new Secure Email Gateway zero-day exploited in attacks https://www.bleepingcomputer.com/news/security/cisco-warns-of-new-secure-email-gateway-zero-day-exploited-in-attacks
+  - The Hacker News: Hackers Exploit Cisco Secure Email Gateway Flaw That Can Grant Full Root Access https://thehackernews.com/2026/12/hackers-exploit-cisco-secure-email.html
+  - SecurityWeek: Cisco Warns of Another Exploited Secure Email Gateway Vulnerability https://www.securityweek.com/cisco-warns-of-another-exploited-secure-email-gateway-vulnerability
+
+■ HashiCorp が HCP Terraform のクラウド環境への不正アクセスを確認し、サービスを停止
+  BleepingComputer によれば、IBM 子会社の HashiCorp は HCP Terraform のクラウド環境への不正アクセスを確認し、調査中としてサービスを停止した（事実）。侵害の規模・手口・攻撃者は取得した情報に無く、帰属なし。IaC の実行基盤は認証情報・状態ファイルを扱うため、利用組織は同社の案内を確認すべき（推測・確度中）。
+  24h 変化: 12-09 夜（UTC）に BleepingComputer が報道。
+  - BleepingComputer: HashiCorp confirms Terraform cloud breach, suspends services https://www.bleepingcomputer.com/news/security/hashicorp-confirms-terraform-cloud-breach-suspends-services
+
+■ ShinyHunters による FBI への侵入で少なくとも 10 万人の個人情報が流出
+  BleepingComputer によれば、FBI は議会に対し、9 月に ShinyHunters 恐喝集団が起こしたサイバー攻撃で少なくとも 10 万人の個人情報が侵害されたと報告し、総数はさらに大きくなる見込みと述べた（事実）。The Record は、Raskin 議員が FBI 長官に説明を求めたと報じた。帰属は報道が ShinyHunters と記すもので、本レポートは新たな帰属判断をしていない。
+  24h 変化: 12-10 に議会向け報告が報道。
+  - BleepingComputer: ShinyHunters FBI breach exposed sensitive data of at least 100,000 people https://www.bleepingcomputer.com/news/security/shinyhunters-fbi-breach-exposed-sensitive-data-of-at-least-100-000-people
+  - The Record: Raskin demands answers from FBI director over hacks that compromised sensitive data https://therecord.media/raskin-demands-answers-from-fbi-patel-over-data-breaches
+
+■ ネスレがサイバー攻撃を確認（顧客・パートナー・従業員データ）。2 つのハッキング集団が犯行を主張
+  SecurityWeek・BleepingComputer・The Record によれば、ネスレは不正アクセスを確認し、従業員と消費者のデータにアクセスされたとして、関係者と当局へ通知している（事実）。The Record は 2 つのハッキング集団が犯行を主張していると報じた。主張は検証されておらず、帰属は行わない。
+  24h 変化: 12-10 に各社が報道。
+  - SecurityWeek: Nestle Confirms Hackers Accessed Employee and Consumer Data https://www.securityweek.com/nestle-confirms-hackers-accessed-employee-and-consumer-data
+  - BleepingComputer: Nestlé confirms cyberattack impacting customer, partner data https://www.bleepingcomputer.com/news/security/nestl-confirms-cyberattack-impacting-customer-partner-data
+  - The Record: Nestlé confirms data breach after two hacking groups claim responsibility https://therecord.media/nestle-data-breach-two-groups-claim-hack
+
+■ 10 番目の既知の ICS マルウェア「Turntag」が世界の 2,000 超の産業用コントローラを標的に
+  SecurityWeek によれば、新たに文書化された ICS マルウェア Turntag は、世界の 2,000 超の産業用コントローラを標的としたキャンペーンで使われ、数百台の PLC に影響した（事実・見出しと要約のみ取得）。攻撃者・動機・対象機種は取得した範囲に無く、帰属なし。
+  24h 変化: 12-10 に SecurityWeek が報道。
+  - SecurityWeek: 10th Known ICS Malware ‘Turntag’ Hit Hundreds of PLCs https://www.securityweek.com/10th-known-ics-malware-turntag-hit-hundreds-of-plcs
+
+■ 国内で不正アクセス・漏えいの公表が相次ぐ（JERA 利用システム・物語コーポレーション・日刊スポーツほか）
+  ScanNetSecurity・Security NEXT（12-10）は、JERA 利用システムへの不正アクセス（発電設備の運転・電力供給に影響なしと公表）、物語コーポレーション（顧客・従業員の個人情報漏えい）、日刊スポーツ新聞制作システムの障害（ランサムウェア被害の疑い・確定ではない）、RUNNET（最大 1 万 4,097 名）、MINKABU、モンベルなどの公表を伝えた（事実）。『富岳』への不正アクセスの原因は脆弱性ではなく設定の組み合わせと報じられた。国内航空 5 社の空港システム不具合は、サイバー攻撃との関係が見出しからは確認できず、攻撃とは断定しない。各件の手口・攻撃者は取得した範囲に無く、帰属なし。
+  24h 変化: 12-10 に国内の公表が集中。
+  - ScanNetSecurity: 発電設備の運転および電力供給に影響なし ～ JERA利用システムへ不正アクセス https://scan.netsecurity.ne.jp/article/2026/12/10/57009.html
+  - ScanNetSecurity: 日刊スポーツ新聞制作システムに障害 ランサムウェア被害の疑い https://scan.netsecurity.ne.jp/article/2026/12/10/57010.html
+  - ScanNetSecurity: 「富岳」不正アクセス 原因は脆弱性ではなく設定の組み合わせ https://scan.netsecurity.ne.jp/article/2026/12/10/57012.html
+
+■ orjson（月間 2.38 億ダウンロード）に未修正のコード実行の欠陥（Trail of Bits・OpenAI）／Linux の TCP/IP の権限昇格 2 件
+  The Hacker News によれば、Python の JSON ライブラリ orjson に、攻撃者が影響できるデータの直列化・解析時にコード実行などを許す欠陥があり、Trail of Bits と OpenAI が公表した。修正版は存在しない（事実）。別に、Linux カーネルの TCP/IP の 2 件の欠陥で低権限ユーザが root を得られ、ユーザ名前空間は不要。修正は主要ブランチに入っている（研究者 Hyunwoo Kim）。いずれも悪用・KEV 収載の報告は取得した情報に無い。
+  24h 変化: 12-10 公開。
+  - The Hacker News: Python Library With 238 Million Monthly Downloads Has Unpatched Code Execution Flaws https://thehackernews.com/2026/12/python-library-with-238-million-monthly.html
+  - The Hacker News: Two New Linux TCP/IP Bugs Give a Low-Privilege Account Root Without a User Namespace https://thehackernews.com/2026/12/two-new-linux-tcpip-bugs-give-low.html
+
+【攻撃予報】
+本日の新規予報なし。理由は forecaster/forecasts/daily/2026-12-11.md を参照。
+
+=== Section 3: 製品別CVE ===
+【ゼロデイ特報】
+■ CVE-2026-147577 Fortinet FortiManager／FortiAnalyzer（管理インタフェースの認証回避による未認証コード／コマンド実行・CWE-287）
+  ベンダー: Fortinet / 優先度: high / CVSS v3: 9.6 / 区分: ゼロデイ特報
+  KEV: 登録済み（2026-12-10・期限 2026-12-13） / 悪用確認: あり / 修正: FortiManager／FortiAnalyzer（Cloud 含む）8.0.3 以上、7.6.9 以上
+  影響範囲: FortiAnalyzer／FortiManager（Cloud 含む）8.0.1〜8.0.2 および 7.6.8（Fortinet）
+  24h 変化: [2026-12-10] Fortinet が悪用を確認し、CISA が 12-10 に KEV へ追加（期限 12-13）。[新規: 実悪用確認・KEV 収載]（Fortinet アドバイザリ／The Hacker News／BleepingComputer／CISA KEV）
+  概要: Fortinet は、FortiManager と FortiAnalyzer の管理インタフェースにおける認証不備（CWE-287・CVSS 9.6）を『悪用されたことを確認した』と開示した（事実）。未認証の攻撃者が細工した HTTP／HTTPS 要求でコードやコマンドを実行できる。Fortinet は攻撃元 IP 4 件と、侵害の指標（/tmp/a_auth_keys.bak）を公表した。CISA は 12-10 に KEV へ追加（期限 12-13）。悪用主体・規模・侵入後の行動は情報源に無く、帰属なし。同日 Fortinet は同製品群の別の重大な欠陥（CVE-2026-149137・CVSS 9.8・細工パケットによる未認証コード実行）と FortiWeb のパストラバーサル（CVE-2026-142383・CVSS 9.8）の修正も公開したが、これらの悪用は取得した情報に無い。管理系の機器は構成情報・認証情報を集約するため、侵害時の影響範囲が広いと考えられる（推測・確度中）。
+  Technique: T1190 Exploit Public-Facing Application — 細工した HTTP／HTTPS リクエストで管理インタフェースの認証を回避しコード／コマンドを実行（Fortinet の記述）
+  IOC: IP 166.88.100.226, 13.193.195.208, 96.126.191.254, 107.149.105.246 / ファイル /tmp/a_auth_keys.bak
+  対策: 8.0.3／7.6.9 以降へ更新する
+  対策: 更新できない場合: local-in policy で管理者の接続元 IP のみ許可、全管理者に trusted hosts を設定、または HTTP／HTTPS 管理インタフェースを無効化（Fortinet の案内）
+  対策: KEV 期限 12-13 を踏まえ、管理インタフェースがインターネットに到達できる資産を棚卸す
+  監視: Fortinet が示す侵害の指標は /tmp/a_auth_keys.bak の存在（diagnose system filesystem list tmp で確認）。攻撃元 IP 4 件は Fortinet の開示。
+  - The Hacker News: Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html
+  - BleepingComputer: Fortinet warns of critical FortiManager flaw exploited in attacks https://www.bleepingcomputer.com/news/security/fortinet-warns-of-critical-fortimanager-flaw-exploited-in-attacks
+  - SecurityWeek: Fortinet Warns of Exploited FortiManager Vulnerability https://www.securityweek.com/fortinet-warns-of-exploited-fortimanager-vulnerability
+
+■ CVE-2026-0342 Palo Alto Networks PAN-OS（SAML 認証の署名検証不備による未認証 DoS／内部サービスへの要求）
+  ベンダー: Palo Alto Networks / 優先度: high / CVSS v3: 8.3 / 区分: ゼロデイ特報
+  KEV: 登録済み（2026-12-10・期限 2026-12-24） / 悪用確認: あり / 修正: PAN-OS 12.2.4-h5、12.1.4-h16 ほか系統別の修正版（Palo Alto Networks アドバイザリ参照）
+  影響範囲: SAML 認証プロファイルを有効にした PA-Series／VM-Series／Panorama の PAN-OS（Cloud NGFW は対象外）。Prisma Access の一部版も対象
+  24h 変化: [2026-12-10] 同社が悪用の試みを把握と開示し、CISA が 12-10 に KEV へ追加（期限 12-24）。[新規: 実悪用確認・KEV 収載]（Palo Alto Networks アドバイザリ／The Hacker News／CISA KEV）
+  概要: Palo Alto Networks は、PAN-OS の SAML 認証機能における署名検証不備（CVE-2026-0342・CVSS 8.3）について、未認証の攻撃者が細工した SAML 応答でサービス拒否を起こす、またはファイアウォールから内部サービスへ要求を送らせられると説明し、未適用機器への悪用の試みを把握していると述べた（事実）。繰り返しの試行で機器が再起動しメンテナンスモードに入る。CISA が 12-10 に KEV へ追加（期限 12-24）。発見者は Rotem Bar・Hadrian・OpenAI と記載。悪用主体・規模は情報源に無く帰属なし。
+  Technique: T1190 Exploit Public-Facing Application — 細工した SAML 応答を未認証で送信（Palo Alto Networks の記述）
+  対策: 系統別の修正版へ更新する
+  対策: 管理インタフェースへのアクセスを制限し、User-ID Authentication Portal（Captive Portal）への到達を信頼できる内部 IP に限定する（同社が影響を一部低減すると説明）
+  対策: SAML 認証プロファイルを使う機器を棚卸す
+  監視: 同社は『未適用で緩和策のない PAN-OS への悪用の試みを把握』と記載。繰り返しの試行でファイアウォールが再起動しメンテナンスモードに入る（同社）ため、予期しない再起動の履歴を確認する。
+  - The Hacker News: Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html
+
+【本編】
+■ CVE-2026-105519 Microsoft Windows Internet Information Services（IIS）のパス等価性の不適切な解決
+  ベンダー: Microsoft / 優先度: medium / CVSS v3: 8.1 / 区分: 本編
+  KEV: 登録済み（2026-12-10・期限 2026-12-13） / 悪用確認: あり / 修正: Microsoft の更新プログラム（詳細は MSRC で要確認）
+  影響範囲: 版の詳細は取得した情報に無く、MSRC で要確認
+  24h 変化: [2026-12-10] CISA が 12-10 に KEV へ追加（期限 12-13）。[新規: KEV 収載]（CISA KEV カタログ 2026.12.10／EUVD）
+  概要: EUVD によれば、Microsoft IIS のパス等価性の不適切な解決により、認可されていない攻撃者が（EUVD の記述は途中までで影響の詳細は取得できず）問題を悪用でき、CVSS は 8.1。CISA が 12-10 に KEV へ追加した（期限 12-13）。NemesIIS（CVE-2026-142748）・IIS2Bleed（CVE-2026-145705）との関係は情報源に示されておらず、同一視しない。悪用の手口・主体は情報源に無い。
+  対策: 12 月の Microsoft 更新を適用する（IIS 公開サーバを優先）
+  対策: 同日に別の IIS／ASP.NET の欠陥（NemesIIS・IIS2Bleed）も公開されており、あわせて棚卸す
+  監視: EUVD の記述のみ。悪用の手口・主体は情報源に無く Technique は付与しない。
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - EUVD: EUVD-2026-153468 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-153468
+
+■ CVE-2026-136858 JetBrains TeamCity On-Premises（エージェント登録時の認証回避）
+  ベンダー: JetBrains / 優先度: high / CVSS v3: 9.1 / 区分: 本編
+  KEV: 登録済み（2026-12-10・期限 2026-12-13） / 悪用確認: あり / 修正: TeamCity 2026.3、2026.2.3、2026.1.7
+  影響範囲: 2026.3、2026.2.3、2026.1.7 より前の TeamCity
+  24h 変化: [2026-12-10] 12-05 に既報の CVE が 12-10 に KEV へ追加（期限 12-13）。[状態遷移: kev_listed]（CISA KEV カタログ 2026.12.10／EUVD（exploited_since 12-10））
+  概要: 12-05 に既報の TeamCity の認証回避（CVSS 9.1）が、12-10 に CISA の KEV へ追加された（期限 12-13）。EUVD も同日付で悪用ありと記録している（EUVD の exploited は多くが KEV 由来の集約で独立した観測ではない）。悪用主体・手口は情報源に無く帰属なし。CI/CD 基盤は侵害時にサプライチェーンへ波及し得る（推測・確度中）。
+  Technique: T1190 Exploit Public-Facing Application — TeamCity サーバのエージェント登録の認証回避（NVD／EUVD の記述）
+  対策: 修正版（2026.3／2026.2.3／2026.1.7）へ更新する
+  対策: TeamCity サーバのインターネット公開を避け、ビルドエージェントの登録を監査する
+  監視: ビルド成果物の改ざんと資格情報の傍受が主な懸念（12-05 の既報に記載）。不審なエージェント登録を確認する。
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - NVD: CVE-2026-136858 https://nvd.nist.gov/vuln/detail/CVE-2026-136858
+
+■ CVE-2026-126124 Ivanti IT Service Management（信頼できないデータのデシリアライズによる未認証 RCE）
+  ベンダー: Ivanti / 優先度: high / CVSS v3: 10.0 / 区分: 本編
+  KEV: 未登録 / 悪用確認: 確認なし / 修正: ITSM 2026.3.1.3、2025.3／2025.4／2026.1／2026.2 の 2026-11 セキュリティパッチ
+  影響範囲: Ivanti ITSM 2026.3 系・2025.3〜2026.2（オンプレミス）の修正前の版（Ivanti）
+  24h 変化: [2026-12-10] パッチ公開の翌日に、Ivanti ITSM のハニーポットへデシリアライズ型の RCE 試行を観測。[新規: 悪用試行（ハニーポット）]（Previdian／The Hacker News）
+  概要: Previdian によれば、Ivanti が CVSS 10.0 の RCE（CVE-2026-126124）のパッチを出した翌日、同社のグローバルなハニーポットが Ivanti ITSM を狙う HTTP POST（.NET デシリアライズペイロード）を観測した（事実）。ペイロードは PowerShell で OS コマンドを実行し外部サーバへ HTTP 要求を出すもので、RCE の成否確認が目的とみられる。同社は、狙われたのが本 CVE か、9 月に修正済みの同種の CVE-2026-12744／12745（CVSS 9.8）かは判別できないとしている。KEV 収載・実被害の報告は取得した情報に無く、帰属なし。ハニーポット観測のため実環境への侵害は未確認（事実）。
+  Technique: T1190 Exploit Public-Facing Application — 細工した HTTP POST に .NET のデシリアライズペイロードを載せて RCE を試みる（Previdian のハニーポット観測）
+  対策: Ivanti の修正版・パッチを適用する（同時に修正された SQL インジェクション 3 件 CVE-2026-126125〜126127 も含む）
+  対策: ITSM サーバからの想定外の外向き通信と、アプリサーバ配下の予期しないプロセス起動を点検する（Previdian の助言）
+  監視: Previdian は PowerShell によるコマンド実行と外部サーバへの HTTP 要求（RCE の可否確認）を観測。どの CVE を狙ったかは判別できていない。
+  - The Hacker News: Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html
+
+■ CVE-2026-142748 Microsoft .NET Framework（IIS 上の ASP.NET）— NemesIIS（認証不要 RCE）【続報】
+  ベンダー: Microsoft / 優先度: high / CVSS v3: 9.8 / 区分: 本編
+  KEV: 登録済み（2026-12-09・期限 2026-12-12） / 悪用確認: あり / 修正: 2026-12 月例（12-08）
+  影響範囲: クラシック ASP.NET（.NET Framework）で実行時コンパイルを許す構成（既報）
+  24h 変化: [2026-12-10] 悪用が 2,200 台超・2,000 組織超に拡大しペイロードが多様化と報道。JPCERT/CC が注意喚起を公開。[続報: 悪用拡大・国内注意喚起]（The Hacker News／SecurityWeek／JPCERT/CC）
+  概要: 12-10 に既報の NemesIIS（CVE-2026-142748・CVSS 9.8）の続報。The Hacker News は『2,200 台超のホストに影響する大規模悪用』、SecurityWeek は『2,000 組織超・2,200 台超のサーバに影響し攻撃者がペイロードを多様化している』と報じた（事実）。JPCERT/CC が 12-10 に注意喚起（at260039）を公開した。Security NEXT によれば、CERT-EU は同日公開の IIS2Bleed（CVE-2026-145705）とあわせて注意を呼びかけ、PoC は公開済み。攻撃者名は情報源に無く帰属なし。
+  Technique: T1190 Exploit Public-Facing Application — 細工した HTTP リクエストで IIS 上の ASP.NET を悪用（既報・Microsoft）
+  対策: 12 月の Microsoft 更新を適用して再起動する（外部公開サーバを最優先）
+  対策: JPCERT/CC の注意喚起（at260039）を確認する
+  対策: w3wp.exe 配下の vbc.exe の二重起動など侵害の痕跡を遡って点検する
+  監視: 続報の主眼は悪用規模の拡大。Cisco Talos・Rapid7・CrowdStrike・Unit 42 などが分析を公開。IOC は取得した範囲に含まれない。
+  国内: JPCERT/CC 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 https://www.jpcert.or.jp/at/2026/at260039.html
+  - The Hacker News: Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html
+  - SecurityWeek: Exploitation of NemesIIS .NET Framework Flaw Surges https://www.securityweek.com/exploitation-of-nemesiis-net-framework-flaw-surges
+  - JPCERT/CC: 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 https://www.jpcert.or.jp/at/2026/at260039.html
+  - Security NEXT: 「IIS」に脆弱性「NemesIIS」「iis2bleed」 - すでに一部悪用も https://www.security-next.com/193984
+
+【参考A（国内）】
+■ CVE-2026-137827 Apache HTTP Server mod_http2（逆引き DNS を行う構成でのヒープ破壊・RCE の可能性）
+  ベンダー: Apache Software Foundation / 優先度: medium / CVSS v3: None / 区分: 参考A
+  KEV: 未登録 / 悪用確認: 確認なし / 修正: Apache HTTP Server 2.4.72
+  影響範囲: 2.4.17〜2.4.71。影響は HTTP/2 有効かつ逆引き DNS を行う構成（Require host／HostnameLookups On）に限る（ASF）
+  24h 変化: [2026-12-10] ASF が 2.4.72 で 14 件の脆弱性を修正。国内（JVN・Security NEXT）でも報道。[新規]（The Hacker News／JVN／Security NEXT）
+  概要: ASF は 12-09 に Apache HTTP Server 2.4.72 を公開し 14 件の脆弱性を修正した。うち CVE-2026-137827 は mod_http2 が並列要求を調停できずヒープ破壊を起こし、子プロセスのクラッシュや RCE の可能性につながる（事実）。HTTP/2 が有効で、クライアント IP の逆引き DNS を行う構成のみが対象で、いずれも既定では無効。The Hacker News によれば HTTP/2 モジュールの重大な欠陥は 4 週間で 2 件目。日本語ソース（JVN・Security NEXT）が確認できたため参考 A に置く。悪用の報告は無い。
+  対策: 2.4.72 へ更新する
+  対策: 更新までの間、HTTP/2 の無効化、または逆引き DNS を伴う設定（Require host／HostnameLookups On）の見直しを検討する
+  監視: 悪用・KEV 収載の報告は取得した情報に無い。
+  国内: JVN Apache HTTP Server 2.4における複数の脆弱性（2026年12月09日） https://jvn.jp/vu/JVNVU94419353
+  - The Hacker News: Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html
+  - JVN: Apache HTTP Server 2.4における複数の脆弱性（2026年12月09日） https://jvn.jp/vu/JVNVU94419353
+  - Security NEXT: 「Apache HTTPD」に複数脆弱性 - 「クリティカル」も https://www.security-next.com/194023
+
+【参考B（国際先行）】
+該当なし
+
+【除外サマリー】
+スイープ母集団のうち採用以外の 97 件を理由付きで記録（詳細は JSON の exclusions.cve）。主な理由: 窓内に実悪用・KEV 収載の報告をスイープ記録上確認できず、通常のパッチ運用で対応（悪用なしの断定ではない）。
+  - CVE-2026-100284 CVSS 9.8・Multiple OS command injection vulnerabilities in the SNMP man
+  - CVE-2026-10728 CVSS 9.1・Incorrect interpretation of the BasicConstraints extension in
+  - CVE-2026-116625 CVSS 9.8・The LocateAndFilter plugin for WordPress is vulnerable to Rem
+  - CVE-2026-126961 CVSS 9.8・Devman OpenCart Google Marketing Tools Extension product_id_k
+  - CVE-2026-127238 CVSS 9.8・SolarWinds Web Help Desk was found to be affected by a broken
+  - CVE-2026-129519 CVSS 9.3・An authenticated attacker with access to the /extracted-files
+  - CVE-2026-129842 CVSS 9.8・Improper neutralization of special elements used in an SQL co
+  - CVE-2026-130636 CVSS 9.8・The Infocob CRM Forms plugin for WordPress is vulnerable to A
+  - CVE-2026-130807 CVSS 9.8・Use after free in mod_ssl in Apache Software Foundation Apach
+  - CVE-2026-131840 CVSS 9.1・The ProfilePress – Paid Membership, Online Courses (LMS), Eco
+  - CVE-2026-133559 CVSS 9.1・When configured to use a remote NetBox instance, Malcolm fail
+  - CVE-2026-133567 CVSS 9.1・Malcolm contains an authentication bypass vulnerability affec
+  （以下省略・JSON 参照）
+
+=== Section 4: SOC推奨情報 ===
+【高優先度】
+■ SOC-2026-12-11-001 FortiManager／FortiAnalyzer（CVE-2026-147577）を更新し、管理インタフェースを限定して侵害指標を確認
+  観点: zeroday / 対象: Fortinet FortiManager／FortiAnalyzer
+  採用契機: CISA KEV 収載（期限 12-13）, ベンダーが悪用を確認
+  24h 変化: 12-10 新規: 悪用確認・KEV 収載。
+  概要: 認証不要でコード／コマンド実行が可能。Fortinet が攻撃元 IP 4 件と侵害指標を公表（事実）。
+  推奨: 8.0.3／7.6.9 以降へ更新
+  推奨: 更新までは local-in policy・trusted hosts で管理接続元を限定、または HTTP／HTTPS 管理を無効化
+  推奨: /tmp/a_auth_keys.bak の有無と、公表された IP からの接続を遡って確認
+  監視: /tmp/a_auth_keys.bak、166.88.100.226・13.193.195.208・96.126.191.254・107.149.105.246 からの接続
+  - The Hacker News: Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html
+
+■ SOC-2026-12-11-002 PAN-OS の SAML 認証（CVE-2026-0342）を修正版へ更新し、Captive Portal の到達範囲を制限
+  観点: zeroday / 対象: Palo Alto Networks PAN-OS／Panorama／Prisma Access
+  採用契機: CISA KEV 収載（期限 12-24）, ベンダーが悪用の試みを把握
+  24h 変化: 12-10 新規: 悪用の試み・KEV 収載。
+  概要: SAML 認証プロファイル有効時、未認証の細工した応答で DoS または内部サービスへの要求が可能（事実）。
+  推奨: 系統別の修正版へ更新
+  推奨: 管理インタフェースと User-ID Authentication Portal を信頼できる内部 IP に限定
+  推奨: SAML 認証プロファイルを使う機器を洗い出し、予期しない再起動の履歴を確認
+  監視: 機器の予期しない再起動・メンテナンスモード移行
+  - The Hacker News: Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html
+
+■ SOC-2026-12-11-003 IIS／ASP.NET（NemesIIS・CVE-2026-142748）の 12 月更新を未適用の資産を確認し、JPCERT/CC の注意喚起に沿って対応
+  観点: zeroday / 対象: Microsoft IIS／ASP.NET（.NET Framework）
+  採用契機: 悪用拡大（2,200 台超）, JPCERT/CC 注意喚起（at260039）
+  24h 変化: 12-10 続報: 悪用拡大・国内注意喚起。
+  概要: 悪用は 2,000 組織超に拡大しペイロードが多様化している（SecurityWeek）。KEV 期限は 12-12。
+  推奨: 外部公開 IIS を優先して更新・再起動
+  推奨: 適用前の侵害を想定し、w3wp.exe 配下の vbc.exe 二重起動・探索コマンドを遡って確認
+  推奨: 同日修正の IIS2Bleed（CVE-2026-145705）、KEV 追加の CVE-2026-105519 もあわせて確認
+  監視: w3wp.exe 配下の vbc.exe 二重起動、IIS からの想定外の外向き通信
+  - JPCERT/CC: 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 https://www.jpcert.or.jp/at/2026/at260039.html
+
+【中優先度】
+■ SOC-2026-12-11-004 Ivanti ITSM のパッチ（CVE-2026-126124 ほか）を直ちに適用し、外向き通信と予期しないプロセスを点検
+  観点: cve / 対象: Ivanti IT Service Management
+  採用契機: パッチ公開翌日の悪用試行（ハニーポット）
+  24h 変化: 12-10 新規: 悪用試行を観測。
+  概要: デシリアライズ型の未認証 RCE（CVSS 10.0）。KEV 未収載・実被害は未確認（事実）。
+  推奨: 2026.3.1.3 または 2026-11 セキュリティパッチを適用
+  推奨: ITSM サーバからの想定外の外向き通信と PowerShell 起動を点検
+  監視: アプリサーバ配下の PowerShell 実行・外部への HTTP 要求
+  - The Hacker News: Attackers Target Ivanti ITSM Just One Day After Patch Released for CVSS 10.0 RCE Flaw https://thehackernews.com/2026/12/attackers-target-ivanti-itsm-just-one.html
+
+■ SOC-2026-12-11-005 クラウドのアクセスキー漏えいによる LLM サービス不正利用への備え（JPCERT/CC）
+  観点: ai_attack / 対象: クラウド（AWS Bedrock など）の LLM 利用
+  採用契機: JPCERT/CC の調査報告
+  24h 変化: 12-10 新規: JPCERT/CC が事例を公開。
+  概要: 漏えい認証情報で LLM サービスを大量利用され数百万円の請求に至った例、侵入した EC2 を踏み台にされた例（JPCERT/CC）。
+  推奨: IAM アクセスキーの棚卸し・ローテーションと、モデル呼び出し権限の最小化
+  推奨: LLM 利用量・課金のアラートを設定
+  監視: 想定外のモデル呼び出し・請求の急増
+  - JPCERT/CC Eyes: 攻撃者によるAIリソースの悪用 https://blogs.jpcert.or.jp/ja/2026/12/ai_resource_hijacking.html
+
+■ SOC-2026-12-11-006 ClickFix と AI コーディングエージェント悪用への対策（Microsoft）
+  観点: ai_attack / 対象: Windows 端末・Chromium 系ブラウザ・AI コーディングエージェント
+  採用契機: Microsoft の公表
+  24h 変化: 12-10 新規。
+  概要: 偽 CAPTCHA から PowerShell を貼り付けさせ、悪意ある拡張と OpenCode の定期実行を仕込む（事実）。
+  推奨: Run ダイアログからの PowerShell 実行を制限
+  推奨: 未承認のブラウザ拡張・AI エージェントの導入を検知・制限
+  監視: wln.ink への通信、毎時のスケジュールタスク、未知の拡張
+  - The Hacker News: Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html
+
+【低優先度】
+■ SOC-2026-12-11-007 Apache HTTP Server 2.4.72 への更新（CVE-2026-137827 ほか 14 件）
+  観点: cve / 対象: Apache HTTP Server
+  採用契機: JVN・Security NEXT 掲載, 重大度 Critical
+  24h 変化: 12-09 公開・12-10 国内報道。
+  概要: HTTP/2 有効かつ逆引き DNS を行う構成が対象。悪用は未報告（事実）。
+  推奨: 2.4.72 へ更新
+  推奨: HTTP/2 と Require host／HostnameLookups の使用状況を確認
+  監視: mod_http2 のクラッシュ（子プロセスの異常終了）
+  - The Hacker News: Apache Patches Critical HTTP/2 Flaw That Could Allow RCE on Servers Using Reverse DNS Lookups https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html
+  - JVN: Apache HTTP Server 2.4における複数の脆弱性（2026年12月09日） https://jvn.jp/vu/JVNVU94419353
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【周辺諸国動向】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-11
+走査: 候補 106件 / ゲート対象 4件 / 処理済 4件 / 未処理 0件（状態: ok）
+※ 国への該当は『記事がその国に言及している』ことを示すだけで、攻撃の主体を意味しない。
+※ 事実は出典番号付きで記し、推測は『（推測）』と確度を付けて分けている。
+
+■ 中国（CN）
+
+（本日の該当なし）
+
+■ ロシア（RU）
+
+（本日の該当なし）
+
+■ 北朝鮮（KP）
+
+（本日の該当なし）
+
+■ 韓国（KR） [regional]
+
+------------------------------------------------------------
+[nbr-2026-12-11-001] 韓国が新たな国家サイバーセキュリティ戦略を公表。北朝鮮を明示的な脅威として名指ししていない（NK News）
+------------------------------------------------------------
+
+区分: 政策・法制
+国との関係: 当該国に所在する組織・当該国の政策
+原題: Seoul’s new cyber strategy drops explicit mention of North Korea threat（言語: en）
+
+【事実】
+・NK News は 2026-12-10、韓国が新たな国家サイバーセキュリティ戦略を公表し、北朝鮮を明示的なサイバー脅威としては特定していないと報じた。同記事は、これにより北朝鮮が韓国のサイバー安全保障政策の中心から外れたと伝えている（NK News の記述）。 [1]
+
+【評価】
+（推測）政策文書の脅威の書き方の変化は、韓国の優先度や対外姿勢の変化を示す可能性があるが、情報源は北朝鮮の活動の実態が変化したとは述べていない。取得したのは見出しと冒頭のみで、文書の全文は未確認。（確度: 低）
+
+【非サイバー情勢との関連: 国家戦略】
+事実: NK News は、北朝鮮系の主体が大規模なサイバー攻撃を行い続けている一方で、との対比で今回の戦略の書き方を伝えている（記事冒頭の記述）。 [1]
+（推測）対北朝鮮政策の方針変化が、サイバー政策の記述に反映された可能性。因果は情報源に示されていない。（確度: 低）
+
+【出典の評価】
+一次情報: いいえ / 独立した情報源: 1件 / 国営メディア等の政府系: いいえ
+注意: 単一の報道（NK News）で、戦略文書の原文は未確認。本文は冒頭のみ取得。
+
+【参照】
+[1] https://www.nknews.org/2026/12/seouls-new-cyber-strategy-drops-explicit-mention-of-north-korea-threat（NK News / 報道 / en）
+
+■ 台湾（TW）
+
+（本日の該当なし）
+
+【除外サマリー（周辺諸国動向）】
+・根拠不足: 2件
+・対象外: 1件
+
+周辺諸国動向 — サイバー関連活動0件 / 政策・法制1件 / 組織0件 / サイバーセキュリティ関連企業0件 / 地政学（非サイバー情勢）0件 / 除外3件
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【攻撃基盤プロファイル】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-11
+状態: 正常 / 指標 4件（補強 4 / スキップ 0 / 解析不能 0）/ 照会 12回（成功 11 / データなし 1 / 失敗 0）
+※ すべて公開データベースへの受動照会である。IoC の指す IP・ドメインへは接続していない。
+※ 取得時刻は照会した時点であり、攻撃が行われた時点の状態ではない。
+※ 要約はスクリプトが応答から機械的に作ったもので、推測は含まない。インフラの類似だけで帰属しない。
+
+■ IPアドレス
+
+------------------------------------------------------------
+[inf-2026-12-11-001] 107[.]149[.]105[.]246（IPアドレス）
+------------------------------------------------------------
+
+報告元: CVE-2026-147577
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 107.149.104.0/23（広告中）
+ASN・保有者: AS398993 PEG-TY - PEG TECH INC
+アドレス割当: ARIN (Status: ALLOCATED)
+
+【国（近似）】
+US
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 443
+CPE（ソフトウェア・バージョン）: なし
+タグ: pqc
+ホスト名（情報源の記述）: n[.]sni-347-default[.]ssl[.]fastly[.]net
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+・ホスト名は情報源の記述であり、当該 IP の所有者を示すとは限らない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-10T22:32:53Z 成功
+・ripestat.geolocation 2026-12-10T22:33:15Z 成功
+・internetdb 2026-12-10T22:33:16Z 成功
+
+------------------------------------------------------------
+[inf-2026-12-11-002] 13[.]193[.]195[.]208（IPアドレス）
+------------------------------------------------------------
+
+報告元: CVE-2026-147577
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 13.193.128.0/17（広告中）
+ASN・保有者: AS16509 AMAZON-02 - Amazon.com, Inc.
+アドレス割当: Administered by ARIN
+
+【国（近似）】
+JP
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+・共有基盤（Amazon）上にあり、同一基盤であることは同一運用者の根拠にならない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-10T22:33:16Z 成功
+・ripestat.geolocation 2026-12-10T22:33:16Z 成功
+・internetdb 2026-12-10T22:33:17Z データなし
+
+------------------------------------------------------------
+[inf-2026-12-11-003] 166[.]88[.]100[.]226（IPアドレス）
+------------------------------------------------------------
+
+報告元: CVE-2026-147577
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 166.88.100.0/24（広告中）
+ASN・保有者: AS149440 EVOXTSDNBHD-AS-AP - Evoxt Sdn. Bhd.
+アドレス割当: Administered by ARIN
+
+【国（近似）】
+JP
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 22
+CPE（ソフトウェア・バージョン）: cpe:/a:openbsd:openssh:9.6p1, cpe:/o:canonical:ubuntu_linux
+タグ: なし
+ホスト名（情報源の記述）: 166-88-100-226[.]ip[.]evoxt[.]io
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+・ホスト名は情報源の記述であり、当該 IP の所有者を示すとは限らない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-10T22:33:17Z 成功
+・ripestat.geolocation 2026-12-10T22:33:18Z 成功
+・internetdb 2026-12-10T22:33:18Z 成功
+
+------------------------------------------------------------
+[inf-2026-12-11-004] 96[.]126[.]191[.]254（IPアドレス）
+------------------------------------------------------------
+
+報告元: CVE-2026-147577
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 96.126.191.0/24（広告中）
+ASN・保有者: AS149440 EVOXTSDNBHD-AS-AP - Evoxt Sdn. Bhd.
+アドレス割当: ARIN (Status: ALLOCATED)
+
+【国（近似）】
+JP
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 22
+CPE（ソフトウェア・バージョン）: cpe:/a:openbsd:openssh:9.6p1, cpe:/o:canonical:ubuntu_linux
+タグ: なし
+ホスト名（情報源の記述）: 96-126-191-254[.]ip[.]evoxt[.]io
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+・ホスト名は情報源の記述であり、当該 IP の所有者を示すとは限らない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-10T22:33:18Z 成功
+・ripestat.geolocation 2026-12-10T22:33:19Z 成功
+・internetdb 2026-12-10T22:33:19Z 成功
+
+攻撃基盤プロファイル — 補強4件 / スキップ0件 / 解析不能0件
