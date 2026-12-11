@@ -1,0 +1,325 @@
+PYTHIA 日次セキュリティレポート 2026-12-12（全セクション完全版）
+調査期間: 2026-12-11T07:00:00+09:00 〜 2026-12-12T07:00:00+09:00
+
+=== Section 1: AI攻撃動向 ===
+【本編】
+該当なし（採用条件 A-Q／A-X を満たす新規の AI 攻撃は確認できず）
+
+【参考B】
+該当なし
+
+【参考A】
+該当なし
+
+【週次サマリー】
+本日は週次サマリーの対象外（日次実行）。
+参考（攻撃ではない）: GitLab が AI エージェント向けの隠し指示を製品に同梱していたと The Hacker News が報道。動向欄と SOC 低優先度に記録。
+
+=== Section 2: ゼロデイ・トレンド ===
+【ゼロデイ特報】
+本窓の新規ゼロデイ特報なし（KEV 窓内追加 1 件〈Vite〉は Section 3 本編）。
+
+【APT活動】
+■ PlumeCastle-2026-SharePointNetScaler [P8/Q6] Plume Castle（旧 UNC6851・GTIG／Mandiant の呼称）
+  帰属: China-nexus（疑い）— Google Threat Intelligence Group（GTIG）／Mandiant が『suspected China-nexus cyber espionage cluster』と評価（The Hacker News の記述）（確信度 medium）
+  標的: 北米・欧州の通信・航空宇宙などの組織（THN の記述）
+  概要: The Hacker News によれば、GTIG と Mandiant は、中国関連の疑いがあるスパイ活動クラスタ Plume Castle（旧 UNC6851）が、SharePoint Server の CVE-2026-56164 を 7 月のパッチの約 2 か月前からゼロデイとして悪用していたと公表した（事実）。北米・欧州の通信・航空宇宙などの組織に月単位で居座る侵入を行い、NetScaler ゲートウェイ侵害から StoreFront の IIS を経由して社内の Windows ドメインに到達した。NetScaler にはファームウェア更新後も残るブートキット FLASHHILL を設置したとされる。侵入後は LSASS 読み取り、SCCM サービスアカウントからドメイン管理者への昇格、ADCS の証明書悪用、WinRM／SMB による横展開を行い、検知を疑うと数週間活動を止めた。パッチや再起動だけでは排除できないとされる。NetScaler の初期侵入の脆弱性は CVE 未特定。主目的は情報収集と Google は評価（事実）。
+  TTP: T1190 (initial-access): THN／GTIG: 外部公開の SharePoint サーバ（パッチ公開の約 2 か月前にゼロデイとして CVE-2026-56164）と Citrix NetScaler ゲートウェイを侵害
+  TTP: T1542.003 (persistence): THN／GTIG: FLASHHILL（FreeBSD のカーネル起動を改変するブートキット）がファームウェア更新後も残存
+  TTP: T1505.003 (persistence): THN／GTIG: PHP Web シェル、C# Web シェル PHASEWIRE を設置
+  TTP: T1003.001 (credential-access): THN／GTIG: w3wp.exe・wsmprovhost.exe から LSASS メモリを読み取り
+  TTP: T1021.006 (lateral-movement): THN／GTIG: WinRM による横展開
+  TTP: T1021.002 (lateral-movement): THN／GTIG: SMB による横展開
+  TTP: T1562.001 (defense-evasion): THN／GTIG: メモリ上で AMSI と ETW にパッチ
+  Technique 注記: THN が伝える GTIG／Mandiant の記述に基づく（Technique は記述のある手順のみ）。中国との関係は GTIG の『疑い』評価の引用にとどめ、TTP の類似から独自に帰属しない（行動原則3）。レポート本体は未取得。
+  マルウェア: COLDSTART（C# 後攻撃フレームワーク）, FLASHHILL（ブートキット）, SMOKEHILL（細工した tar）, WINDHILL（Apache バックドアモジュール）, PEATWIRE／FLOATWIRE（ASP.NET 鍵窃取）, PHASEWIRE（C# Web シェル）
+  関連 CVE: CVE-2026-56164
+  検知: THN は IOC を掲載していない。Citrix は更新した IoC スキャナの実行を案内（THN）。IIS／SharePoint ディレクトリの不審ファイル、C:\ProgramData の .log を装うアーカイブ、NetScaler のヘッダ依存ポリシーの不正設定を点検（THN の対策記述）。
+  推奨: SharePoint を修正済み版へ更新し、外部公開アプリの匿名アクセスを無効化する
+  推奨: NetScaler は Citrix の更新済み IoC スキャナを実行し、ヘッダ依存ポリシーの不正設定を監査する
+  推奨: IIS Enhanced Logging の有効化と、IIS／SharePoint ディレクトリの不審ファイルの調査
+  - The Hacker News: SharePoint 0-Day Exploited 2 Months Pre-Patch, NetScaler Hit With Firmware-Resistant Bootkit https://thehackernews.com/2026/12/sharepoint-0-day-exploited-2-months-pre.html
+
+【注目CVE（リスト外）】
+該当なし（トラック B の採用なし）
+
+【動向】
+■ 流出したランサムウェア用サーバから、27 か国の FortiGate 238 台の侵害が判明（BleepingComputer）
+  BleepingComputer によれば、公開状態だったランサムウェアの準備用サーバから、攻撃者が 27 か国の Fortinet FortiGate 238 台を侵害し、認証情報を盗んで企業ネットワークに侵入するキャンペーンが明らかになった（事実・冒頭のみ取得）。侵入に使われた脆弱性・攻撃者・被害組織は取得した情報に無く、帰属なし。FortiGate は 12-10 に FortiManager の悪用（CVE-2026-147577）も開示されており、管理インタフェースの公開範囲の確認を優先すべきと考えられる（推測・確度中）。
+  24h 変化: 12-10 夜（UTC）に BleepingComputer が報道。
+  - BleepingComputer: Exposed ransomware server reveals 238 compromised FortiGate firewalls https://www.bleepingcomputer.com/news/security/exposed-ransomware-server-reveals-238-compromised-fortigate-firewalls
+
+■ 米サイバー軍（USCYBERCOM）への侵入と国防総省の標的化が報じられる／FBI 採用ポータルの侵害は 10 万人以上（続報）
+  BleepingComputer は、身元不明の攻撃者が米サイバー軍に最近侵入したと報じた（事実・冒頭のみ取得。『reportedly』）。侵入経路・流出の有無・攻撃者は取得した情報に無く、帰属なし。SecurityWeek は、FBI の採用ポータルの侵害で、ホワイトハウス職員・連邦判事・議会職員を含む少なくとも 10 万人の個人情報が侵害されたと議員が述べたと伝えた（事実・議員の発言）。FBI 侵害は前日までの報道（ShinyHunters 関連の報道）の続報で、本日の記事が同一事案かは見出しからは断定しない。
+  24h 変化: 12-11 に両報道。
+  - BleepingComputer: Hackers reportedly breach US Cyber Command, target Pentagon https://www.bleepingcomputer.com/news/security/hackers-reportedly-breach-us-cyber-command-target-pentagon
+  - SecurityWeek: Hack of FBI Jobs Portal Compromised Personal Information on at Least 100,000 People, Lawmaker Says https://www.securityweek.com/hack-of-fbi-jobs-portal-compromised-personal-information-on-at-least-100000-people-lawmaker-says
+
+■ タイの野党党首の iPhone に Paragon 製スパイウェア、再起動・OS 更新後も残る機能（Citizen Lab）
+  Citizen Lab によれば、タイの野党指導者 Natthaphong Ruengpanyawut 氏の iPhone は 2 月から 6 月にかけて少なくとも 5 回、Paragon 製のスパイウェアで侵害され、メッセージ窃取などの一部機能は再起動や iOS 更新後も残るよう設計されていた（事実）。同研究所はこの攻撃を Paragon の特定の顧客に帰属させていない。侵害の入口となった脆弱性は取得した情報に無い。
+  24h 変化: 12-10（UTC）に Citizen Lab が公表、THN・The Record が報道。
+  - The Hacker News: Thai Opposition Leader's iPhone Hacked With Spyware Built to Survive Reboots and iOS Updates https://thehackernews.com/2026/12/thai-opposition-leaders-iphone-hacked.html
+  - The Record (Recorded Future): Researchers find novel Paragon spyware allowing unique 'persistent' snooping https://therecord.media/researchers-find-novel-paragon-spyware-persistent-snooping-thailand
+
+■ 悪意ある Chrome 拡張『WalletLink』が、オンラインバンキングの送金先・金額を書き換えて不正送金を隠蔽（Cleafy）
+  Milan の不正対策企業 Cleafy によれば、Windows 端末のブラウザ内で動作する拡張機能キット（同社が WalletLink と呼称）が、被害者自身が行う送金の受取人（場合により金額）を書き換え、不正を隠す（事実）。配布経路・攻撃者・被害規模は取得した範囲で確認できず、帰属なし。
+  24h 変化: 12-11 に THN が報道（Cleafy は今週公表）。
+  - The Hacker News: Hackers Use Malicious Chrome Extension to Hijack Bank Transfers and Hide Payment Fraud https://thehackernews.com/2026/12/hackers-use-malicious-chrome-extension.html
+
+■ GitLab が、AI エージェント向けの隠し指示を製品に同梱し、同社が変更できるファイルへ誘導していた（THN）／GitLab が 30 件の脆弱性を修正
+  The Hacker News によれば、GitLab は 7 月の 19.2 リリース以降、課題・タスクページ（work items）に AI コーディングエージェント向けの隠し指示を同梱しており、その 1 つが gitlab.com 上の、同社がいつでも変更できるファイルへ誘導する（事実）。組織自前のサーバ上の課題を読んだエージェントがそのリンクをたどる懸念が示されている。悪用の報告ではなく、エージェントが外部から指示を取り込む経路の信頼の問題として記録する。別途 Security NEXT は、GitLab がパイプラインの認可不備などを含む 30 件の脆弱性を修正したと報じた（CVE 詳細は未取得）。
+  24h 変化: 12-11 に THN・Security NEXT が報道。
+  - The Hacker News: GitLab Quietly Shipped Hidden Instructions for AI Agents, Pointing Them to a File It Controls https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html
+  - Security NEXT: 「GitLab」に脆弱性30件 - パイプラインの認可不備などを修正 https://www.security-next.com/194076
+
+■ 国内で不正アクセスの公表が相次ぐ（109シネマズ公式サイト・ISB の MDM／デジタルサイネージ・ZOZOシステム）
+  ScanNetSecurity は、109シネマズの公式サイトへの不正アクセス（12/8〜9 は全劇場を休館、12/11 に上映・営業を再開しオンライン販売は復旧未定）、アイ・エス・ビーが提供する MDM とデジタルサイネージへの不正アクセス、ZOZOシステムへの不正アクセス（開発環境のシステムの脆弱性を悪用）を伝えた（事実・見出し・冒頭のみ）。侵入主体・規模・情報漏えいの有無は取得した範囲で確認できず、帰属なし。
+  24h 変化: 12-11 に ScanNetSecurity が報道。
+  - ScanNetSecurity: 109シネマズ公式ウェブサイトに不正アクセス、12//8～9は全劇場を休館 https://scan.netsecurity.ne.jp/article/2026/12/11/57020.html
+  - ScanNetSecurity: アイ・エス・ビーが提供するMDMやデジタルサイネージに不正アクセス https://scan.netsecurity.ne.jp/article/2026/12/11/57019.html
+  - ScanNetSecurity: ZOZOシステムに不正アクセス、開発環境のシステムの脆弱性を悪用 https://scan.netsecurity.ne.jp/article/2026/12/11/57018.html
+
+■ IIS／ASP.NET の続報: JPCERT/CC が CVE-2026-142748 の注意喚起を更新、SANS ISC が NemesIIS マルウェアのアップロードをハニーポットで観測
+  JPCERT/CC は 12-11 に『.NET Framework におけるリモートコード実行が可能な脆弱性（CVE-2026-142748）』の注意喚起を更新した（事実・更新内容は未取得）。SANS ISC は、自身のハニーポットに NemesIIS とみられるマルウェアのアップロードがあったと報告した。CVE-2026-142748 は 12-10 に既報で、CVE-2026-105519（IIS・KEV 収載済み）の Microsoft 定例外更新も 12-10〜11 に Talos・CERT-FR が注意喚起している。
+  24h 変化: 12-11 に JPCERT/CC・SANS ISC・Talos・CERT-FR が続報。
+  - JPCERT/CC: 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 (更新) https://www.jpcert.or.jp/at/2026/at260039.html
+  - SANS Internet Storm Center: NemesiIIS Malware Upload https://isc.sans.edu/diary/rss/33602
+  - Cisco Talos: Microsoft Releases Update to Address CVE-2026-105519 https://blog.talosintelligence.com/microsoft-oob-cve-2026-105519
+
+【攻撃予報】
+本日の新規予報なし。理由は forecaster/forecasts/daily/2026-12-12.md を参照。
+
+=== Section 3: 製品別CVE ===
+【ゼロデイ特報】
+該当なし（窓内の新規ゼロデイ特報なし。KEV 窓内追加 1 件は本編）
+
+【本編】
+■ CVE-2026-140097 Vite（ネットワークに公開された開発サーバの仮想モジュール識別子の未エスケープ埋め込み・遠隔の未認証攻撃者）
+  ベンダー: Vite（オープンソース） / 優先度: high / CVSS v4: 9.1 / 区分: 本編
+  KEV: 登録済み（2026-12-11・期限 2026-12-14） / 悪用確認: あり / 修正: Vite 6.4.6／7.3.8／8.1.7／8.2.5／8.3.7 以上、vite-plus 1.5.1 以上（EUVD の記述から）
+  影響範囲: Vite 4.0.0 以上〜6.4.6／7.3.8／8.1.7／8.2.5／8.3.7 未満、vite-plus 1.5.1 未満（GitHub／EUVD の記述）
+  24h 変化: [2026-12-11] CISA が 12-11 に KEV へ追加（期限 12-14）。EUVD は 12-11 から悪用ありとしている。[新規: KEV 収載]（CISA KEV カタログ 2026.12.11／EUVD）
+  概要: CISA は 12-11 に Vite の CVE-2026-140097 を KEV へ追加した（期限 12-14）（事実）。EUVD の記述によれば、ネットワークに公開された開発サーバが、__vite-browser-external:<suffix> と __vite-optional-peer-dep:<suffix> の仮想モジュールに含まれる要求由来のモジュール識別子を、エスケープせずに信頼された生成 JavaScript へ埋め込む。遠隔の未認証の攻撃者が影響を及ぼせる（記述は途中まで）。CVSS v4 は 9.1。開発サーバの公開は本来想定外の構成であり、影響を受けるのは公開構成の環境に限られると考えられる（推測・確度中）。悪用の手口・主体・規模は情報源に無く、帰属なし。ランサム利用は不明（CISA）。
+  対策: 開発サーバ（vite dev／preview）をインターネットや共有ネットワークへ公開しない（既定のループバックのみに戻す）
+  対策: 該当版を上記の修正版へ更新する
+  対策: CI／コンテナ内で --host 0.0.0.0 等により公開している開発サーバを棚卸す
+  監視: EUVD の EPSS は 2.33（EUVD 表記）。悪用の手口・主体・規模は取得した情報に無く、Technique は付与しない。
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - EUVD: EUVD-2026-139792 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-139792
+
+■ CVE-2026-141170 Magnolia DX Core／Magnolia CMS Community Edition（FreeMarker メール描画のサーバサイドテンプレートインジェクション・未認証 RCE）
+  ベンダー: Magnolia International / 優先度: medium / CVSS v3: 9.8 / 区分: 本編
+  KEV: 未登録 / 悪用確認: なし／未確認 / 修正: 6.2.78-sp1／6.3.28-sp1／6.4.11-sp1 以上
+  影響範囲: Magnolia 6.2（6.2.78-sp1 未満）／6.3（6.3.28-sp1 未満）／6.4（6.4.11-sp1 未満）
+  24h 変化: [2026-12-11] NVD に CVE-2026-141170（CVSS v3 9.8）が登録され、EUVD が 12-11 から悪用ありと表示。[新規]（NVD／EUVD）
+  概要: NVD によれば、Magnolia DX Core と Community Edition の FreeMarker による e-mail 描画にサーバサイドテンプレートインジェクションがあり、未認証の遠隔攻撃者が公開フォームまたは公開ユーザー登録機能への細工入力で任意コードを実行できる（CVSS v3 9.8）（事実）。EUVD は 12-11 から悪用ありと表示しているが、悪用の根拠・主体・規模は取得できておらず、KEV 未収載。確度は低く、他の情報源での確認が必要（推測を含まない記録）。
+  Technique: T1190 Exploit Public-Facing Application — 公開フォーム／公開ユーザー登録機能への細工入力でサーバ上のコードを実行（NVD／EUVD の記述）
+  対策: 修正版へ更新する
+  対策: 更新までの間、公開フォームと公開ユーザー登録機能の到達範囲を制限する
+  監視: 『悪用あり』は EUVD の exploited_since（2026-12-11）フラグのみ。ベンダー・KEV・報道による裏付けは取得できていない。
+  - EUVD: EUVD-2026-153848 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-153848
+
+【参考A（国内）】
+該当なし
+
+【参考B（国際先行）】
+■ CVE-2026-141110 Citrix NetScaler ADC／Gateway／SVM／Console（CVE-2026-141110・141111・141112・141113・141122・141123 の 6 件・メモリ破壊・認証回避・権限昇格）
+  ベンダー: Cloud Software Group（Citrix） / 優先度: medium / CVSS v3: 9.4 / 区分: 参考B
+  KEV: 未登録 / 悪用確認: なし／未確認 / 修正: ADC／Gateway 14.1-73.64 以上・13.1-64.43 以上、13.1-FIPS／NDcPP 13.1-37.296 以上、Console 14.1-74.36 以上
+  影響範囲: NetScaler ADC／Gateway 14.1・13.1 系の修正版未満、NetScaler Console 14.1-74.36 未満（THN。CVE ごとの対応版は記事に無い）
+  24h 変化: [2026-12-11] Citrix が CVSS 9.3〜9.4 の 6 件を修正。Citrix は悪用を把握していない。[新規]（The Hacker News）
+  概要: The Hacker News によれば、Citrix（Cloud Software Group）は NetScaler ADC・Gateway・SVM・Console の重大な脆弱性 6 件を修正した（事実）。CVE-2026-141110（CVSS 9.4）は SVM の管理 IP に到達できる未認証の攻撃者による認証回避。CVE-2026-141111・141112・141113（9.3）はメモリ破壊で DoS や RCE の可能性（Gateway／AAA vserver、LB／CS vserver、LSN・NAT64 などの機能構成が前提）。CVE-2026-141122（9.4・メモリ破壊）と CVE-2026-141123（9.4・低権限から root への昇格）は Console／Agent の欠陥。Citrix は悪用を把握しておらず、AI 支援のコード解析で発見したと述べる。国内の JPCERT／IPA の掲載は取得した範囲で確認できず、参考 B とする。
+  対策: 修正版へ更新する（THN。Citrix は悪用を把握していないとしている）
+  対策: SVM／Console の管理 IP を信頼できるネットワークに限定する
+  監視: 悪用・KEV 収載の報告は無い。同日 GTIG が NetScaler の別の侵害（ブートキット）を報告しているが、本 6 件との関連は情報源に無い。
+  - The Hacker News: Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html
+
+【除外サマリー】
+スイープ母集団のうち採用以外の 67 件を理由付きで記録（詳細は JSON の exclusions.cve）。主な理由: 窓内に実悪用・KEV 収載の報告をスイープ記録上確認できず、通常のパッチ運用で対応（悪用なしの断定ではない）。
+  - CVE-2026-121840 CVSS 9.1・A flaw was found in the Quarkus HTTP security component, which is used to manage access controls for
+  - CVE-2026-121844 CVSS 9.1・A flaw was found in the Quarkus HTTP security component, which is used to protect web applications a
+  - CVE-2026-123004 CVSS 9.4・A path traversal vulnerability exists in the profile import functionality that could allow an authen
+  - CVE-2026-125936 CVSS 9.9・In Sungrow Logger1000A, a privileged service account uses a predictable password-generation mechanis
+  - CVE-2026-125937 CVSS 9.3・In Sungrow Logger1000A, an authenticated attacker may be able to upload and install a malicious firm
+  - CVE-2026-125938 CVSS 9.9・In Sungrow Logger1000A, the password recovery mechanism relies on hardcoded cryptographic material a
+  - CVE-2026-126930 CVSS 9.3・Dynon SkyView applies no software interlock on the autopilot servo command path, which could allow a
+  - CVE-2026-127925 CVSS 9.9・A flaw was found in the RHACS operator's handling of SecuredCluster resources. A user able to create
+  - CVE-2026-129747 CVSS 9.8・The database account is an administrator account with an empty password. An attacker who can reach t
+  - CVE-2026-132226 CVSS 9.2・CAPEv2 contains a path traversal vulnerability in the third-party download services submission path.
+  - CVE-2026-136494 CVSS 9.9・PostgreSQL Anonymizer contains a vulnerability that allows any login role to execute arbitrary code 
+  - CVE-2026-136498 CVSS 9.9・PostgreSQL Anonymizer provides SECURITY DEFINER functions, owned by the role that installed the exte
+  - CVE-2026-137009 CVSS 9.9・Hestia Control Panel is a lightweight and powerful control panel for the modern web. From 1.9.0 unti
+  - CVE-2026-137331 CVSS 9.1・vBulletin before 6.2.2 Patch Level 2, 6.2.3 Patch Level 2 and 6.2.4 Patch Level 2 contains a type ju
+  - CVE-2026-139933 CVSS 9.1・Improper verification of cryptographic signature in Microsoft Teams SDK allows an unauthorized attac
+  - CVE-2026-141082 CVSS 9.8・Deserialization of Untrusted Data vulnerability in Ruben Garcia AutomatorWP automatorwp allows Objec
+  - CVE-2026-141766 CVSS 9.6・Use after free in Network in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to exec
+  - CVE-2026-141782 CVSS 9.6・Use after free in Bluetooth in Google Chrome prior to 158.0.8127.107 allowed a remote attacker to ex
+  - CVE-2026-141783 CVSS 9.6・Use after free in Extensions in Google Chrome prior to 158.0.8127.107 allowed a remote attacker leve
+  - CVE-2026-143984 CVSS 9.8・Deserialization of Untrusted Data vulnerability in add-ons.org PDF for WPForms pdf-for-wpforms allow
+  - CVE-2026-143989 CVSS 9.8・Incorrect Privilege Assignment vulnerability in Jonathan Daggerhart OpenID Connect Generic Client da
+  - CVE-2026-144010 CVSS 9.8・Deserialization of Untrusted Data vulnerability in Streamline CartBounty – Save and recover abandone
+  - CVE-2026-144012 CVSS 9.8・Deserialization of Untrusted Data vulnerability in Icegram Icegram Collect icegram-rainmaker allows 
+  - CVE-2026-144041 CVSS 9.8・Deserialization of Untrusted Data vulnerability in QuantumCloud Conversational Forms for ChatBot con
+  - CVE-2026-144346 CVSS 9.8・The JetAppointment (jet-appointments-booking) plugin for WordPress is vulnerable to PHP Object Injec
+  - CVE-2026-144747 CVSS 9.1・Incorrect Comparison vulnerability in elixir-mongo mongodb_ecto allows an unauthenticated remote att
+  - CVE-2026-147672 CVSS 9.1・Kerberos.io Agent before 3.14.4 contains an improper certificate validation vulnerability that allow
+  - CVE-2026-147791 CVSS 9.3・OpenL Studio before 7.0.0 contains an expression language injection vulnerability in TableEditorDisp
+  - CVE-2026-147792 CVSS 9.3・OpenL Studio from 5.26.0 before 7.0.0 contains a code injection vulnerability in the anonymous Excel
+  - CVE-2026-147847 CVSS 9.1・Palmr through 3.3.2-beta contains a missing authentication vulnerability in the adminPreValidation h
+  - CVE-2026-149920 CVSS 9.8・If you have a Craft site with a public GraphQL endpoint that allows anonymous queries, you should up
+  - CVE-2026-149921 CVSS 9.1・The MongoDB Python Driver's GridFS file API does not validate the type of a caller-supplied file nam
+  - CVE-2026-149959 CVSS 9.0・Kite before 0.19.0 contains a cross-site WebSocket hijacking vulnerability because the shared upgrad
+  - CVE-2026-149967 CVSS 9.6・Pangolin before 1.27.0 contains an incorrect authorization vulnerability in createTarget() and updat
+  - CVE-2026-149991 CVSS 9.3・Ocelot through 25.0.3 contains an incorrect comparison vulnerability in IPSecurityPolicy.Security th
+  - CVE-2026-150314 CVSS 9.9・Incus before 7.7.0 contains a privilege escalation vulnerability that allows restricted clients, inc
+  - CVE-2026-150315 CVSS 9.9・Incus from 6.0.0 before 6.0.8 contains a configuration injection vulnerability that allows restricte
+  - CVE-2026-150319 CVSS 9.9・Incus before 7.7.0 contains a privilege escalation vulnerability that allows restricted project user
+  - CVE-2026-150320 CVSS 9.9・Incus before 7.7.0 contains a privilege escalation vulnerability that allows restricted project user
+  - CVE-2026-150330 CVSS 9.1・Incus before 7.7.0 contains improper restriction checks on NICs, networks, zones and ACLs that allow
+  - CVE-2026-150331 CVSS 9.0・Incus before 7.7.0 contains an information disclosure vulnerability that allows lower-privileged cli
+  - CVE-2026-150333 CVSS 9.0・Incus before 7.7.0 contains multiple authorization bypass vulnerabilities that allow restricted clie
+  - CVE-2026-150334 CVSS 9.0・Incus before 7.7.0 contains an authorization bypass vulnerability in storage volume, backup and buck
+  - CVE-2026-150336 CVSS 9.9・Incus before 7.7.0 contains a file API and SFTP helper that enters an instance's root filesystem bef
+  - CVE-2026-150337 CVSS 9.3・Incus before 7.7.0 contains multiple flaws in incusd where root-run code trusts user-controlled reso
+  - CVE-2026-150338 CVSS 9.9・Incus before 7.7.0 contains a configuration injection vulnerability that allows clients to bypass pr
+  - CVE-2026-150339 CVSS 9.9・Incus incusd before 7.7.0 lets users confined to restricted projects reach the host because disk, un
+  - CVE-2026-150340 CVSS 9.9・Incus before 7.7.0 contains a path traversal and symlink-following vulnerability that allows project
+  - CVE-2026-150341 CVSS 9.2・Incus before 7.7.0 contains an authentication bypass vulnerability that allows remote attackers to a
+  - CVE-2026-150342 CVSS 9.9・Incus before 7.7.0 contains multiple certificate trust handling flaws that allow restricted or revok
+  - CVE-2026-150346 CVSS 9.9・Incus before 7.7.0 fails to enforce the block.create_options restriction on instance root volumes, a
+  - CVE-2026-150350 CVSS 9.9・Incus before 7.7.0 contains an authorization bypass vulnerability that allows restricted clients to 
+  - CVE-2026-150443 CVSS 9.8・tedious from 1.3.0 before 20.4.2 contains an SQL injection vulnerability that allows attackers to in
+  - CVE-2026-18407 CVSS 9.3・node-wkhtmltopdf versions 0.3.0 through 0.4.0 derive command-line option names from arbitrary option
+  - CVE-2026-56105 CVSS 9.2・Iocharger firmware before 20261027 contains an OS command injection vulnerability that allows a mali
+  - CVE-2026-57591 CVSS 9.1・There is a Command Injection Vulnerability in the ISAPI protocol of some HikCentral Professional ver
+  - CVE-2026-57592 CVSS 9.1・There is an Access Control Vulnerability in some HikCentral Professional versions. An unauthenticate
+  - CVE-2026-57593 CVSS 9.0・There is a Command Injection Vulnerability in the backup function of some HikCentral Professional ve
+  - CVE-2026-77279 CVSS 9.4・OpenDJ is an LDAPv3 compliant directory service. Prior to 5.1.2, the DSMLv2 SOAP gateway, opendj-dsm
+  - CVE-2026-84976 CVSS 9.8・Hestia Control Panel is a lightweight and powerful control panel for the modern web. From 1.9.0 unti
+  - CVE-2026-84979 CVSS 9.9・Hestia Control Panel is a lightweight and powerful control panel for the modern web. Prior to 1.9.5,
+  - CVE-2026-84981 CVSS 9.9・Hestia Control Panel is a lightweight and powerful control panel for the modern web. Prior to 1.9.5,
+  - CVE-2026-84984 CVSS 9.9・Hestia Control Panel is a lightweight and powerful control panel for the modern web. Prior to 1.9.7,
+  - CVE-2026-86037 CVSS 9.8・Receipt Wrangler is an application for managing receipts. Prior to 7.1.0, IMAP attachment handling i
+  - CVE-2026-91031 CVSS 9.8・The affected product is vulnerable to command injection as root through a vulnerable Common Gateway 
+  - CVE-2026-96779 CVSS 9.8・NewClaw is a local-first cognitive assistant with persistent semantic memory, native tool calling, p
+  - CVE-2026-97386 CVSS 9.2・AbstractIntegratedModule is a framework for building stateful continual-learning machine learning mo
+
+=== Section 4: SOC推奨情報 ===
+【高優先度】
+■ SOC-2026-12-12-001 Plume Castle（SharePoint ゼロデイ＋NetScaler ブートキット）への備え: SharePoint 更新・NetScaler の IoC スキャナ実行・IIS 調査
+  観点: apt / 対象: Microsoft SharePoint Server／Citrix NetScaler／IIS
+  採用契機: GTIG／Mandiant の公表, C2 級の持続化（ファームウェア更新後も残存）
+  24h 変化: 12-11 新規。
+  概要: GTIG は中国関連の疑いがあるクラスタが SharePoint のゼロデイと NetScaler のブートキットで通信・航空宇宙組織に長期侵入したと公表（事実・帰属は GTIG の疑い評価）。パッチや再起動だけでは排除できない。
+  推奨: SharePoint を 7 月以降の修正済み版へ更新し、外部公開アプリの匿名アクセスを無効化
+  推奨: Citrix の更新済み IoC スキャナを NetScaler で実行し、ヘッダ依存ポリシーの不正設定を監査
+  推奨: IIS Enhanced Logging を有効化し、IIS／SharePoint ディレクトリの不審ファイルと C:\ProgramData の .log 偽装アーカイブを調査
+  監視: w3wp.exe・wsmprovhost.exe からの LSASS 読み取り、AMSI／ETW のメモリ改変、WinRM／SMB の横展開、SCCM サービスアカウントの異常利用
+  - The Hacker News: SharePoint 0-Day Exploited 2 Months Pre-Patch, NetScaler Hit With Firmware-Resistant Bootkit https://thehackernews.com/2026/12/sharepoint-0-day-exploited-2-months-pre.html
+
+■ SOC-2026-12-12-002 Vite（CVE-2026-140097）を修正版へ更新し、開発サーバの公開有無を確認（KEV・期限 12-14）
+  観点: zeroday / 対象: Vite（開発サーバ）
+  採用契機: CISA KEV 収載（期限 12-14）
+  24h 変化: 12-11 新規: KEV 収載。
+  概要: ネットワークに公開された Vite 開発サーバで、要求由来のモジュール識別子が未エスケープのまま JS に埋め込まれる（EUVD の記述）。開発サーバの公開は想定外の構成。
+  推奨: Vite を 6.4.6／7.3.8／8.1.7／8.2.5／8.3.7 以上へ更新（vite-plus は 1.5.1 以上）
+  推奨: vite dev／preview を --host で公開していないか、CI・コンテナ・リモート開発環境を棚卸す
+  監視: 開発サーバへの __vite-browser-external: ／ __vite-optional-peer-dep: を含む要求
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+
+【中優先度】
+■ SOC-2026-12-12-003 FortiGate の管理面の公開範囲と認証情報を点検（27 か国 238 台の侵害報道）
+  観点: cve / 対象: Fortinet FortiGate
+  採用契機: 流出したランサム準備用サーバの報道
+  24h 変化: 12-10 夜（UTC）新規報道。
+  概要: BleepingComputer は攻撃者が FortiGate 238 台を侵害し認証情報を窃取してランサムウェア攻撃に使ったと報道（冒頭のみ取得）。侵入に使われた脆弱性は未確認。
+  推奨: 管理インタフェースのインターネット公開を止め、ファームウェアを最新へ
+  推奨: VPN・管理者アカウントの認証情報を変更し、不審な管理者作成・設定変更を確認
+  監視: FortiGate への管理者ログイン・設定変更・新規 VPN ユーザーの作成
+  - BleepingComputer: Exposed ransomware server reveals 238 compromised FortiGate firewalls https://www.bleepingcomputer.com/news/security/exposed-ransomware-server-reveals-238-compromised-fortigate-firewalls
+
+■ SOC-2026-12-12-004 NetScaler の重大な 6 件（CVSS 9.3〜9.4）の修正版適用と Console／SVM 管理 IP の限定
+  観点: cve / 対象: Citrix NetScaler ADC／Gateway／SVM／Console
+  採用契機: ベンダーの重大修正（悪用は未把握）
+  24h 変化: 12-11 新規。
+  概要: 未認証の認証回避（SVM 管理 IP）や、メモリ破壊による RCE の可能性。Citrix は悪用を把握していない（THN）。
+  推奨: ADC／Gateway 14.1-73.64 以上・13.1-64.43 以上、Console 14.1-74.36 以上へ更新
+  推奨: SVM／Console の管理 IP を信頼できる範囲へ限定
+  監視: 悪用の報告は無い。管理 IP への外部からの接続を確認。
+  - The Hacker News: Citrix Patches Six Critical NetScaler Flaws https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html
+
+■ SOC-2026-12-12-005 Magnolia CMS（CVE-2026-141170）の修正版適用（EUVD が悪用ありと表示）
+  観点: cve / 対象: Magnolia DX Core／CMS Community Edition
+  採用契機: EUVD の悪用フラグ
+  24h 変化: 12-11 新規。
+  概要: 公開フォーム・公開ユーザー登録経由の未認証 RCE（CVSS 9.8）。悪用は EUVD のフラグのみで裏付けは未取得。
+  推奨: 6.2.78-sp1／6.3.28-sp1／6.4.11-sp1 以上へ更新
+  推奨: 更新までの間、公開フォーム・登録機能を制限
+  監視: 公開フォームへの FreeMarker 構文を含む入力。
+  - EUVD: EUVD-2026-153848 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-153848
+
+【低優先度】
+■ SOC-2026-12-12-006 AI コーディングエージェントが読む課題・チケット内の指示への信頼境界を点検（GitLab の同梱指示の報道）
+  観点: ai_attack / 対象: GitLab（work items）／AI コーディングエージェント
+  採用契機: エージェントの外部指示取り込み経路
+  24h 変化: 12-11 新規。
+  概要: GitLab が AI エージェント向けの隠し指示を製品に同梱し、同社管理のファイルへ誘導していたと THN が報道（事実）。悪用の報告ではない。
+  推奨: エージェントが外部 URL を自動で取得・実行しない設定にする
+  推奨: エージェントに与える権限を最小化し、課題・チケット本文を信頼できない入力として扱う
+  監視: エージェントの外部取得・ツール実行ログ。
+  - The Hacker News: GitLab Quietly Shipped Hidden Instructions for AI Agents https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html
+
+■ SOC-2026-12-12-007 ブラウザ拡張の棚卸しと送金先確認の運用（WalletLink／Cleafy）
+  観点: cve / 対象: Chrome 拡張／ネットバンキング
+  採用契機: 不正送金の手口の公表
+  24h 変化: 12-11 新規。
+  概要: 拡張が送金の受取人・金額を書き換える（Cleafy）。
+  推奨: 業務端末のブラウザ拡張を許可リスト制にする
+  推奨: 高額送金は別経路で受取人を確認する
+  監視: 未承認拡張の導入、銀行サイトでの DOM 改変。
+  - The Hacker News: Hackers Use Malicious Chrome Extension to Hijack Bank Transfers https://thehackernews.com/2026/12/hackers-use-malicious-chrome-extension.html
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【周辺諸国動向】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-12
+走査: 候補 96件 / ゲート対象 0件 / 処理済 0件 / 未処理 0件（状態: ok）
+※ 国への該当は『記事がその国に言及している』ことを示すだけで、攻撃の主体を意味しない。
+※ 事実は出典番号付きで記し、推測は『（推測）』と確度を付けて分けている。
+
+■ 中国（CN）
+
+（本日の該当なし）
+
+■ ロシア（RU）
+
+（本日の該当なし）
+
+■ 北朝鮮（KP）
+
+（本日の該当なし）
+
+■ 韓国（KR）
+
+（本日の該当なし）
+
+■ 台湾（TW）
+
+（本日の該当なし）
+
+周辺諸国動向 — サイバー関連活動0件 / 政策・法制0件 / 組織0件 / サイバーセキュリティ関連企業0件 / 地政学（非サイバー情勢）0件 / 除外0件
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【攻撃基盤プロファイル】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-12
+状態: 対象のIoCなし / 指標 0件（補強 0 / スキップ 0 / 解析不能 0）/ 照会 0回（成功 0 / データなし 0 / 失敗 0）
+※ すべて公開データベースへの受動照会である。IoC の指す IP・ドメインへは接続していない。
+※ 取得時刻は照会した時点であり、攻撃が行われた時点の状態ではない。
+※ 要約はスクリプトが応答から機械的に作ったもので、推測は含まない。インフラの類似だけで帰属しない。
+
+（本日、補強の対象となる IoC はありません）
+
+攻撃基盤プロファイル — 補強0件 / スキップ0件 / 解析不能0件
