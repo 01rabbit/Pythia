@@ -1,0 +1,75 @@
+PYTHIA 日次セキュリティレポート 2026-12-12（Section 2: ゼロデイ・トレンド）
+調査期間: 2026-12-11T07:00:00+09:00 〜 2026-12-12T07:00:00+09:00
+
+【ゼロデイ特報】
+本窓の新規ゼロデイ特報なし（KEV 窓内追加 1 件〈Vite〉は Section 3 本編）。
+
+【APT活動】
+■ PlumeCastle-2026-SharePointNetScaler [P8/Q6] Plume Castle（旧 UNC6851・GTIG／Mandiant の呼称）
+  帰属: China-nexus（疑い）— Google Threat Intelligence Group（GTIG）／Mandiant が『suspected China-nexus cyber espionage cluster』と評価（The Hacker News の記述）（確信度 medium）
+  標的: 北米・欧州の通信・航空宇宙などの組織（THN の記述）
+  概要: The Hacker News によれば、GTIG と Mandiant は、中国関連の疑いがあるスパイ活動クラスタ Plume Castle（旧 UNC6851）が、SharePoint Server の CVE-2026-56164 を 7 月のパッチの約 2 か月前からゼロデイとして悪用していたと公表した（事実）。北米・欧州の通信・航空宇宙などの組織に月単位で居座る侵入を行い、NetScaler ゲートウェイ侵害から StoreFront の IIS を経由して社内の Windows ドメインに到達した。NetScaler にはファームウェア更新後も残るブートキット FLASHHILL を設置したとされる。侵入後は LSASS 読み取り、SCCM サービスアカウントからドメイン管理者への昇格、ADCS の証明書悪用、WinRM／SMB による横展開を行い、検知を疑うと数週間活動を止めた。パッチや再起動だけでは排除できないとされる。NetScaler の初期侵入の脆弱性は CVE 未特定。主目的は情報収集と Google は評価（事実）。
+  TTP: T1190 (initial-access): THN／GTIG: 外部公開の SharePoint サーバ（パッチ公開の約 2 か月前にゼロデイとして CVE-2026-56164）と Citrix NetScaler ゲートウェイを侵害
+  TTP: T1542.003 (persistence): THN／GTIG: FLASHHILL（FreeBSD のカーネル起動を改変するブートキット）がファームウェア更新後も残存
+  TTP: T1505.003 (persistence): THN／GTIG: PHP Web シェル、C# Web シェル PHASEWIRE を設置
+  TTP: T1003.001 (credential-access): THN／GTIG: w3wp.exe・wsmprovhost.exe から LSASS メモリを読み取り
+  TTP: T1021.006 (lateral-movement): THN／GTIG: WinRM による横展開
+  TTP: T1021.002 (lateral-movement): THN／GTIG: SMB による横展開
+  TTP: T1562.001 (defense-evasion): THN／GTIG: メモリ上で AMSI と ETW にパッチ
+  Technique 注記: THN が伝える GTIG／Mandiant の記述に基づく（Technique は記述のある手順のみ）。中国との関係は GTIG の『疑い』評価の引用にとどめ、TTP の類似から独自に帰属しない（行動原則3）。レポート本体は未取得。
+  マルウェア: COLDSTART（C# 後攻撃フレームワーク）, FLASHHILL（ブートキット）, SMOKEHILL（細工した tar）, WINDHILL（Apache バックドアモジュール）, PEATWIRE／FLOATWIRE（ASP.NET 鍵窃取）, PHASEWIRE（C# Web シェル）
+  関連 CVE: CVE-2026-56164
+  検知: THN は IOC を掲載していない。Citrix は更新した IoC スキャナの実行を案内（THN）。IIS／SharePoint ディレクトリの不審ファイル、C:\ProgramData の .log を装うアーカイブ、NetScaler のヘッダ依存ポリシーの不正設定を点検（THN の対策記述）。
+  推奨: SharePoint を修正済み版へ更新し、外部公開アプリの匿名アクセスを無効化する
+  推奨: NetScaler は Citrix の更新済み IoC スキャナを実行し、ヘッダ依存ポリシーの不正設定を監査する
+  推奨: IIS Enhanced Logging の有効化と、IIS／SharePoint ディレクトリの不審ファイルの調査
+  - The Hacker News: SharePoint 0-Day Exploited 2 Months Pre-Patch, NetScaler Hit With Firmware-Resistant Bootkit https://thehackernews.com/2026/12/sharepoint-0-day-exploited-2-months-pre.html
+
+【注目CVE（リスト外）】
+該当なし（トラック B の採用なし）
+
+【動向】
+■ 流出したランサムウェア用サーバから、27 か国の FortiGate 238 台の侵害が判明（BleepingComputer）
+  BleepingComputer によれば、公開状態だったランサムウェアの準備用サーバから、攻撃者が 27 か国の Fortinet FortiGate 238 台を侵害し、認証情報を盗んで企業ネットワークに侵入するキャンペーンが明らかになった（事実・冒頭のみ取得）。侵入に使われた脆弱性・攻撃者・被害組織は取得した情報に無く、帰属なし。FortiGate は 12-10 に FortiManager の悪用（CVE-2026-147577）も開示されており、管理インタフェースの公開範囲の確認を優先すべきと考えられる（推測・確度中）。
+  24h 変化: 12-10 夜（UTC）に BleepingComputer が報道。
+  - BleepingComputer: Exposed ransomware server reveals 238 compromised FortiGate firewalls https://www.bleepingcomputer.com/news/security/exposed-ransomware-server-reveals-238-compromised-fortigate-firewalls
+
+■ 米サイバー軍（USCYBERCOM）への侵入と国防総省の標的化が報じられる／FBI 採用ポータルの侵害は 10 万人以上（続報）
+  BleepingComputer は、身元不明の攻撃者が米サイバー軍に最近侵入したと報じた（事実・冒頭のみ取得。『reportedly』）。侵入経路・流出の有無・攻撃者は取得した情報に無く、帰属なし。SecurityWeek は、FBI の採用ポータルの侵害で、ホワイトハウス職員・連邦判事・議会職員を含む少なくとも 10 万人の個人情報が侵害されたと議員が述べたと伝えた（事実・議員の発言）。FBI 侵害は前日までの報道（ShinyHunters 関連の報道）の続報で、本日の記事が同一事案かは見出しからは断定しない。
+  24h 変化: 12-11 に両報道。
+  - BleepingComputer: Hackers reportedly breach US Cyber Command, target Pentagon https://www.bleepingcomputer.com/news/security/hackers-reportedly-breach-us-cyber-command-target-pentagon
+  - SecurityWeek: Hack of FBI Jobs Portal Compromised Personal Information on at Least 100,000 People, Lawmaker Says https://www.securityweek.com/hack-of-fbi-jobs-portal-compromised-personal-information-on-at-least-100000-people-lawmaker-says
+
+■ タイの野党党首の iPhone に Paragon 製スパイウェア、再起動・OS 更新後も残る機能（Citizen Lab）
+  Citizen Lab によれば、タイの野党指導者 Natthaphong Ruengpanyawut 氏の iPhone は 2 月から 6 月にかけて少なくとも 5 回、Paragon 製のスパイウェアで侵害され、メッセージ窃取などの一部機能は再起動や iOS 更新後も残るよう設計されていた（事実）。同研究所はこの攻撃を Paragon の特定の顧客に帰属させていない。侵害の入口となった脆弱性は取得した情報に無い。
+  24h 変化: 12-10（UTC）に Citizen Lab が公表、THN・The Record が報道。
+  - The Hacker News: Thai Opposition Leader's iPhone Hacked With Spyware Built to Survive Reboots and iOS Updates https://thehackernews.com/2026/12/thai-opposition-leaders-iphone-hacked.html
+  - The Record (Recorded Future): Researchers find novel Paragon spyware allowing unique 'persistent' snooping https://therecord.media/researchers-find-novel-paragon-spyware-persistent-snooping-thailand
+
+■ 悪意ある Chrome 拡張『WalletLink』が、オンラインバンキングの送金先・金額を書き換えて不正送金を隠蔽（Cleafy）
+  Milan の不正対策企業 Cleafy によれば、Windows 端末のブラウザ内で動作する拡張機能キット（同社が WalletLink と呼称）が、被害者自身が行う送金の受取人（場合により金額）を書き換え、不正を隠す（事実）。配布経路・攻撃者・被害規模は取得した範囲で確認できず、帰属なし。
+  24h 変化: 12-11 に THN が報道（Cleafy は今週公表）。
+  - The Hacker News: Hackers Use Malicious Chrome Extension to Hijack Bank Transfers and Hide Payment Fraud https://thehackernews.com/2026/12/hackers-use-malicious-chrome-extension.html
+
+■ GitLab が、AI エージェント向けの隠し指示を製品に同梱し、同社が変更できるファイルへ誘導していた（THN）／GitLab が 30 件の脆弱性を修正
+  The Hacker News によれば、GitLab は 7 月の 19.2 リリース以降、課題・タスクページ（work items）に AI コーディングエージェント向けの隠し指示を同梱しており、その 1 つが gitlab.com 上の、同社がいつでも変更できるファイルへ誘導する（事実）。組織自前のサーバ上の課題を読んだエージェントがそのリンクをたどる懸念が示されている。悪用の報告ではなく、エージェントが外部から指示を取り込む経路の信頼の問題として記録する。別途 Security NEXT は、GitLab がパイプラインの認可不備などを含む 30 件の脆弱性を修正したと報じた（CVE 詳細は未取得）。
+  24h 変化: 12-11 に THN・Security NEXT が報道。
+  - The Hacker News: GitLab Quietly Shipped Hidden Instructions for AI Agents, Pointing Them to a File It Controls https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html
+  - Security NEXT: 「GitLab」に脆弱性30件 - パイプラインの認可不備などを修正 https://www.security-next.com/194076
+
+■ 国内で不正アクセスの公表が相次ぐ（109シネマズ公式サイト・ISB の MDM／デジタルサイネージ・ZOZOシステム）
+  ScanNetSecurity は、109シネマズの公式サイトへの不正アクセス（12/8〜9 は全劇場を休館、12/11 に上映・営業を再開しオンライン販売は復旧未定）、アイ・エス・ビーが提供する MDM とデジタルサイネージへの不正アクセス、ZOZOシステムへの不正アクセス（開発環境のシステムの脆弱性を悪用）を伝えた（事実・見出し・冒頭のみ）。侵入主体・規模・情報漏えいの有無は取得した範囲で確認できず、帰属なし。
+  24h 変化: 12-11 に ScanNetSecurity が報道。
+  - ScanNetSecurity: 109シネマズ公式ウェブサイトに不正アクセス、12//8～9は全劇場を休館 https://scan.netsecurity.ne.jp/article/2026/12/11/57020.html
+  - ScanNetSecurity: アイ・エス・ビーが提供するMDMやデジタルサイネージに不正アクセス https://scan.netsecurity.ne.jp/article/2026/12/11/57019.html
+  - ScanNetSecurity: ZOZOシステムに不正アクセス、開発環境のシステムの脆弱性を悪用 https://scan.netsecurity.ne.jp/article/2026/12/11/57018.html
+
+■ IIS／ASP.NET の続報: JPCERT/CC が CVE-2026-142748 の注意喚起を更新、SANS ISC が NemesIIS マルウェアのアップロードをハニーポットで観測
+  JPCERT/CC は 12-11 に『.NET Framework におけるリモートコード実行が可能な脆弱性（CVE-2026-142748）』の注意喚起を更新した（事実・更新内容は未取得）。SANS ISC は、自身のハニーポットに NemesIIS とみられるマルウェアのアップロードがあったと報告した。CVE-2026-142748 は 12-10 に既報で、CVE-2026-105519（IIS・KEV 収載済み）の Microsoft 定例外更新も 12-10〜11 に Talos・CERT-FR が注意喚起している。
+  24h 変化: 12-11 に JPCERT/CC・SANS ISC・Talos・CERT-FR が続報。
+  - JPCERT/CC: 注意喚起: .NET Frameworkにおけるリモートコード実行が可能な脆弱性（CVE-2026-142748）に関する注意喚起 (更新) https://www.jpcert.or.jp/at/2026/at260039.html
+  - SANS Internet Storm Center: NemesiIIS Malware Upload https://isc.sans.edu/diary/rss/33602
+  - Cisco Talos: Microsoft Releases Update to Address CVE-2026-105519 https://blog.talosintelligence.com/microsoft-oob-cve-2026-105519
+
+【攻撃予報】
+本日の新規予報なし。理由は forecaster/forecasts/daily/2026-12-12.md を参照。

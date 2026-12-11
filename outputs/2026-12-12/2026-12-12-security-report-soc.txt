@@ -1,0 +1,76 @@
+PYTHIA 日次セキュリティレポート 2026-12-12（Section 4: SOC推奨情報）
+調査期間: 2026-12-11T07:00:00+09:00 〜 2026-12-12T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-12-001 Plume Castle（SharePoint ゼロデイ＋NetScaler ブートキット）への備え: SharePoint 更新・NetScaler の IoC スキャナ実行・IIS 調査
+  観点: apt / 対象: Microsoft SharePoint Server／Citrix NetScaler／IIS
+  採用契機: GTIG／Mandiant の公表, C2 級の持続化（ファームウェア更新後も残存）
+  24h 変化: 12-11 新規。
+  概要: GTIG は中国関連の疑いがあるクラスタが SharePoint のゼロデイと NetScaler のブートキットで通信・航空宇宙組織に長期侵入したと公表（事実・帰属は GTIG の疑い評価）。パッチや再起動だけでは排除できない。
+  推奨: SharePoint を 7 月以降の修正済み版へ更新し、外部公開アプリの匿名アクセスを無効化
+  推奨: Citrix の更新済み IoC スキャナを NetScaler で実行し、ヘッダ依存ポリシーの不正設定を監査
+  推奨: IIS Enhanced Logging を有効化し、IIS／SharePoint ディレクトリの不審ファイルと C:\ProgramData の .log 偽装アーカイブを調査
+  監視: w3wp.exe・wsmprovhost.exe からの LSASS 読み取り、AMSI／ETW のメモリ改変、WinRM／SMB の横展開、SCCM サービスアカウントの異常利用
+  - The Hacker News: SharePoint 0-Day Exploited 2 Months Pre-Patch, NetScaler Hit With Firmware-Resistant Bootkit https://thehackernews.com/2026/12/sharepoint-0-day-exploited-2-months-pre.html
+
+■ SOC-2026-12-12-002 Vite（CVE-2026-140097）を修正版へ更新し、開発サーバの公開有無を確認（KEV・期限 12-14）
+  観点: zeroday / 対象: Vite（開発サーバ）
+  採用契機: CISA KEV 収載（期限 12-14）
+  24h 変化: 12-11 新規: KEV 収載。
+  概要: ネットワークに公開された Vite 開発サーバで、要求由来のモジュール識別子が未エスケープのまま JS に埋め込まれる（EUVD の記述）。開発サーバの公開は想定外の構成。
+  推奨: Vite を 6.4.6／7.3.8／8.1.7／8.2.5／8.3.7 以上へ更新（vite-plus は 1.5.1 以上）
+  推奨: vite dev／preview を --host で公開していないか、CI・コンテナ・リモート開発環境を棚卸す
+  監視: 開発サーバへの __vite-browser-external: ／ __vite-optional-peer-dep: を含む要求
+  - CISA: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+
+【中優先度】
+■ SOC-2026-12-12-003 FortiGate の管理面の公開範囲と認証情報を点検（27 か国 238 台の侵害報道）
+  観点: cve / 対象: Fortinet FortiGate
+  採用契機: 流出したランサム準備用サーバの報道
+  24h 変化: 12-10 夜（UTC）新規報道。
+  概要: BleepingComputer は攻撃者が FortiGate 238 台を侵害し認証情報を窃取してランサムウェア攻撃に使ったと報道（冒頭のみ取得）。侵入に使われた脆弱性は未確認。
+  推奨: 管理インタフェースのインターネット公開を止め、ファームウェアを最新へ
+  推奨: VPN・管理者アカウントの認証情報を変更し、不審な管理者作成・設定変更を確認
+  監視: FortiGate への管理者ログイン・設定変更・新規 VPN ユーザーの作成
+  - BleepingComputer: Exposed ransomware server reveals 238 compromised FortiGate firewalls https://www.bleepingcomputer.com/news/security/exposed-ransomware-server-reveals-238-compromised-fortigate-firewalls
+
+■ SOC-2026-12-12-004 NetScaler の重大な 6 件（CVSS 9.3〜9.4）の修正版適用と Console／SVM 管理 IP の限定
+  観点: cve / 対象: Citrix NetScaler ADC／Gateway／SVM／Console
+  採用契機: ベンダーの重大修正（悪用は未把握）
+  24h 変化: 12-11 新規。
+  概要: 未認証の認証回避（SVM 管理 IP）や、メモリ破壊による RCE の可能性。Citrix は悪用を把握していない（THN）。
+  推奨: ADC／Gateway 14.1-73.64 以上・13.1-64.43 以上、Console 14.1-74.36 以上へ更新
+  推奨: SVM／Console の管理 IP を信頼できる範囲へ限定
+  監視: 悪用の報告は無い。管理 IP への外部からの接続を確認。
+  - The Hacker News: Citrix Patches Six Critical NetScaler Flaws https://thehackernews.com/2026/12/citrix-patches-six-critical-netscaler.html
+
+■ SOC-2026-12-12-005 Magnolia CMS（CVE-2026-141170）の修正版適用（EUVD が悪用ありと表示）
+  観点: cve / 対象: Magnolia DX Core／CMS Community Edition
+  採用契機: EUVD の悪用フラグ
+  24h 変化: 12-11 新規。
+  概要: 公開フォーム・公開ユーザー登録経由の未認証 RCE（CVSS 9.8）。悪用は EUVD のフラグのみで裏付けは未取得。
+  推奨: 6.2.78-sp1／6.3.28-sp1／6.4.11-sp1 以上へ更新
+  推奨: 更新までの間、公開フォーム・登録機能を制限
+  監視: 公開フォームへの FreeMarker 構文を含む入力。
+  - EUVD: EUVD-2026-153848 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-153848
+
+【低優先度】
+■ SOC-2026-12-12-006 AI コーディングエージェントが読む課題・チケット内の指示への信頼境界を点検（GitLab の同梱指示の報道）
+  観点: ai_attack / 対象: GitLab（work items）／AI コーディングエージェント
+  採用契機: エージェントの外部指示取り込み経路
+  24h 変化: 12-11 新規。
+  概要: GitLab が AI エージェント向けの隠し指示を製品に同梱し、同社管理のファイルへ誘導していたと THN が報道（事実）。悪用の報告ではない。
+  推奨: エージェントが外部 URL を自動で取得・実行しない設定にする
+  推奨: エージェントに与える権限を最小化し、課題・チケット本文を信頼できない入力として扱う
+  監視: エージェントの外部取得・ツール実行ログ。
+  - The Hacker News: GitLab Quietly Shipped Hidden Instructions for AI Agents https://thehackernews.com/2026/12/gitlab-quietly-shipped-hidden.html
+
+■ SOC-2026-12-12-007 ブラウザ拡張の棚卸しと送金先確認の運用（WalletLink／Cleafy）
+  観点: cve / 対象: Chrome 拡張／ネットバンキング
+  採用契機: 不正送金の手口の公表
+  24h 変化: 12-11 新規。
+  概要: 拡張が送金の受取人・金額を書き換える（Cleafy）。
+  推奨: 業務端末のブラウザ拡張を許可リスト制にする
+  推奨: 高額送金は別経路で受取人を確認する
+  監視: 未承認拡張の導入、銀行サイトでの DOM 改変。
+  - The Hacker News: Hackers Use Malicious Chrome Extension to Hijack Bank Transfers https://thehackernews.com/2026/12/hackers-use-malicious-chrome-extension.html
