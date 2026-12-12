@@ -260,3 +260,4 @@
 | 攻撃者が AI コーディングエージェント OpenCode を ClickFix 経由で悪用し端末上で攻撃者の指示を毎時実行（Microsoft） | A4 | 2026-12-11 | 本編（X=7 Y=5・新規） | 2026-12-11 | YES | The Hacker News 2026-12-10・Microsoft 公表・悪意ある PDF Viewer 拡張・帰属なし |
 | JPCERT/CC: AI ペンテストツール悪用の攻撃インフラ（AOF）追跡と AI リソース（LLM サービス）悪用の事例 | A5 | 2026-12-11 | 参考A（X=6 Y=6・新規） | 2026-12-11 | YES | JPCERT/CC Eyes 2026-12-10（2 本）・AI によるゼロデイ悪用は未確認と明記・帰属なし |
 | 米国 17 州の失業給付システムへの AI 関与とみられる攻撃・7 州でポータル停止（AP 関係者の話） | A5 | 2026-12-11 | 参考B（X=4 Y=6・新規） | 2026-12-11 | YES | SecurityWeek 2026-12-10・BleepingComputer（テキサス・メリーランドが IT インシデントを確認）・単一の匿名情報源・因果未確認 |
+| NemesIIS（CVE-2026-142748）悪用で Microsoft が ARTEX の使用を直接観測（machineKey・認証情報の探索・4台解析・Bitdefender 100/655組織 agentic疑い） | A4 | 2026-12-13 | 本編（X=7 Y=6・A-Q/A-X・burst4・既報CVEの続報） | 2026-12-13 | YES | Microsoft（THN経由）2026-12-12・Sophos確認・攻撃者は特定されず帰属なし |
