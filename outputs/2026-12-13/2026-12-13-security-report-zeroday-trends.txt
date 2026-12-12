@@ -1,0 +1,45 @@
+PYTHIA 日次セキュリティレポート 2026-12-13（Section 2: ゼロデイ・トレンド）
+調査期間: 2026-12-12T07:00:00+09:00 〜 2026-12-13T07:00:00+09:00
+
+【ゼロデイ特報】
+本窓の新規ゼロデイ特報なし（KEV 窓内追加 0 件）。
+
+【APT活動】
+■ Turla-2026-ShadowWraith-Storm2453 [P6/Q4] Secret Blizzard（Turla）の Storm-2453 サブクラスタ（Microsoft の呼称）
+  帰属: Russia（疑い）— Microsoft が Storm-2453 を『Secret Blizzard のサブクラスタと中程度の確度で評価』（The Hacker News の記述）。THN は Secret Blizzard の Snake 作戦を CISA が 2023-05-09 にロシア FSB Center 16 の部隊に帰属した経緯も伝える（確信度 medium）
+  標的: Storm-2453 は主にアジア・中東のネットワークを標的化。ウクライナも標的（Microsoft・THN）。Secret Blizzard 全体の主標的は外務省・大使館・政府機関・国防省・防衛企業で、文書・PDF・メールを収集（THN の記述）
+  概要: The Hacker News によれば、Microsoft は、ロシアのスパイ集団 Turla（Microsoft 名 Secret Blizzard）に属すると疑われる攻撃者が、運用者から送られる C# ソースを感染端末のメモリ上でコンパイル・実行するバックドア ShadowWraith を使っていると公表した（事実）。運用者は Storm-2453 として追跡され、Secret Blizzard のサブクラスタと中程度の確度で評価された。コードを一度だけ実行するか、メモリ常駐のモジュールとして再利用できる。通信は毎回新しい AES 鍵で暗号化し、RSA で鍵を包んだうえ署名し、さらに XOR の難読化を重ねて POST で送る。Storm-2453 は主にアジア・中東、ウクライナを標的とする。初観測時期・侵入経路・被害数は公表されていない。同じ分析は、Kazuar サブクラスタが使う FrostyStash（GTIG の STOCKSTAY と同一）と難読化ライブラリ FrostyMorph も扱う。
+  TTP: T1027.004 (defense-evasion): THN／Microsoft: バックドアが運用者から送られた C# ソースを感染端末のメモリ上でコンパイルして実行する
+  TTP: T1573.001 (command-and-control): THN／Microsoft: 送信メッセージを毎回新しい 32 バイトの AES 鍵で暗号化
+  TTP: T1573.002 (command-and-control): THN／Microsoft: AES 鍵を設定内の RSA 公開鍵で包む
+  TTP: T1071.001 (command-and-control): THN／Microsoft: 暗号化後の通信を POST 要求でコマンドサーバへ送る
+  Technique 注記: The Hacker News が伝える Microsoft の技術記述に基づく（Technique は記述のある手順のみ・初期侵入手法は記述が無く付与しない）。Microsoft Security Blog 本体は未取得。ロシアとの関係は Microsoft の評価の引用にとどめ、TTP の類似から独自に帰属しない（行動原則3）。
+  マルウェア: ShadowWraith（64 ビット .NET バックドア・C# をメモリ上でコンパイル実行）, FrostyStash（Kazuar サブクラスタが使用・Google GTIG の STOCKSTAY と同一と Microsoft が説明）, FrostyMorph（FrostyStash と Kazuar を保護する難読化ライブラリ）, Kazuar（Kazuar サブクラスタ・モジュラー型ボットネット化は 2026-05-14 の Microsoft 分析）
+  検知: THN は IOC を掲載していない。ShadowWraith は運用者のコードを受けてから挙動が決まるため、ファイルの静的検知では足りず、.NET のメモリ上コンパイル（CSharpCodeProvider／Roslyn 相当の呼び出し）の異常を挙動で監視する（推測・確度中）。
+  推奨: 外務省・大使館・政府機関・防衛関連の組織は、Microsoft の公表するインジケータと検知を自組織の EDR・SIEM に取り込む
+  推奨: メモリ上で C# をコンパイルする .NET プロセスや、未知の .NET 実行ファイルからの定期的な POST 通信を挙動で検知する
+  - The Hacker News: Microsoft Details ShadowWraith Windows Backdoor That Compiles and Runs C# in Memory https://thehackernews.com/2026/12/microsoft-details-shadowwraith-windows.html
+  - Microsoft Security Blog: ShadowWraith & FrostyMorph: Reverse engineering Secret Blizzard’s .NET arsenal https://www.microsoft.com/en-us/security/blog/2026/12/11/shadowwraith-frostymorph-reverse-engineering-secret-blizzards-net-arsenal
+
+【注目CVE（リスト外）】
+該当なし（トラック B の採用なし）
+
+【動向】
+■ HashiCorp: HCP Terraform の侵害で顧客に影響・サービスは停止継続／CI への攻撃（自動化アカウントで秘密窃取コード）
+  The Hacker News によれば、HashiCorp は HCP Terraform の侵害が『小さな部分集合』の顧客に影響したと公表し、該当顧客には直接連絡した（事実）。サービスは水曜日から停止しており復旧日は未定。HCP Terraform には状態ファイル・変数・プロバイダ認証情報・各種トークンが保存され得るが、アクセスされたかは公表されていない。別件として先週末の CI への攻撃では、自動化アカウント 2 件が使われ 12 の GitHub リポジトリに秘密窃取コードが push された（Aikido の分析）。既定ブランチやリリースには入っていない。署名鍵（Signore1）の侵害の証拠は無く、セルフマネージド版（Vault・Terraform・Packer・Boundary・Consul・Nomad）は影響なしと HashiCorp は説明。HashiCorp は Terraform・Vault 等の自動アップグレードの一時停止、ロックファイルによる依存の固定、公式経路からのプロバイダ取得を求めている。攻撃者は特定されておらず帰属なし。侵害の経緯・開始時期は公表されていない。
+  24h 変化: [2026-12-12] HCP Terraform の侵害で顧客に影響が出たと HashiCorp が初めて公表。[新規: 顧客影響の確認]（The Hacker News）
+  - The Hacker News: HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html
+  - The Hacker News: HashiCorp Urges Users to Pause Automated Terraform and Vault Upgrades After CI Attack https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html
+
+■ Ledger: 署名時の乱数の偏りで秘密鍵が導出され得る欠陥（Taproot 等 8 アプリ）・攻撃者は特定されず
+  The Hacker News によれば、Ledger は、SDK の乱数 API の欠陥により、同じ鍵で十分な数の署名をすると攻撃者が秘密鍵を導出し得ると公表した（事実）。影響は Bitcoin アプリ 2.6.0 未満で送金した Taproot（bc1p）アカウントと、Kaspa・Qtum・Acre・Babylon Vault・Core・Hashi・Solar の 7 アプリ。Ledger は『悪用と整合する取引』を約 1 BTC と認識し、外部 2 社は公開警告以降に数百の Taproot アドレスが空になったとする（ブロックチェーン上はどの端末が署名したか分からず、推計）。リカバリーフレーズ自体は影響を受けない。更新後に資金を移すことが推奨される（更新だけでは署名済みの鍵は守れない）。攻撃者は特定されておらず帰属なし。
+  24h 変化: [2026-12-12] Ledger が欠陥と対処（更新→資金移動）を公表。[新規]（The Hacker News）
+  - The Hacker News: Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html
+
+■ EVE Online の運営会社 Fenris Creations でデータ侵害（プレイヤーの現実の身元と紐付く情報）
+  BleepingComputer によれば、アイスランドのゲーム開発会社 Fenris Creations は、EVE Online のプレイヤーのゲーム内キャラクターと現実の身元を結び付けられる情報が流出する侵害を警告した（事実・見出しと冒頭のみ取得）。攻撃者・手口・件数は取得した情報に無く、帰属なし。
+  24h 変化: [2026-12-12] 侵害の警告を報道。[新規]（BleepingComputer）
+  - BleepingComputer: EVE Online data breach exposes players' real-world identities https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities
+
+【攻撃予報】
+本日の新規予報なし。理由は forecaster/forecasts/daily/2026-12-13.md を参照。

@@ -1,0 +1,48 @@
+PYTHIA 日次セキュリティレポート 2026-12-13（Section 4: SOC推奨情報）
+調査期間: 2026-12-12T07:00:00+09:00 〜 2026-12-13T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-13-001 NemesIIS（CVE-2026-142748）: 修正の適用と再起動に加え、侵害疑いのサーバの machineKey を入れ替える
+  観点: ai_attack / 対象: Microsoft IIS／クラシック ASP.NET（.NET Framework）／Exchange／SharePoint
+  採用契機: Microsoft の助言, AI 攻撃フレームワーク ARTEX の観測
+  24h 変化: 12-12 Microsoft が ARTEX の使用と machineKey 探索を公表（続報）。
+  概要: Microsoft は、NemesIIS を悪用した攻撃で ARTEX が machineKey・DB 認証情報・Vault 参照を探索したと公表（事実）。パッチ適用だけでは、盗まれた machineKey による再侵入を防げない。
+  推奨: 火曜日の .NET Framework 更新と木曜日の IIS 更新を適用し再起動する
+  推奨: 侵害が疑われるサーバでは machineKey を入れ替え、web.config 周辺の認証情報・Vault トークンも見直す
+  推奨: w3wp.exe の子プロセスによる探索コマンド連鎖と artex-<数字> の文字列を検索する
+  監視: w3wp.exe 起点のコマンド実行、sh.aspx の書込み、GodPotato／PrintSpoofer の取得、Azure Arc ID エンドポイントへのアクセス
+  - The Hacker News: NemesIIS Hackers Use ARTEX AI to Hunt for ASP.NET Keys That Could Preserve Post-Patch Access https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html
+
+■ SOC-2026-12-13-002 HashiCorp HCP Terraform の侵害: 通知の有無の確認・認証情報の棚卸し・自動アップグレードの一時停止
+  観点: cve / 対象: HashiCorp HCP Terraform／Terraform／Vault 等
+  採用契機: ベンダーの顧客影響の公表, サプライチェーンへの攻撃
+  24h 変化: 12-12 顧客影響を HashiCorp が初めて公表。
+  概要: HCP Terraform の侵害で一部顧客に影響が出た。状態ファイル・変数・トークンが保存され得るが、アクセスされたかは未公表（事実）。セルフマネージド版は影響なしとベンダーは説明。
+  推奨: HashiCorp から通知を受けたか確認し、受けた場合はワークスペース変数・変数セット・状態ファイル内の認証情報とトークンを速やかに入れ替える
+  推奨: Terraform・Vault 等の自動アップグレードを一時停止し、ロックファイルで依存を固定、プロバイダは公式の Registry から取得する
+  推奨: クラウド監査ログで自組織の実行と一致しない操作を確認する
+  監視: クラウド監査ログの不審な API 操作、HCP Terraform のエージェント・チームトークンの異常利用
+  - The Hacker News: HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html
+
+【中優先度】
+■ SOC-2026-12-13-003 Ledger の署名乱数の欠陥: Taproot アカウントの更新→資金移動（暗号資産を保有する組織・個人）
+  観点: cve / 対象: Ledger Bitcoin アプリ 2.6.0 未満ほか 7 アプリ
+  採用契機: ベンダーの警告, 実害の報告
+  24h 変化: 12-12 Ledger が公表。
+  概要: 署名の乱数の偏りにより、同じ鍵で多数署名すると秘密鍵を導出され得る。更新だけでは過去に署名済みの鍵は守れない（事実・Ledger）。
+  推奨: Ledger Wallet 経由でアプリを更新し、その後に資金を新しいアドレスへ移す（Taproot で旧アプリから送金した場合）
+  推奨: アドレスの再利用を避け、Ledger を装う DM・更新リンクは無視する
+  監視: 保有アドレスの不審な出金
+  - The Hacker News: Ledger Urges Affected Users to Move Funds as Signing Flaw Risks Private Keys in 8 Crypto Apps https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html
+
+【低優先度】
+■ SOC-2026-12-13-004 Secret Blizzard（Turla）関連 ShadowWraith: メモリ上コンパイルの挙動検知（政府・防衛関連）
+  観点: zeroday / 対象: Windows（.NET）
+  採用契機: Microsoft の公表
+  24h 変化: 12-11 公表。
+  概要: Microsoft が公表した ShadowWraith は運用者から送られる C# をメモリ上でコンパイルするため静的検知が効きにくい。IOC は未取得（事実）。帰属は Microsoft の評価の引用（行動原則3）。
+  推奨: Microsoft の検知・IOC を自組織の EDR に取り込む
+  推奨: 未知の .NET 実行ファイルからの定期 POST 通信を挙動で監視する
+  監視: メモリ上の C# コンパイル、未知の .NET 実行ファイルの外部通信
+  - The Hacker News: Microsoft Details ShadowWraith Windows Backdoor That Compiles and Runs C# in Memory https://thehackernews.com/2026/12/microsoft-details-shadowwraith-windows.html
+
