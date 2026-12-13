@@ -3,6 +3,7 @@
 
 import argparse
 import glob
+import hashlib
 import json
 import os
 import subprocess
@@ -78,6 +79,16 @@ def validate_exclusions(entries, errors):
         absolute = os.path.join(ROOT, artifact)
         if not os.path.isfile(absolute):
             errors.append(f"exclusions: artifactが存在しない {artifact}")
+            continue
+        pinned = entry.get("artifact_sha256")
+        if pinned:
+            # 承認時の内容ハッシュ。履歴の一括取り込みで git 最終変更時刻が承認より後になっても、
+            # 内容が承認時のままなら『承認後に改変されていない』ことを内容で示せる（Issue: 2026-08-29 例外）。
+            with open(absolute, "rb") as f:
+                digest = hashlib.sha256(f.read()).hexdigest()
+            if digest == pinned:
+                continue
+            errors.append(f"exclusions: {artifact}: artifact_sha256 が現内容と不一致（承認後に改変された）")
             continue
         try:
             approved = parse_utc(entry.get("approved_at_utc"))

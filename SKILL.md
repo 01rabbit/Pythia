@@ -221,6 +221,18 @@ python3 scripts/validate_nexus_integrity.py --date "${TODAY}"   # fail-closed・
   レポートのコミットは止めない）。台帳を手で直して通さない
 - 現在の影の確率の確認: `python3 scripts/generate_nexus_candidates.py --print`（台帳には書かない）
 
+### Step 3.8: E4 バスケット予報の shadow 台帳（Issue #284・発行しない・主指標に算入しない）
+
+```bash
+python3 scripts/e4_basket_shadow.py issue --date "${TODAY}" --cache-dir ".cache/poc-cache"
+```
+
+- 『KEV 収載 7 日以内かつ PoC 未公開の CVE の集合』を発行時点で凍結し、7 日以内に 1 件以上で PoC 初出があれば hit
+  とする事前固定の台帳（`forecaster/candidates/e4-basket/`）。レポート・予報には載せない。
+- 発行済みの台帳は書き換えない（同日再発行は拒否される）。取得失敗時は黙って落とさず日次サマリーに記録する
+  （フェイルソフト・他の成果物のコミットは止めない）。採点は `score`（D+14 以降）。
+- 採用（p_channel への代入・公開）は人間判断。`poc-hazard-stats.json` の値を自動代入しない。
+
 ### Step 0.7: 網羅スイープ（必須・Step 1 の前）
 
 Step 1 の収集を始める**前に**、調査窓内のCVE母集団を機械列挙で確定させる。
