@@ -233,6 +233,17 @@ python3 scripts/e4_basket_shadow.py issue --date "${TODAY}" --cache-dir ".cache/
   （フェイルソフト・他の成果物のコミットは止めない）。採点は `score`（D+14 以降）。
 - 採用（p_channel への代入・公開）は人間判断。`poc-hazard-stats.json` の値を自動代入しない。
 
+### Step 3.8b: 見送った E1 候補の shadow 台帳（Issue #319・発行しない・主指標に算入しない）
+
+```bash
+python3 scripts/e1_skipped_shadow.py issue --date "${TODAY}"
+```
+
+- 当日の観測で悪用が明記され、発行時点で KEV 未収載、かつ予報として発行しなかった CVE を台帳に凍結する
+  （`forecaster/candidates/e1-skipped/`）。事後採点で見送り判断の妥当性を検証する材料にする。
+- 遡及発行はしない（発行時刻が事後になるため。過去日の台帳を作らない）。同日再発行は拒否される。
+- 予報の発行後（Step 3.5 の後）に実行する。取得失敗は日次サマリーに記録しコミットは止めない。
+
 ### Step 0.7: 網羅スイープ（必須・Step 1 の前）
 
 Step 1 の収集を始める**前に**、調査窓内のCVE母集団を機械列挙で確定させる。

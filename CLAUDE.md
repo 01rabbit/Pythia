@@ -84,6 +84,8 @@ scripts/build_epss_kev_calibration.py    ← KEV追加前日のEPSS%ile実測（
 scripts/build_poc_hazard_stats.py        ← E4（PoC公開）の窓内発生率を母集団明示で実測（Exploit-DB/PoC-in-GitHub/Metasploit・主層はKEV収載後k日以内PoC未公開CVE・k=1/3/7/30/90・le_1d層をp_channel=0.15として2026-10-23に条件付き採用・PR経由でのみ再生成・Issue #186）
 scripts/e4_basket_shadow.py            ← E4 バスケット予報の shadow 台帳（Issue #284・発行しない・主指標に算入しない・台帳は書き換えない）
 forecaster/candidates/e4-basket/YYYY-MM-DD.json ← 上記の日次台帳（バスケットを発行時点で凍結・ハッシュ付き）
+scripts/e1_skipped_shadow.py            ← 見送った E1 候補の shadow 台帳（Issue #319・発行しない・主指標に算入しない・遡及発行しない）
+forecaster/candidates/e1-skipped/YYYY-MM-DD.json ← 上記の日次台帳（ハッシュ付き・書き換えない）
 scripts/test_poc_hazard_stats.py         ← build_poc_hazard_stats.py の集計規則テスト（ネット不使用）
 forecaster/knowledge/kev-leadtime-stats.json ← KEVリードタイム実測統計（生存バイアス等の限界を_limitationsに明記・hit_criteria変更には使用禁止）
 forecaster/knowledge/advisory-cadence-stats.json ← E3チャネル発行頻度実測（M1-b頻度ゲートの判定値・base_rate実測アンカー。観測遅延k条件付きハザードが正であり無条件確率はbase_rateに使用禁止・hit_criteria変更には使用禁止）
