@@ -325,10 +325,10 @@ Step C'' の**内部実績**に加えて、**インターネット上の類似�
 
 | 出口クラス | `p_channel`（M1-b 判定値） | 推定根拠 | fast_72h 主的中条件 |
 |---|---|---|---|
-| E1 | 0.31（11/35・95%CI 0.19–0.48） | 内部実績 `kev-hazard-stats.json` `internal_channel_rates` | 採用可 |
+| E1 | 0.40（17/43・95%CI 0.26–0.54・2026-12-13 再生成） | 内部実績 `kev-hazard-stats.json` `internal_channel_rates` | 採用可 |
 | E2 | 実測不能 | `vendor-ioc-followup-timelines.json` | **採用禁止**（教訓14） |
 | E3 | 0.015 | `advisory-cadence-stats.json` `channels.E3.combined.kev_overlap` | **採用禁止**（教訓16） |
-| E4 | 0.15（95%CI 0.10–0.21・fired 26） | 外部実測 `poc-hazard-stats.json` `strata.kev_added_le_1d_no_poc`（母集団一致・順位1） | **条件付き採用可**: KEV 追加／実悪用一次確認から 1 日以内の発行、かつ PoC 未公開を一次ソースで確認。ゲートE により確度=低のみ |
+| E4 | 0.155（95%CI 0.11–0.21・fired 29・2026-12-13 再生成・CI 下限 0.10 超で採用維持） | 外部実測 `poc-hazard-stats.json` `strata.kev_added_le_1d_no_poc`（母集団一致・順位1） | **条件付き採用可**: KEV 追加／実悪用一次確認から 1 日以内の発行、かつ PoC 未公開を一次ソースで確認。ゲートE により確度=低のみ |
 
 ★表の数値は 2026-10-23 時点の実測値であり、verification 記録が増えるたびに動く。
 判定時は必ず `kev-hazard-stats.json` の `internal_channel_rates.channels` の最新値を正本として読む
@@ -550,6 +550,16 @@ E2 予報も同様に 0.24 前後を記録しながら 0/6 だった。主観値
      `epss_pctile_ge_0.95_cve_year_recent`（0.00034）を既定とする。
      対象CVEが EPSS 急騰を伴う場合は `epss_score_jump_ge_0.20_in_7d`（0.00027）でもよい。
      `stable: false` の層は桁の目安としてのみ使い、選んだ層名を `base_rate_anchor.source_key` に必ず残す。
+   - E1 で対象 CVE が『ベンダーまたは主要研究機関が in-the-wild 悪用を明記し、発行時点で KEV 未収載』
+     の場合（Issue #360）は、EPSS 層ではなく `forecaster/knowledge/kev-explicit-exploit-stats.json` の
+     `strata.within_3d`（fast_72h）／`within_7d`（slow_7d）を起点値とする（2026-12-13 実測: 72h 0.118
+     [0.061–0.215]・7d 0.234 [0.148–0.351]）。EPSS 層との差は 2〜3 桁あり、後者を使うと上振れ幅が
+     常に数百倍になって2倍超ルールが機能しなくなる。`source_key` は `kev_explicit_exploit.within_3d` 等と書く。
+     この層は PR 経由で再生成する機械生成物で、最新値をファイルから読むこと（上記の値は目安）。
+   - ★窓の選択（Issue #360・12-05 TeamCity が窓 2 日後に KEV 追加で外れた例）: 悪用の根拠が
+     第三者のハニーポット観測のみでベンダーが悪用を認識していない型は、KEV 追加までの遅れが 72h を
+     超える可能性がある（推測・n=1）。この型は `fast_72h` を既定にせず、`slow_7d` で発行するか見送る。
+     発行済みの窓・hit_criteria は書き換えない（原則D）。
    - E3 → `advisory-cadence-stats.json`
      `channels.E3.combined.kev_overlap.hazard_by_observation_lag.by_k_days[k].hazard`
      （E3 は母集団が Pythia の候補集合と概ね一致するため `p_channel` と `base_rate` が一致する

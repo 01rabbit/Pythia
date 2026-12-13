@@ -78,6 +78,8 @@ scripts/build_attack_group_history.py    ← 追跡対象グループの過去�
 scripts/build_kev_leadtime_stats.py      ← KEV全件の「NVD公開→KEV追加」ラグ実測分布を算出（E1検証窓・base_rate参考・PR経由でのみ再生成）
 scripts/build_advisory_cadence_stats.py  ← E3出口チャネル（JPCERT/CC注意喚起・IPA）の発行頻度と未発火条件付きハザードを実測（M1-b頻度ゲート判定値・base_rate実測アンカー・PR経由でのみ再生成）
 scripts/build_kev_hazard_stats.py        ← E1（KEV初回追加）の窓内発生率を母集団明示で実測（base_rate_estimateのアンカー・内部実績によるp_channel集計・PR経由でのみ再生成）
+scripts/build_kev_explicit_exploit_stats.py ← E1『実悪用明記×KEV未収載』層の窓内KEV追加率を内部観測から実測（Issue #360・base_rate_anchor 用・PR経由でのみ再生成）
+forecaster/knowledge/kev-explicit-exploit-stats.json ← 上記の実測（72h≒0.12・7d≒0.23・EPSS層とは別の量・hit_criteria変更/再採点には使用禁止）
 scripts/build_epss_kev_calibration.py    ← KEV追加前日のEPSS%ile実測（M3確度アンカー較正・PR経由でのみ再生成）
 scripts/build_poc_hazard_stats.py        ← E4（PoC公開）の窓内発生率を母集団明示で実測（Exploit-DB/PoC-in-GitHub/Metasploit・主層はKEV収載後k日以内PoC未公開CVE・k=1/3/7/30/90・le_1d層をp_channel=0.15として2026-10-23に条件付き採用・PR経由でのみ再生成・Issue #186）
 scripts/test_poc_hazard_stats.py         ← build_poc_hazard_stats.py の集計規則テスト（ネット不使用）

@@ -203,6 +203,11 @@ python3 scripts/generate_nexus_candidates.py --date "${TODAY}" \
 python3 scripts/validate_nexus_integrity.py --date "${TODAY}"   # fail-closed・観測から再計算して照合
 ```
 
+- **順序固定（Issue #343）**: 観測の `stamp_observation_availability.py` と観測ファイルの書き直しは、
+  すべて Step 3.7 の台帳発行**より前**に終える。台帳発行後に観測ファイルを書き直す・stamp を再実行すると、
+  `available_at_utc` が cutoff より後に付け直され、台帳の `inputs` を観測から再現できなくなる
+  （2026-11-13 に発生）。台帳発行後に観測を直す必要が出た場合は、台帳を書き換えず、その旨を日次サマリーに
+  記録して `validate_nexus_integrity.py --date` の結果を確認する。Step 4 のコミット直前に同検証を必ず再実行する。
 - 予報するのは『発行から 3 日・7 日以内に、国別 nexus（中国・ロシア・北朝鮮）の観測が**記録されるか**』。
   攻撃の発生確率ではない（TF-1 と同じ公開確認確率）
 - **確率はコードが観測の履歴から計算する。LLM は書かない・編集しない。** 台帳は発行時にハッシュで凍結し、
