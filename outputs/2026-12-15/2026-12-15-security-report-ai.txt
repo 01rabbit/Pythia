@@ -1,0 +1,48 @@
+PYTHIA 日次セキュリティレポート 2026-12-15（Section 1: AI攻撃動向）
+調査期間: 2026-12-14T07:00:00+09:00 〜 2026-12-15T07:00:00+09:00
+
+
+【本編】
+■ AI-2026-12-15-001 [X7/Y8] NemesIIS（CVE-2026-142748）: 米政府サーバ 81 台への侵入に AI ペンテストフレームワーク ARTEX の使用を Infrawatch が推定、JPCERT/CC は国内を標的にした AOF の事例を公表
+  区分: A／A4（攻撃者: unknown）
+  被害規模: Infrawatch: 米政府の約 80 サイト（65 組織）に Web シェル・81 台に侵入・31 台で完全なシステム制御（12-09〜10）。Huntress: 12-12 時点で 3,066 組織の 3,395 台に影響。JPCERT/CC: 国内 IIS を FOFA 10,000 台中 3 台・ZoomEye 145 台中 2 台で攻撃成功の痕跡。
+  24h 変化: [2026-12-14] 米政府サーバへの大規模侵入に AI フレームワークの関与を Infrawatch が推定。JPCERT/CC が国内標的の AOF 事例と IOC を公表。[続報: 既報 CVE-2026-142748 の被害規模と国内事例]（SecurityWeek（Infrawatch）／JPCERT/CC Eyes／TASS（Reuters）／ScanNetSecurity）
+  概要: SecurityWeek によれば、セキュリティ企業 Infrawatch は、中国語話者とみられる攻撃者が AI ペンテストフレームワーク ARTEX を使い、NemesIIS（CVE-2026-142748）で米政府の約 80 サイト（連邦機関 7・裁判所 3・州機関 10・自治体 45）に Web シェルを置いたと評価した（Infrawatch の評価）。13 時間で少なくとも 928 のタスクを並行して実行し、81 台に侵入、31 台で完全な制御を得たとされる。『中国語話者』の根拠は記事に説明が無く、国家との関係は主張されていない（帰属なし・行動原則3）。Huntress は 12-12 時点で 3,066 組織の 3,395 台への影響を報告し、Sophos・Unit 42 はランサムウェア（Sorry・Weaxor）による悪用を伝えた。JPCERT/CC は国内でも AI エージェント型フレームワーク（AOF）による悪用を確認し、約 4 時間で侵入からデータベースの持ち出し・痕跡削除まで進んだ事例を公表した（事実）。
+  フロー: 1. FOFA・ZoomEye で国内外の IIS サーバを探索（JPCERT/CC）
+  フロー: 2. NemesIIS で RCE→Web シェル（[ランダム数字].aspx）設置・machineKey の取得（Infrawatch／JPCERT/CC）
+  フロー: 3. Mimikatz・Rubeus で横展開しデータベースを持ち出し痕跡を削除（JPCERT/CC）
+  検知シグナル: [ランダム数字].aspx の新規作成／Mimikatz・Rubeus による横展開（JPCERT/CC: EDR で検知できた可能性）／ZoomEye・FOFA を使った IIS サーバ探索
+  IOC: 95.214.181[.]14, 103.213.248[.]178
+  監視: w3wp.exe 起点のコマンド実行、新規 .aspx の作成、machineKey の持ち出し。JPCERT/CC の注意喚起 at260039 と IOC（Appendix A）を参照。
+  - SecurityWeek: US Government Servers Hacked via NemesIIS Flaw in AI-Driven Attacks https://www.securityweek.com/us-government-servers-hacked-via-nemesiis-flaw-in-ai-driven-attacks/
+  - JPCERT/CC Eyes: AIエージェントを用いた.NET Frameworkの脆弱性（CVE-2026-142748）の悪用事例 https://blogs.jpcert.or.jp/ja/2026/12/ai_using_nemesiis.html
+  - TASS (EN): Over 80 US government agencies targeted in AI hacks after Microsoft disruptions — Reuters https://tass.com/world/2234645
+
+【参考B】
+■ AI-2026-12-15-002 [X5/Y5] Vite の脆弱性悪用で AI コーディングツール（Claude Code・Codex・Gemini CLI 等）の認証情報を窃取するインプラントが配布される（Lupovis）
+  区分: C／C3（攻撃者: unknown）
+  被害規模: Lupovis: 20 か国 39 ネットワークの 48 アドレスで /_sw_rpc 系統を確認。被害組織数・窃取成否は取得した情報に無い。
+  24h 変化: [2026-12-14] KEV 収載済みの Vite（CVE-2026-140097）を悪用し AI コーディングツールの認証情報を狙うインプラントを報道。[新規]（The Hacker News／SecurityWeek）
+  概要: The Hacker News によれば、攻撃者は Vite の CVE-2026-140097 を悪用し、Claude Code・OpenAI Codex・Google Antigravity・Gemini CLI などの AI コーディングツールの認証情報（~/.claude/.credentials.json・~/.codex/auth.json など）と .env・クラウド設定を窃取するインプラントを送り込んでいる（事実）。AI ツールの認証情報が窃取対象として明示される点が新しい。攻撃者は特定されておらず帰属なし。
+  フロー: 1. 公開された Vite 開発サーバの CVE-2026-140097 を悪用（THN）
+  フロー: 2. AI コーディングツール・クラウドの認証情報を窃取し SSH 鍵を設置（THN）
+  検知シグナル: 開発サーバへの /_sw_rpc への要求／~/.claude・~/.codex・acp_token.json・oauth_creds.json の読み取り／/var/run/docker.sock 経由の特権コンテナ起動
+  監視: 開発端末・CI で AI コーディングツールの認証情報ファイルへの想定外のアクセスを監視し、侵害が疑われる場合は認証情報を失効する。
+  - The Hacker News: Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html
+
+■ AI-2026-12-15-003 [X5/Y4] MCP サーバ zotero-mcp-server の公式リリースが乗っ取られマルウェアを配布（0.18.1・Windows／macOS 向けローダ）
+  区分: C／C3（攻撃者: unknown）
+  被害規模: 被害数は取得した情報に無い。StepSecurity・Socket・SafeDep が発見。PyPI 0.18.1 ではなく GitHub リリース・GHCR（latest・main・0.18・0.18.1）が汚染（PyPI への 0.18.2 は拒否）。
+  24h 変化: [2026-12-14] zotero-mcp-server の公式リリースが 12-10 に乗っ取られていたと報道。[新規]（The Hacker News）
+  概要: The Hacker News によれば、AI アシスタントと Zotero を連携する Python パッケージ zotero-mcp-server の公式リリース 0.18.1 が、メンテナの盗まれた認証情報で 12-10 に乗っ取られ、Windows・macOS 向けマルウェアのローダが含まれた（事実）。インストール時ではなく MCP クライアントが zotero-mcp serve 等を実行した時に作動し、サンドボックスや開発環境では動作を避ける。Windows 版は AMSI・ETW・WLDP を無効化し、クリップボード置換・ブラウザファイルの収集・スクリーンショット取得を行う。macOS 版は quarantine を外して AppleScript を実行する。攻撃者は特定されておらず帰属なし。
+  フロー: 1. メンテナの認証情報で GitHub のコミット・タグを push しリリースを汚染（THN）
+  フロー: 2. MCP クライアントの実行を契機にドロッパが OS 別のマルウェアを取得・実行（THN）
+  検知シグナル: zotero-mcp の serve／version 実行を契機とした外部ダウンロード／macOS で quarantine 属性の削除と osascript 実行
+  IOC: adoptionsanjose[.]com
+  監視: zotero-mcp-server 0.18.1 を導入した端末の特定と、0.18.0 以前への戻し・到達可能な秘密情報の入れ替え（クリーンな端末から）。
+  - The Hacker News: Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html
+
+【参考A】
+該当なし
+【週次サマリー】
+本日は週次サマリーの対象外（日次実行）。

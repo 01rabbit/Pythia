@@ -790,6 +790,7 @@
 | CVE-2026-105519 | Microsoft IIS（パス等価性の不適切な解決・CVSS v3 8.1） | 2026-12-11 | kev_listed | 2026-12-11 | YES | 本編・CISA が 12-10 に KEV 追加（期限 12-13）・手口・主体は情報源に無し・NemesIIS／IIS2Bleed とは別 CVE |
 | CVE-2026-126124 | Ivanti IT Service Management（デシリアライズ型未認証 RCE・CVSS v3 10.0） | 2026-12-11 | poc_public | 2026-12-11 | YES | 本編・パッチ翌日に Previdian がハニーポットで RCE 試行を観測（狙われた CVE は判別不能）・KEV 未収載・帰属なし（悪用試行のみで stage は暫定） |
 | CVE-2026-137827 | Apache HTTP Server mod_http2（HTTP/2＋逆引き DNS 構成でのヒープ破壊・RCE の可能性・2.4.72 で修正） | 2026-12-11 | none | 2026-12-11 | NO | 参考A・JVN／Security NEXT 掲載・悪用の報告なし |
-| CVE-2026-140097 | Vite（ネットワーク公開の開発サーバ・仮想モジュール識別子の未エスケープ埋め込み・CVSS v4 9.1） | 2026-12-12 | kev_listed | 2026-12-12 | YES | 本編・CISAが12-11にKEV追加（期限12-14）・手口・主体は情報源に無し |
+| CVE-2026-140097 | Vite（ネットワーク公開の開発サーバ・仮想モジュール識別子の未エスケープ埋め込み・CVSS v4 9.1） | 2026-12-12 | active_exploitation | 2026-12-15 | YES | 注目CVE欄・CISAが12-11にKEV追加（期限12-14）・12-14 Lupovis（THN）がAIコーディングツール認証情報を窃取するインプラント（/_sw_rpc・48アドレス20か国）を報告・主体は情報源に無し |
 | CVE-2026-141170 | Magnolia DX Core／CMS Community Edition（FreeMarkerテンプレートインジェクション・未認証RCE・CVSS v3 9.8） | 2026-12-12 | none | 2026-12-12 | YES | 本編・EUVDが12-11から悪用ありと表示・ベンダー／KEV／報道の裏付け未取得・KEV未収載 |
 | CVE-2026-141110 | Citrix NetScaler ADC／Gateway／SVM／Console（CVE-2026-141110・141111・141112・141113・141122・141123の6件・CVSS 9.3〜9.4） | 2026-12-12 | none | 2026-12-12 | NO | 参考B・THN報道・Citrixは悪用を把握していない |
+| CVE-2026-145705 | Microsoft Windows HTTP.sys（IIS2Bleed・範囲外読み取りでmachineKey漏えい・CVSS v3 7.5） | 2026-12-15 | active_exploitation | 2026-12-15 | YES | 注目CVE欄・12月Patch Tuesdayで修正・Previdianが8 IPから74回の悪用試行・Etherscanが侵害公表（NemesIIS/IIS2Bleedのどちらかは不明）・KEV未確認 |

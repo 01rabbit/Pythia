@@ -1,0 +1,51 @@
+PYTHIA 日次セキュリティレポート 2026-12-15（Section 4: SOC推奨情報）
+調査期間: 2026-12-14T07:00:00+09:00 〜 2026-12-15T07:00:00+09:00
+
+
+【高優先度】
+■ SOC-2026-12-15-001 NemesIIS（CVE-2026-142748）と IIS2Bleed（CVE-2026-145705）: 12 月の更新適用と machineKey 入れ替え、国内被害の確認
+  観点: zeroday / 対象: Microsoft IIS／ASP.NET（.NET Framework）／HTTP.sys
+  採用契機: 国内被害の確認（JPCERT/CC・ScanNetSecurity）, 米政府サーバへの大規模侵入の報道
+  24h 変化: 12-14 国内被害・米政府機関への侵入・Etherscan の侵害を新たに報道。
+  概要: 国内でも AI フレームワークによる悪用が確認された（JPCERT/CC）。パッチ適用だけでは盗まれた machineKey による再侵入を防げない。Etherscan は NemesIIS と IIS2Bleed の悪用で侵害を公表（事実）。
+  推奨: 12 月の Patch Tuesday 更新と IIS の定例外更新を適用して再起動する
+  推奨: 侵害が疑われるサーバでは machineKey を入れ替え、web.config 周辺の認証情報も見直す
+  推奨: [ランダム数字].aspx の新規作成、w3wp.exe 起点のコマンド実行、JPCERT/CC 記載の IP（95.214.181[.]14・103.213.248[.]178）との通信を検索する
+  監視: w3wp.exe 起点のコマンド連鎖、新規 .aspx、Mimikatz・Rubeus による横展開
+  - JPCERT/CC Eyes: AIエージェントを用いた.NET Frameworkの脆弱性（CVE-2026-142748）の悪用事例 https://blogs.jpcert.or.jp/ja/2026/12/ai_using_nemesiis.html
+  - The Hacker News: Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html
+
+■ SOC-2026-12-15-002 Mitel MiCollab／MiVB SVI（KEV 収載の 5 件）: 改訂された緩和スクリプトの適用と AWV の外部公開停止
+  観点: zeroday / 対象: Mitel MiCollab 10.3（10.3.0.18）以前／MiVoice Business Solution Virtual Instance R2.1.0.9 以前
+  採用契機: KEV 収載済み・悪用継続, 複数の攻撃者の観測（Lupovis）
+  24h 変化: 12-10 に改訂スクリプトを公開し、Lupovis が攻撃者の手口を報告。
+  概要: Mitel は悪用を把握しており、改訂した緩和スクリプト（12-10）を公開した。修正プログラムは開発中（事実・THN）。Lupovis は 11-27 以降、AWV の会議スケジュールのアップロード経由で侵入し、ドメイン認証情報の窃取や Zerologon 等で横展開する攻撃者を観測した。他に Web シェル設置試行（12-13）や暗号資産マイナーを置く日和見的な攻撃もある。
+  推奨: AWV コンポーネントを 80・443 のインターネット側から到達不能にする
+  推奨: 改訂された緩和スクリプトと 11 月の修正を適用し、利用者のパスコードがドメインパスワードと同じ場合はドメインパスワードを変更する
+  推奨: /home/e-smith/awc/slides/ の新規 .php・.sh・.log・.out、Chisel プロセス、/tmp/r2.sh、ドメインコントローラでの AS-REQ（事前認証なし）や LDAP bind の急増を確認する
+  監視: MiCollab サーバ起点の LDAP bind 急増・Kerberos 事前認証なし要求、AWV へのアップロード
+  - The Hacker News: Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html
+
+【中優先度】
+■ SOC-2026-12-15-003 AI コーディングツール・MCP サーバ周辺のサプライチェーン対策（Vite 開発サーバ・zotero-mcp-server・Mailbird）
+  観点: ai_attack / 対象: Vite 開発サーバ／zotero-mcp-server 0.18.1／Mailbird Next 4.38.2
+  採用契機: AI ツールの認証情報を狙う攻撃, 公式配布物の改ざん
+  24h 変化: 12-14 に 3 件を報道。
+  概要: Vite の KEV 登録済み脆弱性を悪用して AI コーディングツールの認証情報が狙われ、zotero-mcp-server の公式リリースと Mailbird の公式インストーラが改ざんされた（事実・THN）。
+  推奨: 開発サーバを --host で公開しない。公開していた場合は ~/.claude・~/.codex・.env・クラウド認証情報を失効して再発行する
+  推奨: zotero-mcp-server は 0.18.1 を使わず 0.18.0 以前へ戻し、到達可能な秘密情報をクリーンな端末から入れ替える
+  推奨: Mailbird Next 4.38.2 の導入端末を確認する（正規版と同じ版番号のため配布元の通知に従う）
+  監視: 開発端末の AI ツール認証情報ファイルへのアクセス、MCP クライアントからの不審な外部ダウンロード
+  - The Hacker News: Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html
+  - The Hacker News: Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html
+
+【低優先度】
+■ SOC-2026-12-15-004 SoftSeal: Microsoft 365 の欠陥を悪用したブランドなりすましメールへの注意
+  観点: cve / 対象: Microsoft 365（Exchange Online）のメール認証
+  採用契機: Guardio の報告
+  24h 変化: 12-14 に Guardio の報告を報道。
+  概要: メール認証（SPF・DKIM・DMARC）を通過するなりすましが 100 超のブランドで確認された。修正状況は取得した情報に無い（事実・本文は冒頭のみ取得）。
+  推奨: 認証に通過したメールでも、金銭・認証情報の要求やリンクは別経路で確認する
+  推奨: Microsoft の公式情報で修正の有無を確認する
+  監視: 認証通過メールでの差出人ブランドと送信元インフラの不一致
+  - The Hacker News: Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html
