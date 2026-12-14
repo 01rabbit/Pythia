@@ -260,4 +260,6 @@
 | 攻撃者が AI コーディングエージェント OpenCode を ClickFix 経由で悪用し端末上で攻撃者の指示を毎時実行（Microsoft） | A4 | 2026-12-11 | 本編（X=7 Y=5・新規） | 2026-12-11 | YES | The Hacker News 2026-12-10・Microsoft 公表・悪意ある PDF Viewer 拡張・帰属なし |
 | JPCERT/CC: AI ペンテストツール悪用の攻撃インフラ（AOF）追跡と AI リソース（LLM サービス）悪用の事例 | A5 | 2026-12-11 | 参考A（X=6 Y=6・新規） | 2026-12-11 | YES | JPCERT/CC Eyes 2026-12-10（2 本）・AI によるゼロデイ悪用は未確認と明記・帰属なし |
 | 米国 17 州の失業給付システムへの AI 関与とみられる攻撃・7 州でポータル停止（AP 関係者の話） | A5 | 2026-12-11 | 参考B（X=4 Y=6・新規） | 2026-12-11 | YES | SecurityWeek 2026-12-10・BleepingComputer（テキサス・メリーランドが IT インシデントを確認）・単一の匿名情報源・因果未確認 |
-| NemesIIS（CVE-2026-142748）悪用で Microsoft が ARTEX の使用を直接観測（machineKey・認証情報の探索・4台解析・Bitdefender 100/655組織 agentic疑い） | A4 | 2026-12-13 | 本編（X=7 Y=6・A-Q/A-X・burst4・既報CVEの続報） | 2026-12-13 | YES | Microsoft（THN経由）2026-12-12・Sophos確認・攻撃者は特定されず帰属なし |
+| NemesIIS（CVE-2026-142748）悪用で AI ペンテストフレームワーク ARTEX を使用（Microsoft 直接観測・Infrawatch: 米政府サーバ81台に侵入・JPCERT/CC: 国内標的の AOF 事例） | A4 | 2026-12-13 | 本編（X=7 Y=8・A-Q/A-X・burst4・続報） | 2026-12-15 | YES | 12-14 SecurityWeek（Infrawatch・中国語話者とみられる攻撃者・国家関係の主張なし）・JPCERT/CC Eyes（IP 2件）・攻撃者は特定されず帰属なし |
+| Vite の脆弱性悪用で AI コーディングツール（Claude Code・Codex 等）の認証情報を窃取するインプラント（CVE-2026-140097） | C3 | 2026-12-15 | 参考B（X=5 Y=5・新規） | 2026-12-15 | YES | The Hacker News（Lupovis）2026-12-14・/_sw_rpc・48アドレス20か国・帰属なし |
+| zotero-mcp-server の公式リリース 0.18.1 乗っ取り（Windows／macOS ローダ） | C3 | 2026-12-15 | 参考B（X=5 Y=4・新規） | 2026-12-15 | YES | The Hacker News 2026-12-14・メンテナ認証情報の窃取・StepSecurity/Socket/SafeDep・帰属なし |

@@ -283,7 +283,7 @@
 | APT29（Sekoia 関連づけ・帰属確度 低） | APT29-2026-PlerdyWateringHole | 2026-11-05 | 本編（P=6 Q=6） | 2026-11-05 | YES | Sekoia(THN 2026-11-04)・Plerdy サプライチェーン侵害08-27〜09-03・iOS/Android n-day・AndroSnitch・DeadTag は別活動 |
 | SlippyNunchucks（China-aligned） | SlippyNunchucks-2026-SogouDNSHijack | 2026-11-05 | 本編（P=5 Q=4） | 2026-11-05 | YES | THN 2026-11-04・Sogou HTTP通信のDNSハイジャックでDarkVigil配布・2026-07-01以降 |
 | TraderTraitor（FBI帰属・北朝鮮は否定） | TraderTraitor-2026-BinanceHeist | 2026-11-05 | 本編（P=7 Q=8） | 2026-11-05 | YES | SecurityWeek 2026-11-04・Lazarusとの関係は情報源に明示なし・偽採用面接/改ざんHomebrew/AIツール悪用 |
-| Shahid Kaveh / Shahid Shoostari（IRGC系・フランスC4/CERT-FRが帰属） | ShahidKaveh-2026-FranceRefrigerationAttacks | 2026-11-10 | 本編（P=7 Q=7） | 2026-11-10 | YES | CERT-FR CERTFR-2026-CTI-009 2026-11-09・10月に700店超の冷凍設備妨害/火災15件以上・手口/IOC未確認 |
+| Shahid Kaveh / Shahid Shoostari（IRGC系・フランスC4/CERT-FRが帰属・EU理事会が12-14に制裁） | ShahidKaveh-2026-FranceRefrigerationAttacks | 2026-11-10 | 注目動向（P=7 Q=7・EU制裁） | 2026-12-15 | YES | CERT-FR CERTFR-2026-CTI-009 2026-11-09・700店超の冷凍設備妨害/火災15件以上・12-14 EU理事会がShahid Kavehと将校3名に制裁（The Record）・手口/IOC未確認 |
 | Turla（ESET: Russia-aligned） | Turla-2026-CerealExchange | 2026-11-11 | 本編（P=7 Q=5） | 2026-11-11 | YES | ESET/THN 2026-11-10・Cereal(.NET)でExchangeからメール収集・RO/KZ政府機関各1・初期侵入未確認 |
 | CopperDragon（Check Point: China-nexus向けツール供給者） | CopperDragon-2026-SparrowEcosystem | 2026-11-11 | 本編（P=6 Q=6） | 2026-11-11 | YES | Check Point/THN 2026-11-10・SilentDelivery/OceanGate/DarkWire・IOC/CVEなし |
 | 不明（Huntress観測） | Unknown-2026-AhsayCBS-PythonImplant | 2026-11-11 | 注目動向（P=4 Q=3） | 2026-11-11 | YES | THN 2026-11-10・CVE-2026-105133/105134連鎖・Python製インプラント・攻撃者未特定 |
@@ -317,3 +317,4 @@
 | Kimsuky（JPCERT/CC 記載のグループ名・帰属信頼度: 中） | Kimsuky-2026-JPCERTLnkAnyDesk | 2026-12-09 | 本編（P=7 Q=4） | 2026-12-09 | YES | JPCERT/CC 2026-12-08・2026年10月観測・LNK→VBS／bat→AnyDesk 遠隔操作・日本の組織が標的・国家との関係は記事が明示せず |
 | Plume Castle（旧UNC6851・情報源が『suspected China-nexus』と記述・帰属信頼度: 中） | PlumeCastle-2026-SharePointNetScaler | 2026-12-12 | 本編（P=8 Q=6） | 2026-12-12 | YES | GTIG／Mandiant（THN経由）2026-12-11・SharePoint CVE-2026-56164ゼロデイ（7月パッチの約2か月前）・NetScaler FLASHHILLブートキット（FW更新後も残存）・COLDSTART・北米／欧州の通信・航空宇宙・IOC未取得・中国との関係はGTIGの疑い評価の引用 |
 | Turla（Microsoft: Storm-2453 は Secret Blizzard のサブクラスタ・中程度の確度・帰属信頼度: 中） | Turla-2026-ShadowWraith-Storm2453 | 2026-12-13 | 本編（P=6 Q=4） | 2026-12-13 | YES | Microsoft（THN経由）2026-12-11・ShadowWraith（運用者のC#をメモリ上でコンパイル実行する.NETバックドア）・FrostyMorph/FrostyStash（=GTIG STOCKSTAY）・標的はアジア・中東・ウクライナ・初観測時期/侵入経路/被害数は未公表・IOC未取得 |
+| FSB Center 16（英国政府が帰属・ロシアは否定・帰属信頼度: 中） | FSB-Center16-2026-UKEnergyAttack | 2026-12-15 | 注目動向（P=6 Q=4） | 2026-12-15 | YES | SecurityWeek（AP）2026-12-14・英首相が6月の英エネルギー部門攻撃をFSBの仕業と『ほぼ確実』・Center 16に制裁・詳細/Technique非公表 |

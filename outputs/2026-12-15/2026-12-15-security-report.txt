@@ -1,0 +1,392 @@
+PYTHIA 日次セキュリティレポート 2026-12-15（全セクション完全版）
+調査期間: 2026-12-14T07:00:00+09:00 〜 2026-12-15T07:00:00+09:00
+
+=== Section 1: AI攻撃動向 ===
+【本編】
+■ AI-2026-12-15-001 [X7/Y8] NemesIIS（CVE-2026-142748）: 米政府サーバ 81 台への侵入に AI ペンテストフレームワーク ARTEX の使用を Infrawatch が推定、JPCERT/CC は国内を標的にした AOF の事例を公表
+  区分: A／A4（攻撃者: unknown）
+  被害規模: Infrawatch: 米政府の約 80 サイト（65 組織）に Web シェル・81 台に侵入・31 台で完全なシステム制御（12-09〜10）。Huntress: 12-12 時点で 3,066 組織の 3,395 台に影響。JPCERT/CC: 国内 IIS を FOFA 10,000 台中 3 台・ZoomEye 145 台中 2 台で攻撃成功の痕跡。
+  24h 変化: [2026-12-14] 米政府サーバへの大規模侵入に AI フレームワークの関与を Infrawatch が推定。JPCERT/CC が国内標的の AOF 事例と IOC を公表。[続報: 既報 CVE-2026-142748 の被害規模と国内事例]（SecurityWeek（Infrawatch）／JPCERT/CC Eyes／TASS（Reuters）／ScanNetSecurity）
+  概要: SecurityWeek によれば、セキュリティ企業 Infrawatch は、中国語話者とみられる攻撃者が AI ペンテストフレームワーク ARTEX を使い、NemesIIS（CVE-2026-142748）で米政府の約 80 サイト（連邦機関 7・裁判所 3・州機関 10・自治体 45）に Web シェルを置いたと評価した（Infrawatch の評価）。13 時間で少なくとも 928 のタスクを並行して実行し、81 台に侵入、31 台で完全な制御を得たとされる。『中国語話者』の根拠は記事に説明が無く、国家との関係は主張されていない（帰属なし・行動原則3）。Huntress は 12-12 時点で 3,066 組織の 3,395 台への影響を報告し、Sophos・Unit 42 はランサムウェア（Sorry・Weaxor）による悪用を伝えた。JPCERT/CC は国内でも AI エージェント型フレームワーク（AOF）による悪用を確認し、約 4 時間で侵入からデータベースの持ち出し・痕跡削除まで進んだ事例を公表した（事実）。
+  フロー: 1. FOFA・ZoomEye で国内外の IIS サーバを探索（JPCERT/CC）
+  フロー: 2. NemesIIS で RCE→Web シェル（[ランダム数字].aspx）設置・machineKey の取得（Infrawatch／JPCERT/CC）
+  フロー: 3. Mimikatz・Rubeus で横展開しデータベースを持ち出し痕跡を削除（JPCERT/CC）
+  検知シグナル: [ランダム数字].aspx の新規作成／Mimikatz・Rubeus による横展開（JPCERT/CC: EDR で検知できた可能性）／ZoomEye・FOFA を使った IIS サーバ探索
+  IOC: 95.214.181[.]14, 103.213.248[.]178
+  監視: w3wp.exe 起点のコマンド実行、新規 .aspx の作成、machineKey の持ち出し。JPCERT/CC の注意喚起 at260039 と IOC（Appendix A）を参照。
+  - SecurityWeek: US Government Servers Hacked via NemesIIS Flaw in AI-Driven Attacks https://www.securityweek.com/us-government-servers-hacked-via-nemesiis-flaw-in-ai-driven-attacks/
+  - JPCERT/CC Eyes: AIエージェントを用いた.NET Frameworkの脆弱性（CVE-2026-142748）の悪用事例 https://blogs.jpcert.or.jp/ja/2026/12/ai_using_nemesiis.html
+  - TASS (EN): Over 80 US government agencies targeted in AI hacks after Microsoft disruptions — Reuters https://tass.com/world/2234645
+
+【参考B】
+■ AI-2026-12-15-002 [X5/Y5] Vite の脆弱性悪用で AI コーディングツール（Claude Code・Codex・Gemini CLI 等）の認証情報を窃取するインプラントが配布される（Lupovis）
+  区分: C／C3（攻撃者: unknown）
+  被害規模: Lupovis: 20 か国 39 ネットワークの 48 アドレスで /_sw_rpc 系統を確認。被害組織数・窃取成否は取得した情報に無い。
+  24h 変化: [2026-12-14] KEV 収載済みの Vite（CVE-2026-140097）を悪用し AI コーディングツールの認証情報を狙うインプラントを報道。[新規]（The Hacker News／SecurityWeek）
+  概要: The Hacker News によれば、攻撃者は Vite の CVE-2026-140097 を悪用し、Claude Code・OpenAI Codex・Google Antigravity・Gemini CLI などの AI コーディングツールの認証情報（~/.claude/.credentials.json・~/.codex/auth.json など）と .env・クラウド設定を窃取するインプラントを送り込んでいる（事実）。AI ツールの認証情報が窃取対象として明示される点が新しい。攻撃者は特定されておらず帰属なし。
+  フロー: 1. 公開された Vite 開発サーバの CVE-2026-140097 を悪用（THN）
+  フロー: 2. AI コーディングツール・クラウドの認証情報を窃取し SSH 鍵を設置（THN）
+  検知シグナル: 開発サーバへの /_sw_rpc への要求／~/.claude・~/.codex・acp_token.json・oauth_creds.json の読み取り／/var/run/docker.sock 経由の特権コンテナ起動
+  監視: 開発端末・CI で AI コーディングツールの認証情報ファイルへの想定外のアクセスを監視し、侵害が疑われる場合は認証情報を失効する。
+  - The Hacker News: Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html
+
+■ AI-2026-12-15-003 [X5/Y4] MCP サーバ zotero-mcp-server の公式リリースが乗っ取られマルウェアを配布（0.18.1・Windows／macOS 向けローダ）
+  区分: C／C3（攻撃者: unknown）
+  被害規模: 被害数は取得した情報に無い。StepSecurity・Socket・SafeDep が発見。PyPI 0.18.1 ではなく GitHub リリース・GHCR（latest・main・0.18・0.18.1）が汚染（PyPI への 0.18.2 は拒否）。
+  24h 変化: [2026-12-14] zotero-mcp-server の公式リリースが 12-10 に乗っ取られていたと報道。[新規]（The Hacker News）
+  概要: The Hacker News によれば、AI アシスタントと Zotero を連携する Python パッケージ zotero-mcp-server の公式リリース 0.18.1 が、メンテナの盗まれた認証情報で 12-10 に乗っ取られ、Windows・macOS 向けマルウェアのローダが含まれた（事実）。インストール時ではなく MCP クライアントが zotero-mcp serve 等を実行した時に作動し、サンドボックスや開発環境では動作を避ける。Windows 版は AMSI・ETW・WLDP を無効化し、クリップボード置換・ブラウザファイルの収集・スクリーンショット取得を行う。macOS 版は quarantine を外して AppleScript を実行する。攻撃者は特定されておらず帰属なし。
+  フロー: 1. メンテナの認証情報で GitHub のコミット・タグを push しリリースを汚染（THN）
+  フロー: 2. MCP クライアントの実行を契機にドロッパが OS 別のマルウェアを取得・実行（THN）
+  検知シグナル: zotero-mcp の serve／version 実行を契機とした外部ダウンロード／macOS で quarantine 属性の削除と osascript 実行
+  IOC: adoptionsanjose[.]com
+  監視: zotero-mcp-server 0.18.1 を導入した端末の特定と、0.18.0 以前への戻し・到達可能な秘密情報の入れ替え（クリーンな端末から）。
+  - The Hacker News: Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html
+
+【参考A】
+該当なし
+【週次サマリー】
+本日は週次サマリーの対象外（日次実行）。
+
+=== Section 2: ゼロデイ・トレンド ===
+【ゼロデイ特報】
+本窓の新規ゼロデイ特報なし（KEV 窓内追加 0 件）。
+
+【APT活動】
+■ ShahidKaveh-2026-FranceRefrigerationAttacks [P7/Q7] Shahid Kaveh（IRGC 配下のサイバー部隊・EU 理事会と仏当局が帰属）（注目動向）
+  帰属: Iran（情報源が明示: EU 理事会は IRGC の軍事サイバー部隊と認定・仏当局が 11 月に正式に帰属）
+  標的: フランスの約 700 のスーパーの冷蔵設備と小規模水力発電設備（The Record）。EU は『在庫の大きな損失・金銭的損害・少なくとも 15 件の火災』を挙げた。
+  概要: The Record によれば、EU 理事会は 12-14、IRGC の軍事サイバー部隊 Shahid Kaveh と将校 3 名（Mahdi Lashgarian・Reza Salarvand・Hamid Reza Lashgarian）に資産凍結と渡航禁止の制裁を科した（事実）。対象は 11 月にフランスの約 700 のスーパーで冷蔵設備を止めた攻撃などで、EU は大規模な産業制御システムへの妨害作戦と述べた。フランスは 11 月に C4 の報告書で帰属し、根拠にペルシャ語の痕跡・ツール・インフラを挙げた。11 月初めの欧州 11 か国以上への第 2 波は今回の帰属に含まれない。イランは公には反応していない。国家との関係はフランス当局と EU 理事会の判断の引用であり、本リポジトリが TTP の類似から独自に帰属したものではない。
+  Technique 注記: The Record の記事は産業制御システムへの妨害（sabotage）と、仏当局が根拠に挙げたペルシャ語の痕跡・ツール・インフラを伝えるが、ATT&CK Technique の記述は無く付与しない（行動原則1）。
+  検知: 産業制御システム・冷蔵設備の管理系をインターネットに公開しない・既定パスワードを変更する等は一般論（推測）。IOC は記事に無い。
+  推奨: 産業制御システム（冷蔵・水力などの運用技術）の外部公開の有無を棚卸し、既定認証情報を変更する
+  推奨: CERT-FR・C4 の公開情報の IOC があれば自組織の監視に取り込む
+  24h 変化: [2026-12-14] EU 理事会が Shahid Kaveh と将校 3 名に資産凍結・渡航禁止の制裁。仏当局の 11 月の帰属に続く。[続報: EU 制裁]（The Record (Recorded Future)／TASS）
+  - The Record (Recorded Future): EU sanctions Iranian cyber unit over fridge sabotage attacks in France https://therecord.media/iran-cyberattacks-france-eu
+  - TASS (EN): EU imposes sanctions on Iran over alleged cyberattack on refrigerators in Europe https://tass.com/world/2234569
+
+■ FSB-Center16-2026-UKEnergyAttack [P6/Q4] FSB Center 16（英国政府が帰属・ロシア政府は否定）（注目動向）
+  帰属: Russia（情報源が明示: 英国首相が『ほぼ確実（almost certain）』と述べた。クレムリンは根拠がないと否定）
+  標的: 英国のエネルギー部門の『小規模な標的』（Dan Jarvis 安全保障担当相の発言）。詳細は非公表。
+  概要: SecurityWeek（AP 配信）によれば、英国のバーナム首相は 12-14、6 月の英エネルギー部門へのサイバー攻撃をロシアの FSB の仕業と『ほぼ確実』と述べ、『英国のエネルギー基盤へのロシア国家による初の攻撃』と位置づけた（事実）。英国は FSB のサイバー部隊 Center 16 に制裁を科した。英国政府は攻撃の詳細を示さず、影響は限定的でエネルギー供給は脅かされなかったとした。首相は、同じ部隊が 2025 年 12 月のポーランドのエネルギー網への攻撃にも関与した可能性が高いと述べた。クレムリンのペスコフ報道官は『まったく根拠がない』と否定した。帰属は英国政府の判断の引用であり、本リポジトリは独自に帰属していない（行動原則3）。
+  Technique 注記: 英国政府は攻撃の詳細を公表しておらず、Technique の記述は無い。付与しない（行動原則1）。
+  検知: 詳細・IOC は非公表。
+  推奨: エネルギー・重要インフラ事業者は、FSB Center 16 に関する各国当局の公開資料（CISA・NCSC・CERT-FR 等）の IOC を監視へ取り込む
+  24h 変化: [2026-12-14] 英国首相が 6 月のエネルギー部門への攻撃をロシアの FSB によるものと公表し、FSB Center 16 に制裁。[新規: 公式帰属]（SecurityWeek（AP））
+  - SecurityWeek: British Leader Says Russia was Behind a Cyberattack on the UK Energy Sector in June https://www.securityweek.com/british-leader-says-russia-was-behind-a-cyberattack-on-the-uk-energy-sector-in-june/
+
+【注目CVE（リスト外）】
+■ CVE-2026-140097 Vite（ネットワークに公開された開発サーバの仮想モジュール識別子の未エスケープ埋め込み）（Vite（オープンソース））
+  CVSS: v3=None v4=9.1／KEV: 収載（2026-12-11）／悪用: あり／修正: 既報の修正版（Vite 6.4.6／7.3.8／8.1.7／8.2.5／8.3.7 以上・vite-plus 1.5.1 以上）
+  24h 変化: [2026-12-14] KEV 収載済みの本件を悪用して AI コーディングツールの認証情報を窃取するインプラントが配布されていると報道。[続報: 悪用の手口の判明]（The Hacker News／SecurityWeek（Lupovis））
+  概要: The Hacker News によれば、攻撃者は修正済みの Vite の脆弱性 CVE-2026-140097（CVSS v4 9.1・開発サーバがネットワークに公開されている場合のみ悪用可）を悪用し、Claude Code・OpenAI Codex・Google Antigravity・Gemini CLI などの AI コーディングツールや .env・クラウド・コンテナの認証情報を窃取するインプラントを送り込んでいる（事実）。インプラントは /_sw_rpc への要求で攻撃者の JavaScript を実行し、パスワード不要の sudo か docker.sock で権限昇格し SSH 鍵を設置する。Lupovis は 20 か国 39 ネットワークの 48 アドレスで /_sw_rpc 系統を確認し、別系統 LILITH_VITE_V3 は 11-15 から観測された。SecurityWeek は CVE 公開前から悪用があったと伝える。攻撃者は特定されておらず帰属なし。（推測）開発サーバの公開は想定外の構成で、被害は公開構成の端末・CI に限られると考えられる（確度中）。
+  TTP: T1190 (initial-access): THN／Lupovis: ネットワークに公開された Vite 開発サーバの CVE-2026-140097 を悪用
+  TTP: T1552.001 (credential-access): THN: インプラントが ~/.claude/.credentials.json・~/.codex/auth.json・.env 等の認証情報ファイルを狙う
+  TTP: T1098.004 (persistence): THN: インプラントが SSH 鍵を設置する
+  緩和: 開発サーバ（vite dev／preview）を --host や server.host でネットワークへ公開しない
+  緩和: 修正版へ更新する
+  緩和: 開発端末・CI で ~/.claude・~/.codex・.env・クラウド設定の認証情報を失効・再発行する（侵害が疑われる場合）
+  - The Hacker News: Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html
+  - SecurityWeek: Critical Vite Vulnerability Exploited Before CVE Publication https://www.securityweek.com/critical-vite-vulnerability-exploited-before-cve-publication/
+
+■ CVE-2026-145705 Microsoft Windows HTTP.sys（IIS2Bleed・範囲外読み取りで web.config の machineKey が漏えいし得る）（Microsoft）
+  CVSS: v3=7.5 v4=None／KEV: 収載なし（確認時点）／悪用: あり／修正: 2026 年 12 月 Patch Tuesday の更新
+  24h 変化: [2026-12-14] Etherscan が NemesIIS と IIS2Bleed（CVE-2026-145705）の悪用でサーバが侵害されたと公表。Previdian は 74 回の悪用試行を 8 IP から観測。[新規]（The Hacker News（Etherscan・Previdian））
+  概要: The Hacker News によれば、Microsoft の HTTP.sys にある範囲外読み取りの脆弱性 IIS2Bleed（CVE-2026-145705・CVSS 7.5）は、web.config（machineKey を含む）の内容を漏えいさせ、攻撃者がサーバ上でコマンドを実行できるようになり得る（事実）。Previdian は 7 か国 8 IP からの 74 回の悪用試行を観測した。Etherscan は NemesIIS（CVE-2026-142748）と IIS2Bleed の悪用でサーバの一部が侵害されたと 12-14 に公表したが、どちらが使われたか・範囲・攻撃者・内部データへのアクセスは調査中。修正は 12 月の Patch Tuesday に含まれる。大規模な悪用の報告は取得した情報に無く、攻撃者は特定されておらず帰属なし。
+  TTP: T1190 (initial-access): THN: HTTP.sys の脆弱性への悪用試行（Previdian が 74 回・8 IP を観測）
+  緩和: 12 月の Patch Tuesday 更新を適用して再起動する
+  緩和: NemesIIS と併せ、侵害が疑われるサーバでは machineKey を入れ替える
+  - The Hacker News: Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html
+
+【動向】
+■ 国際共同作戦 Operation Dystopia で Akira ランサムウェアの基盤 300 超のサーバ・ドメインを押収・無効化（ルーマニアで 1 名逮捕）
+  The Hacker News によれば、12 か国の法執行機関（日本を含む）と Europol・Eurojust は 12-09 に Akira の基盤を無効化し、300 超のサーバ・ドメインと約 300 万ユーロの暗号資産・現金を押収した（事実）。ルーマニアで、Akira など複数の犯罪グループが使った防弾ホスティング事業者を運営した疑いのあるウクライナ国籍の 25 歳が逮捕された。Akira は 2023 年 3 月に登場し約 1.2 万の被害企業・約 3.55 億ユーロの恐喝に関与したとされる。Bitdefender・Intel 471・Group-IB・Qintel が協力。Akira が活動を停止したかや、アフィリエイトの再編は取得した情報に無い（今後の再発の有無は（推測））。
+  24h 変化: [2026-12-14] Akira の基盤の無効化を公表。[新規]（The Hacker News／BleepingComputer／US DOJ）
+  - The Hacker News: Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html
+  - US DOJ Press Releases: U.S. and Foreign Partners Disrupt One of the World’s Largest Ransomware Networks https://www.justice.gov/opa/pr/us-and-foreign-partners-disrupt-one-worlds-largest-ransomware-networks
+
+■ SoftSeal: Microsoft 365 の欠陥で 100 超のブランドを装ったフィッシングが認証を通過（1,000 万通超・Guardio）
+  BleepingComputer・The Hacker News によれば、Guardio が SoftSeal と名付けた活動は 2026 年 10 月から、Microsoft 365 の欠陥を悪用して GitHub・Cisco・Accenture・Hilton・American Airlines・UBS など 100 超のブランドを装うメールを送り、メール認証の確認を通過させた（事実・本文は冒頭のみ取得）。送信は 1,000 万通超とされる（BleepingComputer）。修正状況・攻撃者は取得した情報に無く、帰属なし。
+  24h 変化: [2026-12-14] SoftSeal の活動を報道。[新規]（BleepingComputer／The Hacker News）
+  - BleepingComputer: Microsoft 365 flaw let hackers spoof 100+ brands in phishing emails https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails
+  - The Hacker News: Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html
+
+■ メールクライアント Mailbird Next の公式インストーラ・アプリ内更新にマルウェア混入（4.38.2・正規版と同じ版番号）
+  The Hacker News によれば、Mailbird Next の一部の公式 Windows インストーラとアプリ内更新が改ざんされマルウェアが含まれていたと同社が週末に公表した（事実）。マルウェアは攻撃者に端末への足掛かりを与えるが、実際に悪用されたかは同社も確認できない。正規版と改ざん版は同じ版 4.38.2 で見分けにくい。攻撃者・混入経路・件数は取得した情報の範囲に無く、帰属なし。
+  24h 変化: [2026-12-14] 公式配布物の改ざんを報道。[新規]（The Hacker News）
+  - The Hacker News: Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html
+
+■ Predator スパイウェアのゼロデイの供給元として米 Kryptos Logic が特定される（Amnesty・Lighthouse Reports）
+  The Hacker News によれば、Amnesty International の Security Lab と Lighthouse Reports は、米国企業 Kryptos Logic が Intellexa の Predator スパイウェアが 2021〜2024 年に使ったゼロデイを供給していたと報告した（事実）。同社は Intellexa との取引を認め、米財務省の制裁を知って停止したと説明した。報告者の評価であり、国家による標的化の詳細は取得した情報に無い。
+  24h 変化: [2026-12-14] Predator のゼロデイ供給元に関する調査報告。[新規]（The Hacker News）
+  - The Hacker News: Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html
+
+【攻撃予報】
+本日の新規予報なし。
+
+=== Section 3: 製品別CVE ===
+【ゼロデイ特報】
+該当なし（窓内の新規ゼロデイ特報なし。KEV 窓内追加 0 件）
+
+【本編】
+該当なし（Section 3 に帰属する新規の KEV 収載・実悪用確認の製品 CVE なし。注目 CVE は Section 2 に記録）
+
+【参考A（国内）】
+該当なし
+
+【参考B（国際先行）】
+該当なし
+
+【除外サマリー】
+スイープ母集団（NVD 窓内公開 CVSS 9.0 以上 31 件＋EUVD 窓内の NVD/KEV 未収載 24 件）のうち採用以外の 55 件を理由付きで記録（詳細は JSON の exclusions.cve）。理由: 窓内に実悪用・KEV 収載の報告をスイープ記録上確認できない（悪用なしの断定ではない）。
+  - CVE-2026-13403 CVSS 10.0・An unauthenticated user executes arbitrary commands on the Trellix HX Console 10.0.5, it e
+  - CVE-2026-150795 CVSS 10.0・A vulnerability was found in TOTOLINK A950RG 4.1.2cu.5204_B20210112/4.1.2cu.5268_B20221104
+  - CVE-2026-151104 CVSS 10.0・A security vulnerability has been detected in Fanvil i16S up to 2.12.19. This affects an u
+  - CVE-2026-151105 CVSS 10.0・A vulnerability was detected in Fanvil V64 up to 2.12.17.7/2.12.26.1. This vulnerability a
+  - CVE-2026-151106 CVSS 10.0・A flaw has been found in BlackVue K970X Plus 1.003. This issue affects the function main o
+  - CVE-2026-151116 CVSS 10.0・A flaw has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this vulnerabilit
+  - CVE-2026-151118 CVSS 10.0・A vulnerability was found in TRENDnet TEW-635BRM up to 20261115. This affects the function
+  - CVE-2026-151156 CVSS 10.0・A security vulnerability has been detected in Ruijie ReyeeOS 2.248. Impacted is an unknown
+  - CVE-2026-150804 CVSS 9.9・A security flaw has been discovered in open-gsd gsd-core up to 1.24.0. This impacts the fu
+  - CVE-2026-151115 CVSS 9.9・A vulnerability was detected in TRENDnet TEW-635BRM 1.00.1C. Affected is the function vi_s
+  - CVE-2026-151117 CVSS 9.9・A vulnerability has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this iss
+  - CVE-2026-151641 CVSS 9.9・ToolJet before 4.0.11-lts contains an sql injection vulnerability that allows builder acco
+  - CVE-2026-151681 CVSS 9.9・Source review identified potential unauthorized operator installation in Automation Portal
+  - CVE-2026-135912 CVSS 9.8・Apache CXF’s JMS transport refuses inbound ObjectMessages unless allowObjectMessages is en
+  - CVE-2026-151154 CVSS 9.8・FusionPBX through 5.6.5 contains an OS command injection vulnerability in the inbound fax 
+  - CVE-2026-115487 CVSS 9.5・Missing authentication for critical function in Google MCP Toolbox (genai-toolbox) version
+  - CVE-2026-121015 CVSS 9.3・Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection') vulne
+  - CVE-2026-151108 CVSS 9.3・A vulnerability was found in MSI Gaming App 6.2.0.98. The affected element is an unknown f
+  - CVE-2026-151563 CVSS 9.3・XWiki Pro Macros is a set of macros for XWiki. Pro Macros is not bundled with XWiki Standa
+  - CVE-2026-107101 CVSS 9.2・An authentication bypass via host header injection vulnerability, exists in HX version 10.
+  - CVE-2026-107105 CVSS 9.2・An unauthenticated remote attacker with access to an HX Console 10.0.5, may send specially
+  - CVE-2026-144899 CVSS 9.2・Exposure of sensitive information in the log files of the NACEX module for PrestaShop. The
+  - CVE-2026-145514 CVSS 9.2・Joomla Extension - fabrikar.com - Unauthenticated SQL injection in form and list processin
+  - CVE-2026-145515 CVSS 9.2・Joomla Extension - fabrikar.com - Privilege escalation via Juser plugin in Fabrik 1.0.0-4.
+  - CVE-2026-147453 CVSS 9.2・In Eclipse Mojarra versions 2.3.3.102 through 4.0.31, 4.1.0 through 4.1.22 and 5.0.0-M1 th
+  - CVE-2026-151155 CVSS 9.2・NASA SBN-Client through v1.0_cfe_6.7 contains a stack-based buffer overflow vulnerability 
+  - CVE-2026-133833 CVSS 9.1・In Progress ShareFile Storage Zones Controller v6.0.0 through v6.0.3, insufficient verific
+  - CVE-2026-151181 CVSS 9.1・YurunHttp before 5.2.0 contains an improper certificate validation vulnerability because H
+  - CVE-2026-151184 CVSS 9.1・YurunHttp before 5.1.1 contains an improper certificate validation vulnerability in the Sw
+  - CVE-2026-151682 CVSS 9.1・Source review identified potential custom-host authorization bypass in Automation Orchestr
+  - CVE-2026-142142 CVSS 9.0・Joomla Extension - fabrikar.com - Remote code execution via user placeholders in evaluated
+  - CVE-2026-151302 CVSS 10.0・A vulnerability was identified in Tenda W18E 16.01.0.23(5258). This issue affects some unk
+  - CVE-2026-132473 CVSS 9.8・A path handling issue was addressed with improved validation. This issue is fixed in macOS
+  - CVE-2026-140900 CVSS 9.8・A security vulnerability in HCL Commerce 8.0.0.0 through 8.0.4.30 could allow denial of se
+  - CVE-2026-145393 CVSS 9.8・A validation issue was addressed with improved input sanitization. This issue is fixed in 
+  - CVE-2026-141700 CVSS 9.6・Use after free in Linux Toolkit Theming in Google Chrome prior to 158.0.8127.107 allowed a
+  - CVE-2026-141701 CVSS 9.6・Use after free in Chromoting in Google Chrome prior to 158.0.8127.107 allowed a remote att
+  - CVE-2026-141702 CVSS 9.6・Use after free in PageInfo in Google Chrome prior to 158.0.8127.107 allowed a remote attac
+  - CVE-2026-141707 CVSS 9.6・Use after free in Blink AI in Google Chrome prior to 158.0.8127.107 allowed a remote attac
+  - CVE-2026-141714 CVSS 9.6・Use after free in FedCM in Google Chrome prior to 158.0.8127.107 allowed a remote attacker
+  - CVE-2026-141741 CVSS 9.6・Out of bounds write in Tint in Google Chrome prior to 158.0.8127.107 allowed a remote atta
+  - CVE-2026-141742 CVSS 9.6・Use after free in Autofill in Google Chrome prior to 158.0.8127.107 allowed a remote attac
+  - CVE-2026-147929 CVSS 9.6・Improper neutralization of special elements in output used by a downstream component in Pr
+  - CVE-2026-147933 CVSS 9.6・Buffer overflow in ANGLE in Google Chrome on on Android prior to 159.0.8154.58 allowed a r
+  - CVE-2026-147938 CVSS 9.6・Memory corruption in Media in Google Chrome on on Windows prior to 159.0.8154.58 allowed a
+  - CVE-2026-148023 CVSS 9.6・Buffer overflow in WebGL in Google Chrome on on Android prior to 159.0.8154.58 allowed a r
+  - CVE-2026-151911 CVSS 9.4・BaaRai ARTEX before 0.7.1 contains an indirect prompt injection vulnerability that allows 
+  - CVE-2026-150126 CVSS 9.3・Authorization bypass through a user-controlled bucket name in the Edge CV Portal in AWS De
+  - CVE-2026-150291 CVSS 9.3・Reliance on a user-modifiable identity attribute in a security decision in the Edge CV Por
+  - CVE-2026-151883 CVSS 9.3・BaaRai ARTEX before 0.7.2 contains a time-of-check time-of-use race condition in the works
+  - CVE-2026-151906 CVSS 9.3・BaaRai ARTEX before 0.7.2 fails to bind stored HTTP custom-tool secret headers and request
+  - CVE-2026-151915 CVSS 9.3・BaaRai ARTEX before 0.7.1 contains a TOCTOU symlink-following vulnerability in wsWrite, ws
+  - CVE-2026-151921 CVSS 9.3・BaaRai ARTEX before 0.7.1 contains a validation bypass vulnerability in matchOne that caus
+  - CVE-2026-151925 CVSS 9.3・BaaRai ARTEX before 0.7.1 contains an authorization bypass vulnerability that allows the p
+  - CVE-2026-129920 CVSS 9.2・There is a heap-based buffer overflow vulnerability in NI grpc-sideband due to a missing l
+
+=== Section 4: SOC推奨情報 ===
+【高優先度】
+■ SOC-2026-12-15-001 NemesIIS（CVE-2026-142748）と IIS2Bleed（CVE-2026-145705）: 12 月の更新適用と machineKey 入れ替え、国内被害の確認
+  観点: zeroday / 対象: Microsoft IIS／ASP.NET（.NET Framework）／HTTP.sys
+  採用契機: 国内被害の確認（JPCERT/CC・ScanNetSecurity）, 米政府サーバへの大規模侵入の報道
+  24h 変化: 12-14 国内被害・米政府機関への侵入・Etherscan の侵害を新たに報道。
+  概要: 国内でも AI フレームワークによる悪用が確認された（JPCERT/CC）。パッチ適用だけでは盗まれた machineKey による再侵入を防げない。Etherscan は NemesIIS と IIS2Bleed の悪用で侵害を公表（事実）。
+  推奨: 12 月の Patch Tuesday 更新と IIS の定例外更新を適用して再起動する
+  推奨: 侵害が疑われるサーバでは machineKey を入れ替え、web.config 周辺の認証情報も見直す
+  推奨: [ランダム数字].aspx の新規作成、w3wp.exe 起点のコマンド実行、JPCERT/CC 記載の IP（95.214.181[.]14・103.213.248[.]178）との通信を検索する
+  監視: w3wp.exe 起点のコマンド連鎖、新規 .aspx、Mimikatz・Rubeus による横展開
+  - JPCERT/CC Eyes: AIエージェントを用いた.NET Frameworkの脆弱性（CVE-2026-142748）の悪用事例 https://blogs.jpcert.or.jp/ja/2026/12/ai_using_nemesiis.html
+  - The Hacker News: Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html
+
+■ SOC-2026-12-15-002 Mitel MiCollab／MiVB SVI（KEV 収載の 5 件）: 改訂された緩和スクリプトの適用と AWV の外部公開停止
+  観点: zeroday / 対象: Mitel MiCollab 10.3（10.3.0.18）以前／MiVoice Business Solution Virtual Instance R2.1.0.9 以前
+  採用契機: KEV 収載済み・悪用継続, 複数の攻撃者の観測（Lupovis）
+  24h 変化: 12-10 に改訂スクリプトを公開し、Lupovis が攻撃者の手口を報告。
+  概要: Mitel は悪用を把握しており、改訂した緩和スクリプト（12-10）を公開した。修正プログラムは開発中（事実・THN）。Lupovis は 11-27 以降、AWV の会議スケジュールのアップロード経由で侵入し、ドメイン認証情報の窃取や Zerologon 等で横展開する攻撃者を観測した。他に Web シェル設置試行（12-13）や暗号資産マイナーを置く日和見的な攻撃もある。
+  推奨: AWV コンポーネントを 80・443 のインターネット側から到達不能にする
+  推奨: 改訂された緩和スクリプトと 11 月の修正を適用し、利用者のパスコードがドメインパスワードと同じ場合はドメインパスワードを変更する
+  推奨: /home/e-smith/awc/slides/ の新規 .php・.sh・.log・.out、Chisel プロセス、/tmp/r2.sh、ドメインコントローラでの AS-REQ（事前認証なし）や LDAP bind の急増を確認する
+  監視: MiCollab サーバ起点の LDAP bind 急増・Kerberos 事前認証なし要求、AWV へのアップロード
+  - The Hacker News: Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html
+
+【中優先度】
+■ SOC-2026-12-15-003 AI コーディングツール・MCP サーバ周辺のサプライチェーン対策（Vite 開発サーバ・zotero-mcp-server・Mailbird）
+  観点: ai_attack / 対象: Vite 開発サーバ／zotero-mcp-server 0.18.1／Mailbird Next 4.38.2
+  採用契機: AI ツールの認証情報を狙う攻撃, 公式配布物の改ざん
+  24h 変化: 12-14 に 3 件を報道。
+  概要: Vite の KEV 登録済み脆弱性を悪用して AI コーディングツールの認証情報が狙われ、zotero-mcp-server の公式リリースと Mailbird の公式インストーラが改ざんされた（事実・THN）。
+  推奨: 開発サーバを --host で公開しない。公開していた場合は ~/.claude・~/.codex・.env・クラウド認証情報を失効して再発行する
+  推奨: zotero-mcp-server は 0.18.1 を使わず 0.18.0 以前へ戻し、到達可能な秘密情報をクリーンな端末から入れ替える
+  推奨: Mailbird Next 4.38.2 の導入端末を確認する（正規版と同じ版番号のため配布元の通知に従う）
+  監視: 開発端末の AI ツール認証情報ファイルへのアクセス、MCP クライアントからの不審な外部ダウンロード
+  - The Hacker News: Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html
+  - The Hacker News: Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html
+
+【低優先度】
+■ SOC-2026-12-15-004 SoftSeal: Microsoft 365 の欠陥を悪用したブランドなりすましメールへの注意
+  観点: cve / 対象: Microsoft 365（Exchange Online）のメール認証
+  採用契機: Guardio の報告
+  24h 変化: 12-14 に Guardio の報告を報道。
+  概要: メール認証（SPF・DKIM・DMARC）を通過するなりすましが 100 超のブランドで確認された。修正状況は取得した情報に無い（事実・本文は冒頭のみ取得）。
+  推奨: 認証に通過したメールでも、金銭・認証情報の要求やリンクは別経路で確認する
+  推奨: Microsoft の公式情報で修正の有無を確認する
+  監視: 認証通過メールでの差出人ブランドと送信元インフラの不一致
+  - The Hacker News: Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【周辺諸国動向】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-15
+走査: 候補 100件 / ゲート対象 2件 / 処理済 2件 / 未処理 0件（状態: ok）
+※ 国への該当は『記事がその国に言及している』ことを示すだけで、攻撃の主体を意味しない。
+※ 事実は出典番号付きで記し、推測は『（推測）』と確度を付けて分けている。
+
+■ 中国（CN）
+
+（本日の該当なし）
+
+■ ロシア（RU） [primary]
+
+------------------------------------------------------------
+[nbr-2026-12-15-001] 英国首相が 6 月の英エネルギー部門への攻撃をロシアの FSB によるものと公表し FSB Center 16 に制裁（AP／SecurityWeek）
+------------------------------------------------------------
+
+区分: サイバー関連活動
+国との関係: 国家との関係を情報源が明示
+原題: British Leader Says Russia was Behind a Cyberattack on the UK Energy Sector in June（言語: en）
+
+【帰属（情報源の記述）】
+英国政府（バーナム首相の発言・AP／SecurityWeek 経由） は次のように述べている: 「almost certain（ほぼ確実）／the first Russian state-inspired attack on U.K. energy infrastructure」（確度: 中）
+※ 本レポートが帰属を判断したものではなく、情報源の記述の引用である。
+
+【事実】
+・SecurityWeek（AP 配信）は 2026-12-14、英国のバーナム首相が 6 月の英エネルギー部門への攻撃をロシアの FSB の仕業と『ほぼ確実』と述べ、FSB のサイバー部隊 Center 16 に制裁を科したと報じた。英国は詳細を示さず、影響は限定的でエネルギー供給は脅かされなかったとした。 [1]
+・クレムリンのペスコフ報道官は告発を『まったく根拠がない』として退けた（同記事）。 [1]
+
+【評価】
+（推測）ロシア国家の関与を欧州の重要インフラへ向けた活動として公にする対外発信の強化が続いている。日本への直接の影響は情報源に示されていない。（確度: 低）
+
+【非サイバー情勢との関連: 国家戦略】
+事実: 同記事は、公開された英国の合同情報委員会の評価として、ロシアが 2027 年に欧州でハイブリッド攻撃を強める可能性が高いと伝えている。 [1]
+（推測）サイバー攻撃を国家のハイブリッド戦略の一部とみなす見方が英国の公式評価に反映されている。日本周辺への波及は情報源に示されていない。（確度: 低）
+
+【出典の評価】
+一次情報: いいえ / 独立した情報源: 1件 / 国営メディア等の政府系: いいえ
+注意: 英国政府の発言を AP／SecurityWeek が伝えた二次情報。攻撃の技術的詳細・証拠は非公表で、独立した検証は取得した情報に無い。
+
+【関連】
+・FSB-Center16-2026-UKEnergyAttack
+
+【参照】
+[1] https://www.securityweek.com/british-leader-says-russia-was-behind-a-cyberattack-on-the-uk-energy-sector-in-june/（SecurityWeek / 報道 / en）
+
+■ 北朝鮮（KP）
+
+（本日の該当なし）
+
+■ 韓国（KR）
+
+（本日の該当なし）
+
+■ 台湾（TW）
+
+（本日の該当なし）
+
+【除外サマリー（周辺諸国動向）】
+・対象外: 1件
+
+周辺諸国動向 — サイバー関連活動1件 / 政策・法制0件 / 組織0件 / サイバーセキュリティ関連企業0件 / 地政学（非サイバー情勢）0件 / 除外1件
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【攻撃基盤プロファイル】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-15
+状態: 正常 / 指標 3件（補強 3 / スキップ 0 / 解析不能 0）/ 照会 9回（成功 6 / データなし 3 / 失敗 0）
+※ すべて公開データベースへの受動照会である。IoC の指す IP・ドメインへは接続していない。
+※ 取得時刻は照会した時点であり、攻撃が行われた時点の状態ではない。
+※ 要約はスクリプトが応答から機械的に作ったもので、推測は含まない。インフラの類似だけで帰属しない。
+
+■ IPアドレス
+
+------------------------------------------------------------
+[inf-2026-12-15-001] 103[.]213[.]248[.]178（IPアドレス）
+------------------------------------------------------------
+
+報告元: NemesIIS（CVE-2026-142748）: 米政府サーバ 81 台への侵入に AI ペンテストフレームワーク ARTEX の使用を Infrawatch が推定、JPCERT/CC は国内を標的にした AOF の事例を公表
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 103.213.248.0/24（広告中）
+ASN・保有者: AS138968 RAINBOWIDC-AS-AP - rainbow network limited
+アドレス割当: APNIC (Status: ALLOCATED)
+
+【国（近似）】
+JP
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 22
+CPE（ソフトウェア・バージョン）: cpe:/a:openbsd:openssh:9.6p1, cpe:/o:canonical:ubuntu_linux
+タグ: なし
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-14T22:31:55Z 成功
+・ripestat.geolocation 2026-12-14T22:31:56Z 成功
+・internetdb 2026-12-14T22:31:56Z 成功
+
+------------------------------------------------------------
+[inf-2026-12-15-002] 95[.]214[.]181[.]14（IPアドレス）
+------------------------------------------------------------
+
+報告元: NemesIIS（CVE-2026-142748）: 米政府サーバ 81 台への侵入に AI ペンテストフレームワーク ARTEX の使用を Infrawatch が推定、JPCERT/CC は国内を標的にした AOF の事例を公表
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 95.214.181.0/24（広告中）
+ASN・保有者: AS212238 CDNEXT Datacamp Limited
+アドレス割当: RIPE NCC (Status: ALLOCATED)
+
+【国（近似）】
+HK
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-14T22:31:56Z 成功
+・ripestat.geolocation 2026-12-14T22:31:57Z 成功
+・internetdb 2026-12-14T22:31:58Z データなし
+
+■ ドメイン
+
+------------------------------------------------------------
+[inf-2026-12-15-003] adoptionsanjose[.]com（ドメイン）
+------------------------------------------------------------
+
+報告元: MCP サーバ zotero-mcp-server の公式リリースが乗っ取られマルウェアを配布（0.18.1・Windows／macOS 向けローダ）
+
+【登録情報（RDAP）】
+レジストラ: Unstoppable Domains Inc.
+登録日: 2026-05-05T00:20:33Z
+有効期限: 2027-05-05T00:20:33Z
+ネームサーバ: bob[.]ns[.]cloudflare[.]com, lilith[.]ns[.]cloudflare[.]com
+状態: client delete prohibited, client hold, client transfer prohibited, client update prohibited
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・rdap.domain 2026-12-14T22:31:58Z 成功
+・urlscan.search 2026-12-14T22:32:27Z データなし
+・mnemonic.pdns 2026-12-14T22:32:28Z データなし
+
+攻撃基盤プロファイル — 補強3件 / スキップ0件 / 解析不能0件
