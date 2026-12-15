@@ -716,7 +716,7 @@
 | CVE-2026-116779 | FreeSWITCH（SIP MESSAGE経由のコード注入・CVSS 9.8） | 2026-11-10 | kev_listed | 2026-11-10 | YES | ★KEV追加2026-11-09（期限11-12）・1.11.3で修正・悪用の主体/規模は未確認 |
 | CVE-2026-123218 | IBM Aspera Faspex 5.0.0〜5.0.19（認可回避による管理者権限取得・CVSS 9.8） | 2026-11-10 | kev_listed | 2026-11-10 | YES | ★KEV追加2026-11-09（期限11-12）・修正版番号/悪用の主体は未確認 |
 | CVE-2026-124194 | Microsoft Outlook（UI警告不備・Patch Tuesdayの悪用済みゼロデイ・CVSS 6.5 EUVD値） | 2026-11-11 | kev_listed | 2026-11-11 | YES | ★ゼロデイ特報・KEV追加2026-11-10（期限11-24）・手口/主体は未確認 |
-| CVE-2026-125350 | Google Chrome XML use-after-free（悪用済みゼロデイ・今年8件目・CVSS 8.8） | 2026-11-11 | kev_listed | 2026-11-11 | YES | ★ゼロデイ特報・KEV追加2026-11-10（期限11-24）・主体は未確認 |
+| CVE-2026-125350 | Google Chrome XML use-after-free（libxslt・悪用済みゼロデイ・今年8件目・CVSS 8.8） | 2026-11-11 | kev_listed | 2026-12-16 | YES | ★ゼロデイ特報（11-11）・KEV追加2026-11-10・12-15 Apple が libxslt の本件を含む 347 件を修正（Apple 側の悪用証拠なし・SecurityWeek）・主体は未確認 |
 | CVE-2026-111560 | Barracuda ESG（タイムゾーン設定欄のOSコマンドインジェクション・CVSS 8.6 EUVD値） | 2026-11-11 | active_exploitation | 2026-11-11 | YES | ★KEV追加2026-11-10（期限11-13）・CVE-2026-116606と連鎖でroot実行 |
 | CVE-2026-20320 | Cisco BroadWorks OCI XMLパーサ（CVSS 7.5 EUVD値） | 2026-11-11 | kev_listed | 2026-11-11 | YES | ★KEV追加2026-11-10（期限11-24）・悪用詳細は未確認 |
 | CVE-2026-111793 | Openwave Webtop Media Transcoder（異なる領域間の不適切なリソース移動） | 2026-11-11 | kev_listed | 2026-11-11 | YES | ★KEV追加2026-11-10（期限11-24）・CVSS/修正有無は未確認 |
@@ -752,7 +752,7 @@
 | CVE-2026-133968 | MONAI Label（医療画像アノテーションサーバ・パストラバーサル・CWE-22） | 2026-11-24 | kev_listed | 2026-11-24 | YES | 注目 CVE 欄・CISA が 2026-11-23 KEV 追加（期限 2026-11-26）・11-21 既報の AI エージェント（Cairn 基盤）発見ゼロデイが CVE 採番・KEV 収載・Amazon は背後を『中国系と疑われる』と記述（行動原則3）・従来 CVE 未採番だった事案が公式の実悪用記録に |
 | CVE-2026-134624 | N-able MailAssure（SpamExperts）20261121.1943 未満（SSRF・CWE-918・CVSS v4 9.3） | 2026-11-23 | kev_listed | 2026-11-24 | YES | トレンド欄・NVD 窓内公開・N-able が 20261121.1943 で修正・MSP 連携で広く使用／11-23: CISA が KEV 追加（SSRF・侵害調査で発見・期限 2026-11-26）・前日時点では実悪用報告なしだったが CISA 収載で実悪用確認扱いへ遷移・注目 CVE 欄 |
 | CVE-2026-132224 | Optimizely Web Experimentation（A/B テスト・実験配信基盤・サプライチェーン型スクリプト配信悪用） | 2026-11-25 | kev_listed | 2026-11-25 | YES | 注目 CVE 欄・11-24 CISA が KEV 追加（期限 2026-11-27）・Krebs: 正規の A/B テスト基盤を悪用し BBC・CNN・Equifax・Ledger・Zoom 含む 178 著名サイトが約 24 時間データ窃取型マルウェアを配信・第三者スクリプトのソース制限（CSP/SRI）不備が被害を拡大・CVSS 公開要約で未確認・帰属なし |
-| CVE-2026-123903 | VMware vCenter Server（vmdir 認証バイパス・CWE-287・CVSS v3 9.8・VMSA-2026-0011 計 23 件修正の一部） | 2026-11-25 | none | 2026-11-25 | YES | 注目 CVE 欄・Broadcom 2026-11-24 勧告・ネットワーク到達可能な攻撃者が認証回避し未認証アクセス・回避策なし・Broadcom は『新規開示の欠陥はいずれも実悪用報告なし』と明記・先の実悪用ゼロデイ CVE-2026-123890 とは別個/無関係・KEV 未収載・研究者（QiAnXin/depthfirst/ThreatBook）が独立報告・E1 条件（実悪用）を満たさず |
+| CVE-2026-123903 | VMware vCenter Server（vmdir 認証バイパス・CWE-287・CVSS v3 9.8・VMSA-2026-0011 計 23 件修正の一部） | 2026-11-25 | kev_listed | 2026-12-16 | YES | 注目 CVE 欄・KEV 12-15 収載（期限 12-18）・悪用の詳細・攻撃主体は情報源に無い・Broadcom 2026-11-24 勧告で回避策なし |
 | CVE-2026-133323 | Mitel MiCollab（AWV〈Audio, Web, and Video Conferencing〉コンポーネント・CVSS v3 10.0） | 2026-11-26 | kev_listed | 2026-11-26 | YES | 注目 CVE 欄・11-25 CISA が実悪用を根拠に KEV 追加（期限 11-28）・AWV 脆弱性クラスタ 5 件の代表（最大深刻度）・CERT-FR CERTFR-2026-AVI-1547〈11-17〉が RCE/DoS/機密性侵害を勧告・UC 基盤・帰属なし |
 | CVE-2026-133303 | Mitel MiCollab（AWV コンポーネント・CVSS v3 9.0） | 2026-11-26 | kev_listed | 2026-11-26 | YES | 注目 CVE 欄・11-25 CISA KEV 追加（期限 11-28）・MiCollab AWV クラスタ・EUVD-2026-130376 |
 | CVE-2026-133275 | Mitel MiCollab（AWV コンポーネント） | 2026-11-26 | kev_listed | 2026-11-26 | YES | 注目 CVE 欄・11-25 CISA KEV 追加（期限 11-28）・MiCollab AWV クラスタ・CVSS 公開要約で未確認 |
@@ -792,5 +792,6 @@
 | CVE-2026-137827 | Apache HTTP Server mod_http2（HTTP/2＋逆引き DNS 構成でのヒープ破壊・RCE の可能性・2.4.72 で修正） | 2026-12-11 | none | 2026-12-11 | NO | 参考A・JVN／Security NEXT 掲載・悪用の報告なし |
 | CVE-2026-140097 | Vite（ネットワーク公開の開発サーバ・仮想モジュール識別子の未エスケープ埋め込み・CVSS v4 9.1） | 2026-12-12 | active_exploitation | 2026-12-15 | YES | 注目CVE欄・CISAが12-11にKEV追加（期限12-14）・12-14 Lupovis（THN）がAIコーディングツール認証情報を窃取するインプラント（/_sw_rpc・48アドレス20か国）を報告・主体は情報源に無し |
 | CVE-2026-141170 | Magnolia DX Core／CMS Community Edition（FreeMarkerテンプレートインジェクション・未認証RCE・CVSS v3 9.8） | 2026-12-12 | none | 2026-12-12 | YES | 本編・EUVDが12-11から悪用ありと表示・ベンダー／KEV／報道の裏付け未取得・KEV未収載 |
-| CVE-2026-141110 | Citrix NetScaler ADC／Gateway／SVM／Console（CVE-2026-141110・141111・141112・141113・141122・141123の6件・CVSS 9.3〜9.4） | 2026-12-12 | none | 2026-12-12 | NO | 参考B・THN報道・Citrixは悪用を把握していない |
+| CVE-2026-141110 | Citrix NetScaler ADC／Gateway／SVM／Console（CVE-2026-141110・141111・141112・141113・141122・141123の6件・CVSS 9.3〜9.4） | 2026-12-12 | active_exploitation | 2026-12-16 | YES | 注目CVE欄へ昇格・Defused Cyber が公開PoCによる悪用を観測（THN経由・二次報道）・KEV未確認・AIエージェントとの評価は推定 |
 | CVE-2026-145705 | Microsoft Windows HTTP.sys（IIS2Bleed・範囲外読み取りでmachineKey漏えい・CVSS v3 7.5） | 2026-12-15 | active_exploitation | 2026-12-15 | YES | 注目CVE欄・12月Patch Tuesdayで修正・Previdianが8 IPから74回の悪用試行・Etherscanが侵害公表（NemesIIS/IIS2Bleedのどちらかは不明）・KEV未確認 |
+| CVE-2026-142119 | ONLYOFFICE Workspace（Mono 上 12.8 以前・ViewState 完全性検証欠如・CVSS v3 9.8） | 2026-12-16 | active_exploitation | 2026-12-16 | YES | 注目CVE欄・KEV 12-15 収載（期限 12-18）・悪用の詳細なし |

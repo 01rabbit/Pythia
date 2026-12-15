@@ -1,0 +1,96 @@
+PYTHIA 日次セキュリティレポート 2026-12-16（Section 2: ゼロデイ・トレンド）
+調査期間: 2026-12-15T07:00:00+09:00 〜 2026-12-16T07:00:00+09:00
+
+【ゼロデイ特報】
+（該当なし）
+
+【APT活動】
+■ SilverFox-2026-BelarusValleyRAT [P5/Q3] Silver Fox（Kaspersky が中程度の確度で帰属・ValleyRAT は複数グループが共有）
+  帰属: 不明（情報源は国家との関係を主張していない）（信頼度: medium）
+  最終確認: 2026-12-15（Securelist 公開）
+  24h 変化: [2026-12-15] Silver Fox の ValleyRAT がベラルーシの組織を標的にした事例を公表（Kaspersky は中程度の確度で帰属）。[新規]（Kaspersky Securelist）
+  概要: Kaspersky Securelist は、Telegram で送られた ZIP 内の LNK から PowerShell・DLL サイドローディング・プロセスホローイングを経て ValleyRAT（Winos 4.0）を実行する攻撃連鎖を公表した（事実）。確認された被害はベラルーシの組織 1 件で、同様の連鎖は中国国内の端末でも見つかった。Kaspersky は ValleyRAT が複数のグループで共有されるマルウェアであることを踏まえ、過去の Silver Fox の作戦との一致を根拠に『中程度の確度』で Silver Fox に帰属した（情報源の評価の引用）。著者は標的が東欧へ移りつつある可能性に触れるが、確認には継続監視が必要とする。国家との関係は情報源が主張しておらず、本リポジトリも帰属しない。
+  フロー: 1. Telegram で LNK 入り ZIP を送付（Securelist）
+  フロー: 2. PowerShell で Yonhu-55.zip を取得し %APPDATA%\Adobe\ に展開、DLL サイドローディング（Securelist）
+  フロー: 3. シェルコードを注入し 137.220.155[.]23:8088 から次段を取得、ValleyRAT を実行（Securelist）
+  Technique: T1566.001（Securelist: Telegram で ZIP（『緊急の発注書』を意味するロシア語名）を送付）／T1204.002（Securelist: ZIP 内の悪意ある LNK の実行）／T1059.001（Securelist: 難読化した PowerShell が Yonhu-55.zip を取得）／T1574.002（Securelist: 署名付き chgport.exe／vmtoolsd.exe による DLL サイドローディング）／T1055.012（Securelist: BBC.bin を rundll32.exe へプロセスホローイングで注入）
+  IOC: 82.23.246[.]75, 134.122.128[.]145, 137.220.155[.]23, 134.122.130[.]202, Yonhu-55.zip, chgport.exe, vmtoolsd.exe, LoggerCollector.dll, gmodule-2.0.dll, BBC.bin, myABC.dll, myDCB.dll
+  推奨: Telegram 等のメッセンジャー経由の ZIP／LNK の実行を制限する／Securelist 記載の IP・ファイル名・Run キーで端末を検索する／署名付き正規バイナリ（chgport.exe・vmtoolsd.exe）が %APPDATA% から実行されていないか確認する
+  検知: Securelist 記載: %APPDATA%\Adobe\ への展開、Run キーの ChgUpSvc 等、C:\ProgramData\NTKeyFile.txt。ハッシュは本稿では転記していない。
+  - Kaspersky Securelist: Tracking Silver Fox in Belarus: from messenger phishing to ValleyRAT https://securelist.com/tr/valleyrat-targets-belarus/122281
+  - Kaspersky Securelist (RU): Цифровые следы Silver Fox в Беларуси: от фишинга в мессенджерах до ValleyRAT https://securelist.ru/tr/valleyrat-targets-belarus/118101
+
+
+【注目CVE（リスト外）】
+■ CVE-2026-123903 [critical] [軸1=9/軸2=7] VMware vCenter Server（VMware Directory Service の認証回避）
+  ベンダー: Broadcom（VMware）
+  CVSS v3: 9.8／KEV: 収載(2026-12-15・期限 2026-12-18)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-15] CISA が KEV に追加（期限 2026-12-18）。EUVD は exploited_since を 2026-12-15 と表示。[新規: KEV 収載]（CISA KEV／EUVD）
+  概要: CISA の KEV カタログ（版 2026.12.15）に 2026-12-15 付で追加された（事実）。EUVD の記述によれば VMware Directory Service の認証回避の脆弱性で、Broadcom は CVSS v3 の最大 9.8（Critical）と評価した。EUVD 上の EPSS は 20.71（%表記）。悪用の手口・攻撃主体・ランサムウェア利用は KEV 上『Unknown』で、取得した情報に無い。Technique は根拠が無いため付与しない。
+  緩和: Broadcom の修正版へ更新する（FCEB 期限 2026-12-18）／vCenter の管理・Directory Service を信頼できないネットワークに公開しない
+  監視: vCenter への外部からの認証前アクセス、想定外の Directory Service（LDAP）操作の監査ログを確認する（推測）。
+  - CISA KEV: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - ENISA EUVD: EUVD-2026-136166 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-136166
+
+■ CVE-2026-142119 [critical] [軸1=8/軸2=6] ONLYOFFICE Workspace（Mono 上で動作する 12.8 以前・認証ページの ViewState 完全性検証なし）
+  ベンダー: ONLYOFFICE
+  CVSS v3: 9.8／KEV: 収載(2026-12-15・期限 2026-12-18)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-15] CISA が KEV に追加（期限 2026-12-18）。[新規: KEV 収載]（CISA KEV／EUVD）
+  概要: CISA の KEV カタログに 2026-12-15 付で追加された（事実）。EUVD の記述によれば、Mono 上で動く ONLYOFFICE Workspace 12.8 以前は認証ページの ViewState の完全性を検証せず、認証不要の遠隔の攻撃者がサービスアカウント権限で任意コマンドを実行できる（CVSS v3 9.8）。悪用の手口・攻撃主体は取得した情報に無い。修正版の有無・版は取得できていない。Technique は付与しない。
+  緩和: ONLYOFFICE の更新情報を確認し修正版を適用する／Workspace を信頼できないネットワークへ公開しない
+  - CISA KEV: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - ENISA EUVD: EUVD-2026-146593 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-146593
+
+■ CVE-2026-141110 [high] [軸1=8/軸2=7] Citrix NetScaler SVM（管理インターフェースの認証回避）／ADC・Gateway
+  ベンダー: Citrix（Cloud Software Group）
+  CVSS v3: None／KEV: 未確認／悪用: あり／公開PoC: あり
+  24h 変化: [2026-12-15] Citrix が先週修正した CVE-2026-141110（CVSS v4 9.4）の悪用を Defused Cyber が観測。[続報: 既報の参考B から悪用確認へ]（The Hacker News（Defused Cyber））
+  概要: The Hacker News によれば、Citrix が先週修正した NetScaler SVM の認証回避 CVE-2026-141110（CVSS 9.4・悪用には管理インターフェースへの到達が必要）を、Defused Cyber が 3 つの回転する IP から悪用されていると観測した（事実・二次報道）。攻撃者は公開 PoC を実行し、約 6 時間にわたり偵察・設定情報の窃取・外向き通信の試験・バインドシェル・改ざんを行った。Defused Cyber はこれを『AI またはエージェント型の攻撃者』と評価したが、THN は技術的根拠を示していない（確度は低い・推測）。KEV 収載は未確認。IOC は記事に無い。
+  フロー: 1. 公開 PoC で CVE-2026-141110 を悪用（THN／Defused Cyber）
+  フロー: 2. 約 6 時間の偵察・設定情報の窃取・外向き通信の試験・バインドシェル・改ざん（Defused Cyber の観測として THN が報道）
+  Technique: T1190（THN／Defused Cyber: 公開 PoC で CVE-2026-141110 を悪用）
+  緩和: 修正版へ更新する／NetScaler SVM の管理インターフェースを信頼できないネットワークに公開しない
+  監視: NetScaler SVM 管理インターフェースへの外部からの要求、設定ファイルの持ち出し、想定外のバインドシェル。
+  - The Hacker News: Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html
+
+■ CVE-2026-125350 [medium] [軸1=5/軸2=6] libxslt（GNOME・XML 変換ライブラリ）／Apple 各 OS・Safari 27.3 に同梱
+  ベンダー: GNOME libxslt／Apple
+  CVSS v3: None／KEV: 収載(2026-11-10・期限 2026-11-24)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-15] Apple が 347 件の脆弱性を修正する更新を公開し、既報（Chrome で悪用済み・KEV 収載済み）の libxslt の本件も修正。[続報: Apple 側の修正]（SecurityWeek）
+  概要: SecurityWeek によれば、Apple は 10 件のアドバイザリで 347 件の脆弱性を修正した。既報（11-11 ゼロデイ特報・KEV 2026-11-10 収載）の Chrome で悪用された libxslt の CVE-2026-125350（Google は 11-09 に Chrome を修正し悪用を把握と発表）も含まれる（事実）。Apple のアドバイザリは悪用を示しておらず、Apple 製品への攻撃の証拠も記事に無い。macOS では OpenSSH（Golden Gate のみ）と CUPS（全 3 版）に遠隔コード実行につながり得る欠陥があるとされるが、CVE ID は記事に無い。
+  緩和: Apple 製品を最新版へ更新する／Chrome を最新版へ更新する（Google は 11-09 に修正）
+  - SecurityWeek: Vulnerability Exploited in Chrome Among 347 Fixed by Apple https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple
+  - SANS ISC: Apple Patches December 2026 https://isc.sans.edu/diary/rss/33626
+
+
+【動向】
+■ TREND-2026-12-16-001 NemesIIS（CVE-2026-142748）を自動で悪用する自己拡散型ワーム『NemesIIS Autohunt』を ESET が公表（中国語話者の作者とみられる）
+  24h 変化: [2026-12-15] ワームによる自動化と被害規模の更新。[続報]（The Hacker News／BleepingComputer（ESET））
+  概要: The Hacker News によれば、ESET は IIS／ASP.NET を探索・悪用・報告するワームを公表した（事実）。対象は国別の IP ゾーン（ipdeny[.]com）から無作為の /16 を選び 80・443 を 512 スレッドで走査する。ペイロードはダウンローダで、一部は Monero マイナー。ESET は簡体字の状態メッセージから『中国語話者の作者とみられる』と評価（情報源の評価・帰属ではない）。被害規模は Previdian が 3,647 IP・76 か国から 28.9 万回超の悪用試行、Huntress が少なくとも 3,395 台。侵害後は隠しローカル管理者 nmsadm の作成、RDP・WinRM の有効化、NmsLoader、パスワード付き Web シェル、ランサムウェア（Mallox・Weaxor・Sorry）の報告もある。Web シェルが自動生成の ASP.NET MachineKey を読むため、パッチ適用だけではアクセスを除去できない可能性がある。既報の CVE-2026-142748（KEV 収載済み）の続報。
+  - The Hacker News: Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html
+  - BleepingComputer: Hackers automate NemesIIS exploitation with self-spreading malware https://www.bleepingcomputer.com/news/security/hackers-automate-nemesiis-exploitation-with-self-spreading-malware
+
+■ TREND-2026-12-16-002 Booba Project（Unit 42: CL-CRI-1316）: 医療を最大の標的とする二重恐喝グループ
+  24h 変化: [2026-12-15] 新規の恐喝グループの公表。[新規]（Unit 42）
+  概要: Unit 42 は、2026 年 6 月下旬にリークサイトへ現れた二重恐喝グループ Booba Project（Booba Team）を公表した（事実）。10 月に活動が急増し、12-09 時点でリークサイトの被害者は 95 件（SOCRadar は累計 114 件）。約 30% が医療、地理が判明した被害者の約 70% が米国。初期侵入は侵害された認証情報（インフォスティーラーのログ由来が多い）・公開 RDP・侵害された VPN、横展開は RDP と WMI。身代金メモは booba.txt、暗号化後の拡張子は .booba。Linux 版の報告もあり、公開の復号ツールは無い。Unit 42 は国家との関連を示す指標は無く犯罪組織と評価している。IOC（ハッシュ・IP・ドメイン）は記事に無い。
+  - Unit 42: Booba Project: A New Extortion Group Targeting Healthcare https://unit42.paloaltonetworks.com/booba-project-extortion
+
+■ TREND-2026-12-16-003 Akira 基盤の無効化（Operation Dystopia）の詳細: 13 か国・750 台超のサーバをイメージ取得・ルーマニアで 25 歳のウクライナ国籍の男を逮捕
+  24h 変化: [2026-12-15] 逮捕の詳細・押収規模の更新。[続報]（SecurityWeek）
+  概要: SecurityWeek によれば、Europol・Eurojust が調整し 13 か国（日本を含む）の法執行機関が参加、300 台超のサーバ・ドメインを押収または無効化し、750 台超をイメージ取得、600 件超の通知を ISP に送り、300 万ユーロ超の暗号資産・現金を押収した（事実）。12-09 にルーマニアで 25 歳のウクライナ国籍の男を逮捕（スイスの令状）。ルーマニア当局は、この男が 2025 年 8 月に Akira へ加わり 25 か国・数百台規模の基盤を構築・運用し月約 1.5 万ドルを受け取っていたと述べた。Akira のリークサイトは稼働を続けている。既報（12-15 レポート）の続報で、参加国数は THN の『12 か国』と SecurityWeek の『13 か国』で食い違う。
+  - SecurityWeek: Akira Ransomware Disrupted, Bulletproof Hosting Provider Arrested https://www.securityweek.com/akira-ransomware-disrupted-bulletproof-hosting-provider-arrested
+
+■ TREND-2026-12-16-004 米セキュリティ企業 Kryptos Logic が Predator の開発元 Intellexa にゼロデイを提供していたと Amnesty International と Lighthouse Reports が主張
+  24h 変化: [2026-12-15] 調査報道の公表。[新規]（SecurityWeek）
+  概要: SecurityWeek によれば、Amnesty International と Lighthouse Reports の調査『Hidden Exploits』は、Kryptos Logic が少なくとも 2021〜2024 年に iOS・Android のゼロデイ悪用コードを Intellexa に供給し、2023 年 7 月の米商務省エンティティリスト指定後も続けたと主張した（主張・事実として確定していない）。2023 年にエジプトで使われた iOS の連鎖（CVE-2023-41991／41992／41993）を『高い確信』で Kryptos 製とする。根拠の一つは Intellexa の初期出資者が起こした 2020 年のイスラエルの訴訟の訴状。Kryptos は過去の取引を認めつつ指定を知った後に関係を断ち、ハッキングツールやマルウェアは販売していないと反論。記事時点で SecurityWeek への回答はない。
+  - SecurityWeek: US Security Firm Accused of Arming Predator Spyware Maker With Zero-Days https://www.securityweek.com/us-security-firm-accused-of-arming-predator-spyware-maker-with-zero-days
+
+■ TREND-2026-12-16-005 豪 Woolworths のサイバー攻撃: 棚が空になりオンライン販売が停止・売上損失 1.8 億ドル
+  24h 変化: [2026-12-15] 被害額の報告。[新規]（BleepingComputer／SecurityWeek）
+  概要: BleepingComputer は、Woolworths が一連のサイバー攻撃後に 1.8 億ドルの売上損失を報告したと報じ、SecurityWeek は店舗の棚が空になりオンライン販売が停止したと伝えた（見出しと概要のみ取得・本文の詳細は未確認）。攻撃手法・攻撃者は取得した情報に無い。
+  - BleepingComputer: Woolworths reports $180 million sales loss after cyberattacks https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks
+  - SecurityWeek: Cyberattack Leaves Shelves Empty and Halts Online Shopping at Australia's Woolworths Grocery Stores https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores
+
+
+【攻撃予報】
+本日の新規予報なし。理由: 12-16 の Evidence Ledger（03:17 JST の収集・証跡固定）が存在せず、発行時刻より前に取得した証拠だけを使うという時刻順序ゲート（M5）を満たせないため。窓内の KEV 追加 2 件（vCenter・ONLYOFFICE）は既に KEV 収載済みで、E1（KEV 初回追加）の発行対象にならない。

@@ -1,0 +1,518 @@
+PYTHIA 日次セキュリティレポート 2026-12-16（全セクション完全版）
+調査期間: 2026-12-15T07:00:00+09:00 〜 2026-12-16T07:00:00+09:00
+
+=== Section 1: AI攻撃動向 ===
+【本編】
+■ AI-2026-12-16-001 [X5/Y5] Citrix NetScaler SVM の CVE-2026-141110 を『AI ペンテストエージェント』が約 6 時間で悪用した疑い（Defused Cyber の評価・THN 報道）
+  区分: A／A4（攻撃者: unknown）
+  被害規模: 被害組織数は記事に無い。Defused Cyber は 3 つの回転 IP から、公開 PoC 実行後に設定情報の窃取・バインドシェル・改ざんを観測したとする。
+  24h 変化: [2026-12-15] AI／エージェント型の攻撃者による Citrix 悪用の疑い。[新規]（The Hacker News（Defused Cyber））
+  概要: The Hacker News によれば、Defused Cyber は Citrix NetScaler の CVE-2026-141110 が公開 PoC で悪用され、攻撃者が約 6 時間にわたり偵察・設定情報の窃取・外向き通信の試験・バインドシェル・改ざんを行ったと X に投稿し、これを『単一の AI ペンテストエージェントが 3 つの IP を回転』したものと評価した（情報源の主張・二次報道）。AI の関与を裏付ける技術的根拠は THN の記事に示されておらず、推測の域を出ない（確度は低い）。脆弱性の詳細は trends_cve を参照。
+  フロー: 1. 公開 PoC で CVE-2026-141110 を悪用（THN）
+  フロー: 2. 偵察・設定窃取・バインドシェル・改ざんを約 6 時間で実行（Defused Cyber の観測）
+  検知シグナル: NetScaler SVM 管理インターフェースへの認証回避の要求／3 つの回転する送信元 IP からの約 6 時間の連続的な操作
+  監視: SVM 管理インターフェースへの外部アクセスを遮断し、修正版へ更新する。
+  - The Hacker News: Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html
+
+
+【参考B】
+■ AI-2026-12-16-002 [X5/Y6] Deutz の診断ソフト SerDia の更新経路が侵害され認証情報窃取スクリプトが配布（Microsoft は AOF の関与を推定）
+  区分: A／A4（攻撃者: unknown）
+  被害規模: Microsoft の推定: 数百の企業にまたがる 1,000 台超の端末。初期感染は 12-02、広範な配布は 12-03、Field Effect が 12-04 に検知。
+  24h 変化: [2026-12-15] 独ディーゼルエンジン大手 Deutz の更新ドメイン侵害と Microsoft の評価を報道。[新規]（SecurityWeek（Microsoft））
+  概要: SecurityWeek によれば、Microsoft は Deutz AG の SerDia（エンジン診断ソフト）の更新を配る deutz-diagnose[.]de が侵害され、悪意ある更新が配布されたと報告した（事実）。Microsoft は SerDia の更新スクリプトが改ざんされたことは確認できないが『ありそうな侵害経路』とみる。収集スクリプトは 2 時間未満に 7 回改訂され再配布された。Microsoft は、10 月に GitHub から削除された Artex に由来し得るエージェント型攻撃フレームワーク『AOF』で自動化された可能性が高いとみる（情報源の評価・推測）。攻撃者は特定されていない。
+  フロー: 1. 更新配布ドメイン deutz-diagnose[.]de を侵害（Microsoft）
+  フロー: 2. 悪意ある更新がスクリプト・DLL を端末に書き込み Startup フォルダで永続化（Microsoft）
+  フロー: 3. VBScript で認証情報・設定ファイルを収集（Microsoft）
+  検知シグナル: SerDia 更新に伴う all-users Startup フォルダへのスクリプト・DLL の書き込み／VBScript による認証情報（ブラウザ・VPN・SSH 鍵・AWS・git・Kubernetes・Docker・NPM）の収集
+  IOC: deutz-diagnose[.]de
+  監視: deutz-diagnose[.]de との通信、Startup フォルダの新規スクリプト・DLL を検索する。
+  - SecurityWeek: Supply Chain Attack on Engine Manufacturer Impacts Hundreds of Organizations https://www.securityweek.com/supply-chain-attack-on-engine-manufacturer-impacts-hundreds-of-organizations
+
+
+【参考A】
+（該当なし）
+
+【週次サマリー】
+（週次サマリーは対象外の曜日）
+
+=== Section 2: ゼロデイ・セキュリティトレンド ===
+【ゼロデイ特報】
+（該当なし）
+
+【APT活動】
+■ SilverFox-2026-BelarusValleyRAT [P5/Q3] Silver Fox（Kaspersky が中程度の確度で帰属・ValleyRAT は複数グループが共有）
+  帰属: 不明（情報源は国家との関係を主張していない）（信頼度: medium）
+  最終確認: 2026-12-15（Securelist 公開）
+  24h 変化: [2026-12-15] Silver Fox の ValleyRAT がベラルーシの組織を標的にした事例を公表（Kaspersky は中程度の確度で帰属）。[新規]（Kaspersky Securelist）
+  概要: Kaspersky Securelist は、Telegram で送られた ZIP 内の LNK から PowerShell・DLL サイドローディング・プロセスホローイングを経て ValleyRAT（Winos 4.0）を実行する攻撃連鎖を公表した（事実）。確認された被害はベラルーシの組織 1 件で、同様の連鎖は中国国内の端末でも見つかった。Kaspersky は ValleyRAT が複数のグループで共有されるマルウェアであることを踏まえ、過去の Silver Fox の作戦との一致を根拠に『中程度の確度』で Silver Fox に帰属した（情報源の評価の引用）。著者は標的が東欧へ移りつつある可能性に触れるが、確認には継続監視が必要とする。国家との関係は情報源が主張しておらず、本リポジトリも帰属しない。
+  フロー: 1. Telegram で LNK 入り ZIP を送付（Securelist）
+  フロー: 2. PowerShell で Yonhu-55.zip を取得し %APPDATA%\Adobe\ に展開、DLL サイドローディング（Securelist）
+  フロー: 3. シェルコードを注入し 137.220.155[.]23:8088 から次段を取得、ValleyRAT を実行（Securelist）
+  Technique: T1566.001（Securelist: Telegram で ZIP（『緊急の発注書』を意味するロシア語名）を送付）／T1204.002（Securelist: ZIP 内の悪意ある LNK の実行）／T1059.001（Securelist: 難読化した PowerShell が Yonhu-55.zip を取得）／T1574.002（Securelist: 署名付き chgport.exe／vmtoolsd.exe による DLL サイドローディング）／T1055.012（Securelist: BBC.bin を rundll32.exe へプロセスホローイングで注入）
+  IOC: 82.23.246[.]75, 134.122.128[.]145, 137.220.155[.]23, 134.122.130[.]202, Yonhu-55.zip, chgport.exe, vmtoolsd.exe, LoggerCollector.dll, gmodule-2.0.dll, BBC.bin, myABC.dll, myDCB.dll
+  推奨: Telegram 等のメッセンジャー経由の ZIP／LNK の実行を制限する／Securelist 記載の IP・ファイル名・Run キーで端末を検索する／署名付き正規バイナリ（chgport.exe・vmtoolsd.exe）が %APPDATA% から実行されていないか確認する
+  検知: Securelist 記載: %APPDATA%\Adobe\ への展開、Run キーの ChgUpSvc 等、C:\ProgramData\NTKeyFile.txt。ハッシュは本稿では転記していない。
+  - Kaspersky Securelist: Tracking Silver Fox in Belarus: from messenger phishing to ValleyRAT https://securelist.com/tr/valleyrat-targets-belarus/122281
+  - Kaspersky Securelist (RU): Цифровые следы Silver Fox в Беларуси: от фишинга в мессенджерах до ValleyRAT https://securelist.ru/tr/valleyrat-targets-belarus/118101
+
+
+【注目CVE（リスト外）】
+■ CVE-2026-123903 [critical] [軸1=9/軸2=7] VMware vCenter Server（VMware Directory Service の認証回避）
+  ベンダー: Broadcom（VMware）
+  CVSS v3: 9.8／KEV: 収載(2026-12-15・期限 2026-12-18)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-15] CISA が KEV に追加（期限 2026-12-18）。EUVD は exploited_since を 2026-12-15 と表示。[新規: KEV 収載]（CISA KEV／EUVD）
+  概要: CISA の KEV カタログ（版 2026.12.15）に 2026-12-15 付で追加された（事実）。EUVD の記述によれば VMware Directory Service の認証回避の脆弱性で、Broadcom は CVSS v3 の最大 9.8（Critical）と評価した。EUVD 上の EPSS は 20.71（%表記）。悪用の手口・攻撃主体・ランサムウェア利用は KEV 上『Unknown』で、取得した情報に無い。Technique は根拠が無いため付与しない。
+  緩和: Broadcom の修正版へ更新する（FCEB 期限 2026-12-18）／vCenter の管理・Directory Service を信頼できないネットワークに公開しない
+  監視: vCenter への外部からの認証前アクセス、想定外の Directory Service（LDAP）操作の監査ログを確認する（推測）。
+  - CISA KEV: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - ENISA EUVD: EUVD-2026-136166 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-136166
+
+■ CVE-2026-142119 [critical] [軸1=8/軸2=6] ONLYOFFICE Workspace（Mono 上で動作する 12.8 以前・認証ページの ViewState 完全性検証なし）
+  ベンダー: ONLYOFFICE
+  CVSS v3: 9.8／KEV: 収載(2026-12-15・期限 2026-12-18)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-15] CISA が KEV に追加（期限 2026-12-18）。[新規: KEV 収載]（CISA KEV／EUVD）
+  概要: CISA の KEV カタログに 2026-12-15 付で追加された（事実）。EUVD の記述によれば、Mono 上で動く ONLYOFFICE Workspace 12.8 以前は認証ページの ViewState の完全性を検証せず、認証不要の遠隔の攻撃者がサービスアカウント権限で任意コマンドを実行できる（CVSS v3 9.8）。悪用の手口・攻撃主体は取得した情報に無い。修正版の有無・版は取得できていない。Technique は付与しない。
+  緩和: ONLYOFFICE の更新情報を確認し修正版を適用する／Workspace を信頼できないネットワークへ公開しない
+  - CISA KEV: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+  - ENISA EUVD: EUVD-2026-146593 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-146593
+
+■ CVE-2026-141110 [high] [軸1=8/軸2=7] Citrix NetScaler SVM（管理インターフェースの認証回避）／ADC・Gateway
+  ベンダー: Citrix（Cloud Software Group）
+  CVSS v3: None／KEV: 未確認／悪用: あり／公開PoC: あり
+  24h 変化: [2026-12-15] Citrix が先週修正した CVE-2026-141110（CVSS v4 9.4）の悪用を Defused Cyber が観測。[続報: 既報の参考B から悪用確認へ]（The Hacker News（Defused Cyber））
+  概要: The Hacker News によれば、Citrix が先週修正した NetScaler SVM の認証回避 CVE-2026-141110（CVSS 9.4・悪用には管理インターフェースへの到達が必要）を、Defused Cyber が 3 つの回転する IP から悪用されていると観測した（事実・二次報道）。攻撃者は公開 PoC を実行し、約 6 時間にわたり偵察・設定情報の窃取・外向き通信の試験・バインドシェル・改ざんを行った。Defused Cyber はこれを『AI またはエージェント型の攻撃者』と評価したが、THN は技術的根拠を示していない（確度は低い・推測）。KEV 収載は未確認。IOC は記事に無い。
+  フロー: 1. 公開 PoC で CVE-2026-141110 を悪用（THN／Defused Cyber）
+  フロー: 2. 約 6 時間の偵察・設定情報の窃取・外向き通信の試験・バインドシェル・改ざん（Defused Cyber の観測として THN が報道）
+  Technique: T1190（THN／Defused Cyber: 公開 PoC で CVE-2026-141110 を悪用）
+  緩和: 修正版へ更新する／NetScaler SVM の管理インターフェースを信頼できないネットワークに公開しない
+  監視: NetScaler SVM 管理インターフェースへの外部からの要求、設定ファイルの持ち出し、想定外のバインドシェル。
+  - The Hacker News: Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html
+
+■ CVE-2026-125350 [medium] [軸1=5/軸2=6] libxslt（GNOME・XML 変換ライブラリ）／Apple 各 OS・Safari 27.3 に同梱
+  ベンダー: GNOME libxslt／Apple
+  CVSS v3: None／KEV: 収載(2026-11-10・期限 2026-11-24)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-15] Apple が 347 件の脆弱性を修正する更新を公開し、既報（Chrome で悪用済み・KEV 収載済み）の libxslt の本件も修正。[続報: Apple 側の修正]（SecurityWeek）
+  概要: SecurityWeek によれば、Apple は 10 件のアドバイザリで 347 件の脆弱性を修正した。既報（11-11 ゼロデイ特報・KEV 2026-11-10 収載）の Chrome で悪用された libxslt の CVE-2026-125350（Google は 11-09 に Chrome を修正し悪用を把握と発表）も含まれる（事実）。Apple のアドバイザリは悪用を示しておらず、Apple 製品への攻撃の証拠も記事に無い。macOS では OpenSSH（Golden Gate のみ）と CUPS（全 3 版）に遠隔コード実行につながり得る欠陥があるとされるが、CVE ID は記事に無い。
+  緩和: Apple 製品を最新版へ更新する／Chrome を最新版へ更新する（Google は 11-09 に修正）
+  - SecurityWeek: Vulnerability Exploited in Chrome Among 347 Fixed by Apple https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple
+  - SANS ISC: Apple Patches December 2026 https://isc.sans.edu/diary/rss/33626
+
+
+【動向】
+■ TREND-2026-12-16-001 NemesIIS（CVE-2026-142748）を自動で悪用する自己拡散型ワーム『NemesIIS Autohunt』を ESET が公表（中国語話者の作者とみられる）
+  24h 変化: [2026-12-15] ワームによる自動化と被害規模の更新。[続報]（The Hacker News／BleepingComputer（ESET））
+  概要: The Hacker News によれば、ESET は IIS／ASP.NET を探索・悪用・報告するワームを公表した（事実）。対象は国別の IP ゾーン（ipdeny[.]com）から無作為の /16 を選び 80・443 を 512 スレッドで走査する。ペイロードはダウンローダで、一部は Monero マイナー。ESET は簡体字の状態メッセージから『中国語話者の作者とみられる』と評価（情報源の評価・帰属ではない）。被害規模は Previdian が 3,647 IP・76 か国から 28.9 万回超の悪用試行、Huntress が少なくとも 3,395 台。侵害後は隠しローカル管理者 nmsadm の作成、RDP・WinRM の有効化、NmsLoader、パスワード付き Web シェル、ランサムウェア（Mallox・Weaxor・Sorry）の報告もある。Web シェルが自動生成の ASP.NET MachineKey を読むため、パッチ適用だけではアクセスを除去できない可能性がある。既報の CVE-2026-142748（KEV 収載済み）の続報。
+  - The Hacker News: Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html
+  - BleepingComputer: Hackers automate NemesIIS exploitation with self-spreading malware https://www.bleepingcomputer.com/news/security/hackers-automate-nemesiis-exploitation-with-self-spreading-malware
+
+■ TREND-2026-12-16-002 Booba Project（Unit 42: CL-CRI-1316）: 医療を最大の標的とする二重恐喝グループ
+  24h 変化: [2026-12-15] 新規の恐喝グループの公表。[新規]（Unit 42）
+  概要: Unit 42 は、2026 年 6 月下旬にリークサイトへ現れた二重恐喝グループ Booba Project（Booba Team）を公表した（事実）。10 月に活動が急増し、12-09 時点でリークサイトの被害者は 95 件（SOCRadar は累計 114 件）。約 30% が医療、地理が判明した被害者の約 70% が米国。初期侵入は侵害された認証情報（インフォスティーラーのログ由来が多い）・公開 RDP・侵害された VPN、横展開は RDP と WMI。身代金メモは booba.txt、暗号化後の拡張子は .booba。Linux 版の報告もあり、公開の復号ツールは無い。Unit 42 は国家との関連を示す指標は無く犯罪組織と評価している。IOC（ハッシュ・IP・ドメイン）は記事に無い。
+  - Unit 42: Booba Project: A New Extortion Group Targeting Healthcare https://unit42.paloaltonetworks.com/booba-project-extortion
+
+■ TREND-2026-12-16-003 Akira 基盤の無効化（Operation Dystopia）の詳細: 13 か国・750 台超のサーバをイメージ取得・ルーマニアで 25 歳のウクライナ国籍の男を逮捕
+  24h 変化: [2026-12-15] 逮捕の詳細・押収規模の更新。[続報]（SecurityWeek）
+  概要: SecurityWeek によれば、Europol・Eurojust が調整し 13 か国（日本を含む）の法執行機関が参加、300 台超のサーバ・ドメインを押収または無効化し、750 台超をイメージ取得、600 件超の通知を ISP に送り、300 万ユーロ超の暗号資産・現金を押収した（事実）。12-09 にルーマニアで 25 歳のウクライナ国籍の男を逮捕（スイスの令状）。ルーマニア当局は、この男が 2025 年 8 月に Akira へ加わり 25 か国・数百台規模の基盤を構築・運用し月約 1.5 万ドルを受け取っていたと述べた。Akira のリークサイトは稼働を続けている。既報（12-15 レポート）の続報で、参加国数は THN の『12 か国』と SecurityWeek の『13 か国』で食い違う。
+  - SecurityWeek: Akira Ransomware Disrupted, Bulletproof Hosting Provider Arrested https://www.securityweek.com/akira-ransomware-disrupted-bulletproof-hosting-provider-arrested
+
+■ TREND-2026-12-16-004 米セキュリティ企業 Kryptos Logic が Predator の開発元 Intellexa にゼロデイを提供していたと Amnesty International と Lighthouse Reports が主張
+  24h 変化: [2026-12-15] 調査報道の公表。[新規]（SecurityWeek）
+  概要: SecurityWeek によれば、Amnesty International と Lighthouse Reports の調査『Hidden Exploits』は、Kryptos Logic が少なくとも 2021〜2024 年に iOS・Android のゼロデイ悪用コードを Intellexa に供給し、2023 年 7 月の米商務省エンティティリスト指定後も続けたと主張した（主張・事実として確定していない）。2023 年にエジプトで使われた iOS の連鎖（CVE-2023-41991／41992／41993）を『高い確信』で Kryptos 製とする。根拠の一つは Intellexa の初期出資者が起こした 2020 年のイスラエルの訴訟の訴状。Kryptos は過去の取引を認めつつ指定を知った後に関係を断ち、ハッキングツールやマルウェアは販売していないと反論。記事時点で SecurityWeek への回答はない。
+  - SecurityWeek: US Security Firm Accused of Arming Predator Spyware Maker With Zero-Days https://www.securityweek.com/us-security-firm-accused-of-arming-predator-spyware-maker-with-zero-days
+
+■ TREND-2026-12-16-005 豪 Woolworths のサイバー攻撃: 棚が空になりオンライン販売が停止・売上損失 1.8 億ドル
+  24h 変化: [2026-12-15] 被害額の報告。[新規]（BleepingComputer／SecurityWeek）
+  概要: BleepingComputer は、Woolworths が一連のサイバー攻撃後に 1.8 億ドルの売上損失を報告したと報じ、SecurityWeek は店舗の棚が空になりオンライン販売が停止したと伝えた（見出しと概要のみ取得・本文の詳細は未確認）。攻撃手法・攻撃者は取得した情報に無い。
+  - BleepingComputer: Woolworths reports $180 million sales loss after cyberattacks https://www.bleepingcomputer.com/news/security/woolworths-reports-180-million-sales-loss-after-cyberattacks
+  - SecurityWeek: Cyberattack Leaves Shelves Empty and Halts Online Shopping at Australia's Woolworths Grocery Stores https://www.securityweek.com/cyberattack-leaves-shelves-empty-and-halts-online-shopping-at-australias-woolworths-grocery-stores
+
+
+【攻撃予報】
+本日の新規予報なし。理由: 12-16 の Evidence Ledger（03:17 JST の収集・証跡固定）が存在せず、発行時刻より前に取得した証拠だけを使うという時刻順序ゲート（M5）を満たせないため。窓内の KEV 追加 2 件（vCenter・ONLYOFFICE）は既に KEV 収載済みで、E1（KEV 初回追加）の発行対象にならない。
+
+=== Section 3: 製品別CVE ===
+【ゼロデイ特報】
+（該当なし）
+
+【本編】
+（該当なし。本日の KEV 追加・注目 CVE は Section 2 の注目CVE へ帰属）
+
+【参考A（国内）】
+（該当なし）
+
+【参考B（国際先行）】
+（該当なし）
+
+【除外サマリー】
+窓内の CVSS 9.0 以上および EUVD 窓内該当のうち、悪用・KEV 収載の報告をスイープ記録上確認できなかった 92 件を除外サマリーに記録（悪用なしの断定ではない）。詳細は JSON の exclusions.cve を参照。
+  - CVE-2025-33021: CVSS 10.0・An input validation vulnerability was discovered in ZTS' CLI and SFTP Log Services. The vu
+  - CVE-2026-149353: CVSS 10.0・The alternative login for the factory reset accepts a fixed response outside the reset win
+  - CVE-2026-151302: CVSS 10.0・A vulnerability was identified in Tenda W18E 16.01.0.23(5258). This issue affects some unk
+  - CVE-2026-151568: CVSS 10.0・A flaw has been found in D-Link DIR-505L 1.03.B07. Affected by this vulnerability is an un
+  - CVE-2026-151571: CVSS 10.0・A vulnerability was determined in D-Link DIR-651 1.10NA B02. This vulnerability affects un
+  - CVE-2026-151621: CVSS 10.0・A weakness has been identified in Belkin F7D4301 1.00.30. This issue affects some unknown 
+  - CVE-2026-151622: CVSS 10.0・A security vulnerability has been detected in Linksys WRT54GL 4.30.18. Impacted is an unkn
+  - CVE-2026-151623: CVSS 10.0・A vulnerability was detected in Linksys E2500 2.0.00.001. The affected element is an unkno
+  - CVE-2026-151937: CVSS 10.0・A security flaw has been discovered in DrayTek Vigor2962, Vigor2962P, Vigor3910, Vigor3912
+  - CVE-2026-152158: CVSS 10.0・A vulnerability was detected in Netis NC63 3.0.0.3327. Affected is the function FUN_0040e4
+  - CVE-2026-152159: CVSS 10.0・A flaw has been found in Netis NC63 up to 3.0.0.3327. Affected by this vulnerability is th
+  - CVE-2026-152160: CVSS 10.0・A vulnerability has been found in Netis NC63 3.0.0.3327. Affected by this issue is some un
+  - CVE-2026-152161: CVSS 10.0・A vulnerability was found in Netis NC63 3.0.0.3327. This affects the function tools_set of
+  - CVE-2026-152163: CVSS 10.0・A vulnerability was identified in D-Link DIR-629 1.03.B01. This issue affects the function
+  - CVE-2026-152164: CVSS 10.0・A security flaw has been discovered in D-Link AQUILA PRO AI M60 1.20.B02/1.87.01. Impacted
+  - CVE-2026-77126: CVSS 10.0・Use of Externally-Controlled Format String vulnerability in RTI Connext Professional (Web 
+  - CVE-2026-102440: CVSS 9.9・An out-of-bounds write vulnerability (CWE-787) in the Matter bridge service of the Bosch S
+  - CVE-2026-149352: CVSS 9.9・An enrolled client system passes an XPath filter that the connector evaluates with documen
+  - CVE-2026-150291: CVSS 9.9・Reliance on a user-modifiable identity attribute in a security decision in the Edge CV Por
+  - CVE-2026-151616: CVSS 9.9・A vulnerability has been found in D-Link DIR-651 1.10NA B02. Affected is the function call
+  - CVE-2026-152162: CVSS 9.9・A vulnerability was determined in Trendnet TEW-635BRM 1.00.1C. This vulnerability affects 
+  - CVE-2026-152603: CVSS 9.9・A vulnerability was detected in D-Link DIR-629 1.03.B01_CN. This issue affects the functio
+  - CVE-2026-152697: CVSS 9.9・A privilege escalation flaw was found in the Compliance Operator. A user with permission t
+  - CVE-2026-112349: CVSS 9.8・Imperial College London WACC Reference Compiler, as deployed prior to the December 2026 sa
+  - CVE-2026-120523: CVSS 9.8・The UserPro - Community and User Profile WordPress Plugin plugin for WordPress is vulnerab
+  - CVE-2026-129701: CVSS 9.8・Improper Verification of Cryptographic Signature vulnerability in the encrypted JWT suppor
+  - CVE-2026-132473: CVSS 9.8・A path handling issue was addressed with improved validation. This issue is fixed in macOS
+  - CVE-2026-133315: CVSS 9.8・NVIDIA Cosmos for Linux contains a vulnerability where an attacker could cause a deseriali
+  - CVE-2026-143980: CVSS 9.8・MistServer before 3.13.1 contains a server-side request forgery vulnerability in the RTMP 
+  - CVE-2026-145393: CVSS 9.8・A validation issue was addressed with improved input sanitization. This issue is fixed in 
+  - CVE-2026-151883: CVSS 9.8・BaaRai ARTEX before 0.7.2 contains a time-of-check time-of-use race condition in the works
+  - CVE-2026-151906: CVSS 9.8・BaaRai ARTEX before 0.7.2 fails to bind stored HTTP custom-tool secret headers and request
+  - CVE-2026-151915: CVSS 9.8・BaaRai ARTEX before 0.7.1 contains a TOCTOU symlink-following vulnerability in wsWrite, ws
+  - CVE-2026-151921: CVSS 9.8・BaaRai ARTEX before 0.7.1 contains a validation bypass vulnerability in matchOne that caus
+  - CVE-2026-151925: CVSS 9.8・BaaRai ARTEX before 0.7.1 contains an authorization bypass vulnerability that allows the p
+  - CVE-2026-151973: CVSS 9.8・Net-SNMP snmpd 5.10.pre2 before 5.10.rc2 contains a missing authorization vulnerability wh
+  - CVE-2026-151994: CVSS 9.8・A vulnerability was detected in D-Link AQUILA PRO AI M32 1.03.01/1.10B02. This issue affec
+  - CVE-2026-152803: CVSS 9.8・Improper verification of cryptographic signature in the API authorizer in Media Resource M
+  - CVE-2026-83529: CVSS 9.8・The Front End Users plugin for WordPress is vulnerable to privilege escalation via account
+  - CVE-2026-127227: CVSS 9.6・A flaw was found in Keycloak. When completing an identity provider broker login flow, Keyc
+  - CVE-2026-150126: CVSS 9.6・Authorization bypass through a user-controlled bucket name in the Edge CV Portal in AWS De
+  - CVE-2026-151342: CVSS 9.6・A vulnerability was detected in D-Link DIR-600L 2.17b02. This affects an unknown function 
+  - CVE-2026-151911: CVSS 9.6・BaaRai ARTEX before 0.7.1 contains an indirect prompt injection vulnerability that allows 
+  - CVE-2026-152749: CVSS 9.6・Source review identified potential cross-tenant security-policy manipulation in Security P
+  - CVE-2026-5421: CVSS 9.6・A SSRF vulnerability was identified in Nokia NPC SBI Service. The exploitation of the vuln
+  - CVE-2026-107109: CVSS 9.3・Request-controlled authentication exceptions in the AJAX dispatcher allow unauthenticated 
+  - CVE-2026-107111: CVSS 9.3・Missing object-level authorization and unrestricted field updates in the unauthenticated c
+  - CVE-2026-128787: CVSS 9.3・Authentication Bypass Using an Alternate Path or Channel vulnerability in Mitsubishi Elect
+  - CVE-2026-138658: CVSS 9.3・The access-limit lookup in the web interface (ipstweb) in Zenitel VSFT before 9.6.3.2 remo
+  - CVE-2026-138659: CVSS 9.3・The web interface (ipstweb) in Zenitel VSFT before 9.6.3.2 does not require authentication
+  - CVE-2026-151668: CVSS 9.3・XWiki Pro Macros is a set of macros for XWiki. Pro Macros is not bundled with XWiki Standa
+  - CVE-2026-152634: CVSS 9.3・Schmitech ORBIT before 2.23.1 contains an authentication bypass vulnerability that allows 
+  - CVE-2026-152679: CVSS 9.3・XWiki Platform is a generic wiki platform. Three pages of WikiManager (JoinWiki, LeaveWiki
+  - CVE-2026-152762: CVSS 9.3・XWiki Platform is a generic wiki platform. A vulnerability present in the root parameter o
+  - CVE-2026-75788: CVSS 9.3・A hardcoded shared secret and missing authentication checks in the chat API allow unauthen
+  - CVE-2026-129920: CVSS 9.2・There is a heap-based buffer overflow vulnerability in NI grpc-sideband due to a missing l
+  - CVE-2026-133468: CVSS 9.2・GLPI is a free asset and IT management software package. From 0.71 until 11.0.12 and 12.0.
+  - CVE-2026-138254: CVSS 9.2・Finisher options in the form framework resolve placeholders a second time, after the submi
+  - CVE-2026-149917: CVSS 9.2・The PHP file generator of the extension writes the request URI, response header values and
+  - CVE-2026-75789: CVSS 9.2・Missing destination and file type validation in the file uploader, combined with an AJAX a
+  - CVE-2026-119789: CVSS 9.1・A flaw was found in kubev2v/forklift, the upstream of Red Hat Migration Toolkit for Virtua
+  - CVE-2026-135702: CVSS 9.1・Use of Less Trusted Source vulnerability in Ueberauth.Strategy.Apple in ueberauth ueberaut
+  - CVE-2026-151619: CVSS 9.1・A vulnerability was identified in D-Link DIR-651 1.10NA B02. This affects the function cal
+  - CVE-2026-152638: CVSS 9.1・EDM115 unzip-bot before 7.4.1 contains a path traversal vulnerability in the thumbrename r
+  - CVE-2026-152871: CVSS 9.1・python3-saml through 1.16.0 contains a metadata signature wrapping vulnerability in OneLog
+  - CVE-2026-151308: CVSS 9.0・A security vulnerability has been detected in D-Link DCS-6501LH 3.03.02. The impacted elem
+  - CVE-2026-152979: CVSS 10.0・mcp-atlassian from 0.22.0 before 0.23.1 contains an authentication bypass vulnerability th
+  - CVE-2026-127430: CVSS 9.9・Vulnerability in the Service Delivery Platform product of Oracle Fusion Middleware (compon
+  - CVE-2026-127470: CVSS 9.9・Vulnerability in the Oracle Forms product of Oracle Fusion Middleware (component: Forms Se
+  - CVE-2026-127506: CVSS 9.9・Vulnerability in the Oracle Text component of Oracle Database Server. Supported versions t
+  - CVE-2026-127583: CVSS 9.9・Vulnerability in the Oracle Hyperion Calculation Manager product of Oracle Hyperion (compo
+  - CVE-2026-127438: CVSS 9.8・Vulnerability in the Oracle Managed File Transfer product of Oracle Fusion Middleware (com
+  - CVE-2026-127448: CVSS 9.8・Vulnerability in the Oracle Internet Directory product of Oracle Fusion Middleware (compon
+  - CVE-2026-127451: CVSS 9.8・Vulnerability in the Oracle Internet Directory product of Oracle Fusion Middleware (compon
+  - CVE-2026-127454: CVSS 9.8・Vulnerability in the Oracle Internet Directory product of Oracle Fusion Middleware (compon
+  - CVE-2026-127463: CVSS 9.8・Vulnerability in the Oracle Internet Directory product of Oracle Fusion Middleware (compon
+  - CVE-2026-127468: CVSS 9.8・Vulnerability in the Oracle Forms product of Oracle Fusion Middleware (component: Forms Se
+  - CVE-2026-127507: CVSS 9.8・Vulnerability in the XML Database component of Oracle Database Server. Supported versions 
+  - CVE-2026-127434: CVSS 9.6・Vulnerability in the Oracle Business Process Management Suite product of Oracle Fusion Mid
+  - CVE-2026-147916: CVSS 9.6・Out of bounds read in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote attac
+  - CVE-2026-147941: CVSS 9.6・Out of bounds write in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a remote atta
+  - CVE-2026-147945: CVSS 9.6・Incorrect reference resolution in ANGLE in Google Chrome prior to 159.0.8154.58 allowed a 
+  - CVE-2026-148031: CVSS 9.6・Buffer overflow in GPU in Google Chrome prior to 159.0.8154.58 allowed a remote attacker t
+  - CVE-2023-54427: CVSS 9.3・One-api through 0.6.11-preview.7 contains a use of default credentials vulnerability that 
+  - CVE-2026-152952: CVSS 9.3・mcp-atlassian before 0.24.1 contains a path injection and SSRF vulnerability that allows t
+  - CVE-2026-140311: CVSS 9.2・An authenticated user with upload access submits an HTML file containing an inline script 
+  - CVE-2026-127457: CVSS 9.1・Vulnerability in the Oracle Internet Directory product of Oracle Fusion Middleware (compon
+  - CVE-2026-127505: CVSS 9.1・Vulnerability in the Oracle Autonomous Database Serverless product of Oracle Autonomous Da
+  - CVE-2026-127566: CVSS 9.1・Vulnerability in the Oracle Business Intelligence Enterprise Edition product of Oracle Ana
+  - CVE-2026-127436: CVSS 9.0・Vulnerability in the Oracle Business Process Management Suite product of Oracle Fusion Mid
+  - CVE-2026-127581: CVSS 9.0・Vulnerability in the Oracle Hospitality OPERA 5 Property Services product of Oracle Hospit
+  - CVE-2026-148058: CVSS 9.0・Use after free in Network in Google Chrome prior to 159.0.8154.58 allowed a remote attacke
+
+=== Section 4: SOC推奨情報 ===
+【高優先度】
+■ SOC-2026-12-16-001 VMware vCenter（CVE-2026-123903）・ONLYOFFICE Workspace（CVE-2026-142119）が KEV に追加（連邦機関の期限 12-18）
+  観点: zeroday / 対象: VMware vCenter Server／ONLYOFFICE Workspace
+  採用契機: KEV 収載
+  24h 変化: 12-15 に KEV へ追加。
+  概要: CISA の KEV に 2 件が 12-15 付で追加された（事実）。両者とも認証前の遠隔の攻撃者に悪用され得る CVSS 9.8 の欠陥（EUVD の記述）。悪用の詳細は取得した情報に無い。
+  推奨: vCenter を Broadcom の修正版（9.1.2／9.0.2.0300／8.0 U3m）へ更新する
+  推奨: ONLYOFFICE Workspace（Mono 版）の修正版を確認し、インターネットへの公開有無を棚卸しする
+  推奨: 両製品の管理画面をインターネットに公開しない
+  - CISA KEV: CISA KEV https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+
+■ SOC-2026-12-16-002 Citrix NetScaler SVM（CVE-2026-141110）: 公開 PoC による悪用の観測。管理インターフェースの遮断と更新
+  観点: zeroday / 対象: Citrix NetScaler ADC／Gateway／SVM
+  採用契機: 悪用の報告（Defused Cyber・二次報道）, 公開 PoC
+  24h 変化: 12-15 に悪用の観測を報道。
+  概要: 12-12 に参考 B として扱った Citrix の欠陥で悪用が観測されたと THN が伝えた（事実・二次報道）。管理インターフェースへ到達できることが条件。
+  推奨: 14.1-73.64 以降／13.1-64.43 以降へ更新する
+  推奨: SVM の管理インターフェースを管理ネットワークに限定する
+  推奨: 設定ファイルの持ち出し・想定外のバインドシェルの痕跡を確認する
+  - The Hacker News: Suspected AI Agent Exploits Critical Citrix NetScaler Flaw https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html
+
+【中優先度】
+■ SOC-2026-12-16-003 Cisco ASA／FTD の修正版が 12-16（現地時間）に公開予定。内容は公開後に確認
+  観点: vendor / 対象: Cisco ASA／Secure Firewall Threat Defense
+  採用契機: ベンダーの事前告知
+  24h 変化: 事前告知（12-10 発表・Security NEXT が 12-15 に報道）。
+  概要: Cisco は ASA と FTD の更新を 12-16（現地時間）に公開すると 12-10 に告知した（事実）。CVE・深刻度・悪用の有無は記事に無い。
+  推奨: 12-16 の Cisco のアドバイザリを確認し、該当版と修正版を棚卸しする
+  推奨: 更新の適用枠を確保する
+  - Security NEXT: Cisco、ファイアウォール「ASA」「FTD」の修正版を公開予定 https://www.security-next.com/194225
+
+■ SOC-2026-12-16-004 WatchGuard Fireware OS／WSM の 46 件の脆弱性（9 件が Critical）。IKEv2 の認証前 RCE の可能性
+  観点: vendor / 対象: WatchGuard Fireware OS（Firebox）／WatchGuard System Manager
+  採用契機: ベンダーアドバイザリ
+  24h 変化: アドバイザリ公開（Security NEXT が 12-15 に報道）。
+  概要: Security NEXT によれば、Fireware OS の 43 件と WSM の 3 件、計 46 件（Critical 9・High 20・Medium 17）が公開された。CVE-2026-93887 はモバイル VPN が有効な場合に IKEv2（EAP-MSCHAPv2）のヒープオーバーフローで認証前の RCE につながり得る。悪用は確認されていない（記事時点）。修正版の番号は記事に無い。
+  推奨: モバイル VPN（IKEv2）を使う Firebox を優先して修正版へ更新する
+  推奨: ベンダーのアドバイザリで修正版を確認する
+  - Security NEXT: WatchGuard製品に複数の脆弱性 - 9件が「クリティカル」 https://www.security-next.com/194138
+
+【低優先度】
+■ SOC-2026-12-16-005 Apple が 347 件の脆弱性を修正（libxslt の CVE-2026-125350 は Chrome で悪用済み）
+  観点: vendor / 対象: Apple iOS／iPadOS／macOS／visionOS／Safari
+  採用契機: ベンダーの大規模更新
+  24h 変化: 12-15 公開。
+  概要: Apple は 10 件のアドバイザリで 347 件を修正した。悪用を示す記載は Apple 側に無い。詳細は trends_cve を参照。
+  推奨: Apple 製品を最新版へ更新する
+  - SecurityWeek: Vulnerability Exploited in Chrome Among 347 Fixed by Apple https://www.securityweek.com/vulnerability-exploited-in-chrome-among-347-fixed-by-apple
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【周辺諸国動向】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-16
+走査: 候補 95件 / ゲート対象 3件 / 処理済 3件 / 未処理 0件（状態: ok）
+※ 国への該当は『記事がその国に言及している』ことを示すだけで、攻撃の主体を意味しない。
+※ 事実は出典番号付きで記し、推測は『（推測）』と確度を付けて分けている。
+
+■ 中国（CN）
+
+（本日の該当なし）
+
+■ ロシア（RU）
+
+（本日の該当なし）
+
+■ 北朝鮮（KP） [primary]
+
+------------------------------------------------------------
+[nbr-2026-12-16-001] TRM Labs: 北朝鮮関連の暗号資産窃取が 2026 年に累計約 74.1 億ドルで過去最大（NK News 経由）
+------------------------------------------------------------
+
+区分: サイバー関連活動
+国との関係: 国家との関係を情報源が明示
+原題: North Korean crypto theft hits record $7.4B, dominating global losses in 2026（言語: en）
+
+【帰属（情報源の記述）】
+TRM Labs（NK News 経由） は次のように述べている: 「North Korean actors stole about $7.41 billion in cryptocurrency so far in 2026（NK News の記述）」（確度: 中）
+※ 本レポートが帰属を判断したものではなく、情報源の記述の引用である。
+
+【事実】
+・NK News は TRM Labs の報告として、北朝鮮の関与する主体が 2026 年に約 74.1 億ドルの暗号資産を盗み、世界の窃取額の 83% を占めたと報じた。前年（2025）は 18.2 億ドル（世界の 63%）、2017 年からの累計は約 128 億ドルとされる。 [1]
+・副題は、64 億ドルの Binance の侵害が 2026 年の総額の大半を占めたとする（本文の詳細は取得できていない）。 [1]
+
+【評価】
+（推測）窃取額の急増は少数の巨額事案に偏っている可能性があり、年初来の累計であって通年の値ではない。算出方法・『窃取』の定義は記事に示されていない。（確度: 低）
+
+【出典の評価】
+一次情報: いいえ / 独立した情報源: 1件 / 国営メディア等の政府系: いいえ
+注意: TRM Labs の数値を NK News が伝えた二次情報。算出方法と帰属の根拠は記事に示されておらず、独立した検証は取得した情報に無い。
+
+【参照】
+[1] https://www.nknews.org/2026/12/north-korean-crypto-theft-hits-record-7-4b-dominating-global-losses-in-2026（NK News / 報道 / en）
+
+■ 韓国（KR）
+
+（本日の該当なし）
+
+■ 台湾（TW） [regional]
+
+------------------------------------------------------------
+[nbr-2026-12-16-002] 蔡英文前総統が台湾・日本・米国による海底ケーブルの共同防護を呼びかけ（Taipei Times）
+------------------------------------------------------------
+
+区分: 政策・法制
+国との関係: 文脈情報（国との関係の主張なし）
+原題: Tsai urges Taiwan, Japan, US to jointly protect undersea cables（言語: en）
+
+【事実】
+・Taipei Times によれば、蔡英文前総統は台湾・米国・日本などの太平洋のパートナーに、海底ケーブルを守るための協力の強化を呼びかけた（台湾・米国の国家レジリエンス・サミットでの発言）。 [1]
+・記事は 2023 年の一連のケーブル損傷に触れ、台湾がマイクロ波回線の増強と 700 か所超への衛星端末の設置を進めていると伝える。記事はこれらの損傷を特定の国に帰していない。 [1]
+
+【評価】
+（推測）通信インフラの冗長化を日米台の連携課題として位置づける発言で、日本の政策への直接の影響は情報源に示されていない。（確度: 低）
+
+【非サイバー情勢との関連: 国家戦略】
+事実: 蔡氏は権威主義体制が台湾などへ認知操作を行っていると述べたが、国名は挙げなかった（記事）。 [1]
+（推測）サイバー・物理の両面で重要インフラの防護を同盟国と共同で行う論調。国名の言及が無いため特定の国との関係は主張しない。（確度: 低）
+
+【出典の評価】
+一次情報: いいえ / 独立した情報源: 1件 / 国営メディア等の政府系: いいえ
+注意: 前総統（現職の政府ではない）の発言を新聞が伝えた二次情報。ケーブル損傷の原因の帰属は記事に無い。
+
+【参照】
+[1] https://www.taipeitimes.com/News/taiwan/archives/2026/12/15/2003869494（Taipei Times / 報道 / en）
+
+【除外サマリー（周辺諸国動向）】
+・言及のみ: 1件
+
+周辺諸国動向 — サイバー関連活動1件 / 政策・法制1件 / 組織0件 / サイバーセキュリティ関連企業0件 / 地政学（非サイバー情勢）0件 / 除外1件
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【攻撃基盤プロファイル】（報告専用・予報の入力には使用しない）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+対象日: 2026-12-16
+状態: 正常 / 指標 5件（補強 5 / スキップ 0 / 解析不能 0）/ 照会 15回（成功 13 / データなし 2 / 失敗 0）
+※ すべて公開データベースへの受動照会である。IoC の指す IP・ドメインへは接続していない。
+※ 取得時刻は照会した時点であり、攻撃が行われた時点の状態ではない。
+※ 要約はスクリプトが応答から機械的に作ったもので、推測は含まない。インフラの類似だけで帰属しない。
+
+■ IPアドレス
+
+------------------------------------------------------------
+[inf-2026-12-16-001] 134[.]122[.]128[.]145（IPアドレス）
+------------------------------------------------------------
+
+報告元: SilverFox-2026-BelarusValleyRAT
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 134.122.128.0/24（広告中）
+ASN・保有者: AS152194 CTGSERVERLIMITED-AS-AP - CTG Server Limited
+アドレス割当: Administered by ARIN
+
+【国（近似）】
+SG
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 80, 443
+CPE（ソフトウェア・バージョン）: cpe:/a:f5:nginx
+タグ: pqc
+ホスト名（情報源の記述）: jmbox01[.]icu, www[.]jmbox01[.]icu
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+・ホスト名は情報源の記述であり、当該 IP の所有者を示すとは限らない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-15T22:31:45Z 成功
+・ripestat.geolocation 2026-12-15T22:31:46Z 成功
+・internetdb 2026-12-15T22:31:46Z 成功
+
+------------------------------------------------------------
+[inf-2026-12-16-002] 134[.]122[.]130[.]202（IPアドレス）
+------------------------------------------------------------
+
+報告元: SilverFox-2026-BelarusValleyRAT
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 134.122.130.0/24（広告中）
+ASN・保有者: AS152194 CTGSERVERLIMITED-AS-AP - CTG Server Limited
+アドレス割当: Administered by ARIN
+
+【国（近似）】
+SG
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-15T22:31:46Z 成功
+・ripestat.geolocation 2026-12-15T22:31:47Z 成功
+・internetdb 2026-12-15T22:31:48Z データなし
+
+------------------------------------------------------------
+[inf-2026-12-16-003] 137[.]220[.]155[.]23（IPアドレス）
+------------------------------------------------------------
+
+報告元: SilverFox-2026-BelarusValleyRAT
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 137.220.155.0/24（広告中）
+ASN・保有者: AS4907 BGPNETPTELTD-AS-AP - BGPNET PTE. LTD.
+アドレス割当: Administered by ARIN
+
+【国（近似）】
+JP
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 80, 443, 3000
+CPE（ソフトウェア・バージョン）: cpe:/a:f5:nginx:1.24.0, cpe:/o:canonical:ubuntu_linux, cpe:/o:linux:linux_kernel
+タグ: eol-product
+脆弱性（情報源の推定・未検証）: CVE-2023-44487, CVE-2025-23419
+ホスト名（情報源の記述）: apk[.]xinghufenghu[.]click, cloud[.]wanjunsmt[.]beer
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+・脆弱性の一覧は情報源（Shodan）の推定であり、検証されていない。
+・ホスト名は情報源の記述であり、当該 IP の所有者を示すとは限らない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-15T22:31:48Z 成功
+・ripestat.geolocation 2026-12-15T22:31:50Z 成功
+・internetdb 2026-12-15T22:31:50Z 成功
+
+------------------------------------------------------------
+[inf-2026-12-16-004] 82[.]23[.]246[.]75（IPアドレス）
+------------------------------------------------------------
+
+報告元: SilverFox-2026-BelarusValleyRAT
+
+【経路・保有者（RIPEstat）】
+プレフィックス: 82.23.246.0/24（広告中）
+ASN・保有者: AS138643 CXICL-AS-AP - XINYUAN INTERCONNECT COMPANY LTD
+アドレス割当: RIPE NCC (Status: ALLOCATED)
+
+【国（近似）】
+KH
+
+【稼働状況（Shodan InternetDB が保有する情報）】
+開放ポート: 80
+CPE（ソフトウェア・バージョン）: なし
+タグ: なし
+
+【注意】
+・国は位置情報データベースによる近似であり、攻撃者の所在を示さない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・ripestat.prefix 2026-12-15T22:31:50Z 成功
+・ripestat.geolocation 2026-12-15T22:31:51Z 成功
+・internetdb 2026-12-15T22:31:51Z 成功
+
+■ ドメイン
+
+------------------------------------------------------------
+[inf-2026-12-16-005] deutz-diagnose[.]de（ドメイン）
+------------------------------------------------------------
+
+報告元: Deutz の診断ソフト SerDia の更新経路が侵害され認証情報窃取スクリプトが配布（Microsoft は AOF の関与を推定）
+
+【観測されたホスティング先（urlscan・パッシブDNS）】
+IPアドレス: 85[.]209[.]49[.]57, 91[.]250[.]113[.]206
+ASN: AS197540 netcup-AS netcup GmbH, DE
+Server ヘッダ: nginx
+件数: urlscan の該当スキャン 95件 / パッシブDNSの記録 3件
+
+【注意】
+・urlscan の履歴は過去30日の他者のスキャンに限られる。
+・パッシブ DNS は観測された範囲の履歴であり、網羅ではない。
+
+【照会】（公開データベースへの受動照会・IoC 自体へは接続していない）
+・rdap.domain 2026-12-15T22:31:51Z データなし
+・urlscan.search 2026-12-15T22:31:52Z 成功
+・mnemonic.pdns 2026-12-15T22:31:53Z 成功
+
+攻撃基盤プロファイル — 補強5件 / スキップ0件 / 解析不能0件
