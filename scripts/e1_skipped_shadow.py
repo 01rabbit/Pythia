@@ -35,6 +35,30 @@ def kev_added():
     return rel[:10], out
 
 
+def kev_last_retrieved():
+    """KEV を最後に取得（または再確認）した時刻。台帳の『発行時点で未収載』の前提を支える鮮度の根拠。
+
+    スナップショットの dateReleased は CISA の更新日で、取得が止まっていても古いまま残る。
+    収集停止で古い版を参照すると、実際は収載済みの CVE を未収載として台帳に載せてしまう（2026-12-16）。
+    """
+    best = None
+    for p in glob.glob(os.path.join(ROOT, "forecaster/evidence/manifests/**/*.json"), recursive=True):
+        try:
+            doc = json.load(open(p))
+        except ValueError:
+            continue
+        for e in doc.get("evidence", []):
+            if e.get("source_type") != "cisa_kev":
+                continue
+            stamps = [e.get("retrieved_at_utc")]
+            re_ = (e.get("extract") or {}).get("reconfirmed_at_utc")
+            stamps += re_ if isinstance(re_, list) else [re_]
+            for t in stamps:
+                if t and (best is None or t > best):
+                    best = t
+    return best
+
+
 def digest(doc):
     body = {k: v for k, v in doc.items() if k != "ledger_sha256"}
     return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -59,6 +83,11 @@ def cmd_issue(a):
         raise SystemExit("観測ファイルが無い")
     obs = json.load(open(obs_path[0]))["observations"]
     asof, added = kev_added()
+    retrieved = kev_last_retrieved()
+    now = dt.datetime.now(dt.timezone.utc)
+    if retrieved is None or now - dt.datetime.fromisoformat(retrieved.replace("Z", "+00:00")) > dt.timedelta(hours=a.max_kev_age_hours):
+        raise SystemExit(f"KEV の最終取得が {retrieved}（{a.max_kev_age_hours} 時間より古い／記録なし）のため台帳を発行しない。"
+                         "古い KEV 版では『発行時点で未収載』を保証できない。日次サマリーに記録すること（遡及発行はしない）")
     D = dt.date.fromisoformat(day)
     skip_issued = issued_cves(day)
     cands = []
@@ -70,11 +99,14 @@ def cmd_issue(a):
                 continue
             if c in added and dt.date.fromisoformat(added[c]) <= D:
                 continue
+            if "KEV" in (o.get("source", {}).get("name") or "").upper():
+                continue  # 観測自体が KEV 収載を根拠にしている。取得済みスナップショットより後の収載を拾う（2026-12-16）
             cands.append({"cve_id": c, "exploitation_stage": o["exploitation_stage"], "observation_id": o["observation_id"],
                           "source": o.get("source", {}).get("name")})
     doc = {"_schema_version": "1.0", "mode": "shadow", "forecast_date": day,
            "issued_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "kev_snapshot_date_released": asof,
+           "kev_last_retrieved_at_utc": retrieved,
            "hit_criteria": f"候補 CVE の KEV dateAdded が {D + dt.timedelta(days=1)}〜{D + dt.timedelta(days=3)}（fast_72h）または〜{D + dt.timedelta(days=7)}（slow_7d）に入る。事前固定・緩和しない（原則D）。",
            "windows_days": WINDOWS, "candidates": cands, "counts_toward_primary_metrics": False}
     doc["ledger_sha256"] = digest(doc)
@@ -108,5 +140,6 @@ def cmd_score(a):
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("cmd", choices=["issue", "score"])
 ap.add_argument("--date")
+ap.add_argument("--max-kev-age-hours", type=float, default=36.0)
 a = ap.parse_args()
 cmd_issue(a) if a.cmd == "issue" else cmd_score(a)
