@@ -265,3 +265,6 @@
 | zotero-mcp-server の公式リリース 0.18.1 乗っ取り（Windows／macOS ローダ） | C3 | 2026-12-15 | 参考B（X=5 Y=4・新規） | 2026-12-15 | YES | The Hacker News 2026-12-14・メンテナ認証情報の窃取・StepSecurity/Socket/SafeDep・帰属なし |
 | Citrix NetScaler SVM（CVE-2026-141110）を AI ペンテストエージェントが約 6 時間で悪用した疑い（Defused Cyber） | A | 2026-12-16 | 本編（X=5 Y=5・新規） | 2026-12-16 | YES | THN 経由の二次報道・AI 関与の技術的根拠なし・推定 |
 | Deutz SerDia 更新経路の侵害（Microsoft は AOF の関与を推定） | A | 2026-12-16 | 参考B（X=5 Y=6・新規） | 2026-12-16 | YES | SecurityWeek（Microsoft）・1,000 台超・攻撃者未特定 |
+| VMware vCenter（CVE-2026-123903）の悪用が『AI 支援』と報道（SecurityWeek） | A | 2026-12-17 | 本編（X=5 Y=6・新規） | 2026-12-17 | YES | 副題のみ・公開 PoC 複製・11-29 開始・AI 関与の技術的根拠なし |
+| Allstate が障害を『AI 駆動のサイバー攻撃』と説明 | A | 2026-12-17 | 参考B（X=3 Y=5・新規） | 2026-12-17 | YES | 企業の説明・技術的根拠なし |
+| Kaspersky: pickle 悪用（Hugging Face 感染モデル・PyInstaller） | C | 2026-12-17 | 参考B（X=4 Y=4・新規） | 2026-12-17 | YES | 本文未取得・事例数不明 |

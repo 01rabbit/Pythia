@@ -319,3 +319,4 @@
 | Turla（Microsoft: Storm-2453 は Secret Blizzard のサブクラスタ・中程度の確度・帰属信頼度: 中） | Turla-2026-ShadowWraith-Storm2453 | 2026-12-13 | 本編（P=6 Q=4） | 2026-12-13 | YES | Microsoft（THN経由）2026-12-11・ShadowWraith（運用者のC#をメモリ上でコンパイル実行する.NETバックドア）・FrostyMorph/FrostyStash（=GTIG STOCKSTAY）・標的はアジア・中東・ウクライナ・初観測時期/侵入経路/被害数は未公表・IOC未取得 |
 | FSB Center 16（英国政府が帰属・ロシアは否定・帰属信頼度: 中） | FSB-Center16-2026-UKEnergyAttack | 2026-12-15 | 注目動向（P=6 Q=4） | 2026-12-15 | YES | SecurityWeek（AP）2026-12-14・英首相が6月の英エネルギー部門攻撃をFSBの仕業と『ほぼ確実』・Center 16に制裁・詳細/Technique非公表 |
 | Silver Fox（Kaspersky が中程度の確度で帰属・ValleyRAT は複数グループ共有） | SilverFox-2026-BelarusValleyRAT | 2026-12-16 | 注目動向（P=5 Q=3） | 2026-12-16 | YES | Kaspersky Securelist 12-15・Telegram 経由 LNK→ValleyRAT・ベラルーシ組織 1 件・国家との関係の主張なし |
+| 不明（ESET が『イラン寄り』の新グループと評価・帰属未確定） | Unattributed-2026-RandReaperUEFIWiper | 2026-12-17 | 注目動向（P=4 Q=2） | 2026-12-17 | YES | THN／BleepingComputer（ESET）・Rust 製 UEFI ワイパー・イスラエルの防衛関連企業 1 社・本文未取得・Technique 非付与 |
