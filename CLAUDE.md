@@ -93,6 +93,7 @@ forecaster/knowledge/kev-hazard-stats.json ← E1窓内発生率の母集団別�
 forecaster/knowledge/poc-hazard-stats.json ← E4窓内発生率の母集団別実測（strata.kev_added_le_1d_no_poc=p_channel の正本〈順位1・条件付き採用〉・le_7d以降は発行遅延時の参照値・Metasploit含む/除くを併記・CI下限が0.10を割れば採用取消・hit_criteria変更には使用禁止）
 forecaster/knowledge/epss-kev-calibration.json ← EPSS×KEV較正統計（M3のEPSS条件の感度実測・P(KEV|EPSS高)の根拠には使用禁止。全件監査証跡は epss-kev-calibration-entries.json に分離）
 scripts/check_knowledge_untouched.py     ← 日次コミット前の knowledge/ 無変更チェック（行動原則5の機械的ガード・SKILL.md Step 4 で実行）
+scripts/ensure_fresh_collection.py       ← Step 0.4 収集の鮮度確認（最終収集が古い時だけ daily-pipeline.yml を dispatch で補う・フェイルソフト・2026-12-16 追加）
 scripts/check_report_consistency.py      ← 日次コミット前の JSON×派生テキスト整合チェック（書き起こし乖離の機械的ガード・読み取り専用・SKILL.md Step 4 で実行）
 # ★戦術予報 TF-1（設計正本「戦術予報士 v2」第1段階・2026-08-29 追加・shadow運用）
 #   Pythia の中核予報は「CISA が何をするか」ではなく「敵が次にどの状態へ進むか」である。
@@ -168,7 +169,10 @@ Claude Code Routines が毎日 07:00 JST に `SKILL.md` のパイプラインを
 KEV を 2 時間おきに取得すると E1 の実時刻を ±2 時間で挟める）。
 raw ファイル（`news-YYYY-MM-DD.json` 等）は同一 UTC 日付の各回を union で追記し、同日に同一内容を
 再取得した証跡は `retrieved_at_utc` を変えず `extract.reconfirmed_at_utc` に再確認時刻だけを足す。
-Actions 無料枠（private・月 2,000 分）に収めるため、情報源別に毎時起動する設計は採らない。
+リポジトリは 2026-12-16 時点で public（標準ランナーは無料）。ただし schedule 実行は GitHub 側で間引かれる
+（2026-12-02〜15 の実測で設計 12 回/日に対し 1〜4 回/日・失敗は 0 件）。schedule だけに依存せず、
+日次 SKILL.md Step 0.4（`scripts/ensure_fresh_collection.py`）が収集の古さを検知して dispatch で補い、
+`daily-healthcheck.yml` が直近 24 時間の収集数を監視する。情報源別に毎時起動する設計は採らない。
 `.skills/collect-evidence/SKILL.md` は Actions が実行時間上限で止まった際の代替手段であり、
 その間だけ Routines 画面から 03:17 JST の Routine として手動登録する
 （ツール経由での自動登録手段はない）。

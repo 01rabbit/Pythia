@@ -182,6 +182,49 @@ jobs:
               core.warning(`${date}: deliverables missing on main and on all open PRs. Opened issue #${created.data.number}.`);
             }
 
+      # ★2026-12-16 追加: 収集の間引き検知。GitHub の schedule 実行は間引かれうる
+      # （2026-12-02〜15 の実測で設計 12 回/日に対し 1〜4 回/日・失敗は 0 件）。
+      # 成果物の有無だけでは「収集が少ない」ことに気づけないため、直近 24 時間の
+      # `collect:` コミット数を数える。自動クローズ対象（[Alert]/[Verify]）と混ざらないよう
+      # タイトル接頭辞 `[Collect]`・ラベル `collection-health` を使う。
+      - name: Check collection cadence
+        uses: actions/github-script@v7
+        env:
+          MIN_COLLECTIONS_24H: '6'
+          TODAY_JST: ${{ steps.date.outputs.date }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const min = Number(process.env.MIN_COLLECTIONS_24H);
+            const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+            const commits = await github.paginate(github.rest.repos.listCommits, {
+              owner, repo, since, per_page: 100,
+            });
+            const count = commits.filter((c) => c.commit.message.startsWith('collect:')).length;
+            core.info(`collect commits in last 24h: ${count} (min ${min}, design 12)`);
+            if (count >= min) return;
+
+            const title = `[Collect] 収集の間引き ${process.env.TODAY_JST}`;
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, labels: 'collection-health', state: 'open', per_page: 50,
+            });
+            if (open.some((i) => i.title === title)) return;
+            await github.rest.issues.create({
+              owner, repo, title, labels: ['collection-health'],
+              body: [
+                '## 収集の間引きアラート',
+                '',
+                `直近 24 時間の収集コミットは ${count} 件でした（設計 12 回/日・下限 ${min}）。`,
+                'GitHub の schedule 実行が間引かれている可能性があります（ワークフローの失敗ではありません）。',
+                '',
+                '### 対応',
+                '1. `Daily Feed Collection` を Actions 画面から `Run workflow`（workflow_dispatch）で 1 回実行する',
+                '2. 日次 Routine は Step 0.4 で収集が古い場合に自動で dispatch する（`scripts/ensure_fresh_collection.py`）',
+                '',
+                '_このIssueはGitHub Actions (`daily-healthcheck.yml`) により自動作成されました_',
+              ].join('\n'),
+            });
+
       # 成果物がmainに揃った時点で、対応するトラッキングIssueを自動クローズする。
       # 人手で起票されたIssueは対象外（bot起票かつ定型タイトルのもののみ）。
       - name: Close resolved tracking issues
