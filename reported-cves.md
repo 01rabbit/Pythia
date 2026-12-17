@@ -814,3 +814,7 @@
 | CVE-2025-54249 | Adobe Experience Manager | 2026-12-17 | kev_listed | 2026-12-17 | YES | SOC 欄（KEV 一括追加 22 件の 1 件）・KEV 12-16 収載・悪用の詳細なし |
 | CVE-2026-41225 | F5 BIG-IP | 2026-12-17 | kev_listed | 2026-12-17 | YES | SOC 欄（KEV 一括追加 22 件の 1 件）・KEV 12-16 収載・悪用の詳細なし |
 | CVE-2026-86934 | Claris FileMaker Server | 2026-12-17 | kev_listed | 2026-12-17 | YES | SOC 欄（KEV 一括追加 22 件の 1 件）・KEV 12-16 収載・悪用の詳細なし |
+| CVE-2026-151754 | Barracuda Email Security Gateway（OS コマンドインジェクション・CVSS 4.0: 9.2） | 2026-12-18 | active_exploitation | 2026-12-18 | YES | 注目CVE欄・Barracuda が悪用（root 取得・ログ削除）を公表・パッチ BNSF-40690／9.4.0.033・KEV 12-17 収載（期限 12-20） |
+| CVE-2026-154269 | Drupal core JSON:API（アクセス制御不備・情報漏えい） | 2026-12-18 | active_exploitation | 2026-12-18 | YES | 注目CVE欄・Drupal が悪用を公表・12.0.1／11.5.1／11.4.15／10.6.24・KEV 12-17 収載（期限 12-20） |
+| CVE-2026-133146 | Ping Identity PingAM（自己登録ジャーニーの予約済み識別子衝突・CVSS 4.0: 9.5） | 2026-12-18 | kev_listed | 2026-12-18 | YES | 注目CVE欄・KEV 12-17 収載（期限 12-20）・解説する報道なし |
+| CVE-2026-143945 | Node.js 26 JSON.parse()（V8 use-after-free・CVSS 9.8） | 2026-12-18 | none | 2026-12-18 | YES | 動向欄・26.15.1 で修正・公的な攻撃の兆候なし |

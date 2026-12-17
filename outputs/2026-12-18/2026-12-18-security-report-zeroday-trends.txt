@@ -1,0 +1,104 @@
+PYTHIA 日次セキュリティレポート 2026-12-18（Section 2: ゼロデイ・トレンド）
+調査期間: 2026-12-17T07:00:00+09:00 〜 2026-12-18T07:00:00+09:00
+
+【ゼロデイ特報】
+（該当なし）
+
+【APT活動】
+■ TA393-2026-GulfCredentialPhishing [P4/Q3] TA393（Proofpoint の呼称・Bahamut と重なる）
+  帰属: 不明（Proofpoint は『雇われハッカー集団』と評価。国家との関係は情報源が示していない）（信頼度: low）
+  最終確認: 2026-09（観測期間の終わり・報道は 2026-12-17）
+  24h 変化: [2026-12-17] Proofpoint が湾岸地域を狙う雇われ型クラスター TA393 を公表。[新規]（Proofpoint／The Hacker News／Dark Reading）
+  概要: The Hacker News によれば Proofpoint は、2025-11 から 2026-09 にかけて UAE とサウジアラビアの政府・投資・エネルギー組織と関連する助言機関を狙う、スパイ目的の低頻度・標的型の認証情報フィッシングのクラスター TA393 を観測した（事実・情報源の観測）。Proofpoint は、複数の依頼者のために動く雇われハッカー集団と評価し、運用は UTC+03:00 の日曜〜木曜の勤務パターンに合致するという。今年 4 月に Access Now・Lookout・SMEX が MENA 地域で開示した雇われ型キャンペーン（中程度の確度で Bitter（TA397）に帰属）とは、手口とインフラが異なり TA397 とは別と Proofpoint は評価する。観測された活動の 3 分の 1 超は関係維持目的の無害な会話の導入だった。国家との関係・依頼者は取得した情報に無く、本稿では帰属しない。
+  Technique: T1566 Phishing（低頻度で標的を絞った認証情報フィッシング。地域のサービス・メディアを装う送信ドメインを使用（THN の記述。下位技術は特定しない））（付与したのは THN が記述する認証情報フィッシングのみ。マルウェアは使わずメールボックスへのアクセスと認証情報収集で足りるとする Proofpoint の評価に基づき、他の Technique は付与しない。）
+  IOC: 取得した情報に無し
+  検知: ハッシュ等の IOC は取得した情報に無い。
+  - The Hacker News: Suspected Hack-for-Hire Group Targets Gulf Strategic Sectors With Targeted Credential Phishing https://thehackernews.com/2026/12/suspected-hack-for-hire-group-targets.html
+  - Dark Reading: UAE, Saudi Institutions Targeted by Hackers for Hire https://www.darkreading.com/cyberattacks-data-breaches/uae-saudi-institutions-hackers-hire
+
+
+【注目CVE（リスト外）】
+■ CVE-2026-151754 [critical] [軸1=9/軸2=8] Barracuda Email Security Gateway（ESG）ファームウェア（メールログ処理 Web エンドポイント）
+  ベンダー: Barracuda Networks
+  影響版: ESG ファームウェア 9.4.0.033 より前の全版。9.4.x／9.3.x／9.2.x はパッチ BNSF-40690 を適用、9.1.x 以前は修正を出さず 9.4.0.033 へ更新（THN／Barracuda）
+  CVSS v4: 9.2／KEV: 収載(2026-12-17・期限 2026-12-20)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-17] Barracuda が ESG の悪用を公表しパッチを配信。CISA が KEV に追加（期限 12-20）。[新規]（CISA KEV／The Hacker News／Security NEXT）
+  概要: The Hacker News によれば Barracuda は、ESG アプライアンスのコマンドインジェクション（CVSS 4.0: 9.2）が悪用され、攻撃者が root 権限を得て永続的な不審ファイルを置き、ログ項目を削除したと公表した（事実）。認証不要で、Web インターフェースへのネットワーク到達性があれば悪用でき、「限られた数の ESG」への悪用を確認したという。Mandiant の技術情報では、メールログを処理する Web コンポーネントが認証を確認せず、細工したメールのメタデータがログに残ると攻撃者のコマンドが実行される（特権は Web サービス権限で、root への昇格はあり得ると記述）。CISA は 2026-12-17 付で KEV に追加した（期限 12-20）。攻撃開始時期・被害数・攻撃主体は取得した情報に無い。2023 年の ESG ゼロデイ事案との関連を示す記述は THN の記事に無い。11 月 2 日に開示された別の ESG 脆弱性 2 件とは別物で、そのパッチでは修正されない。
+  Technique: T1190（THN（Barracuda の公表）: 認証なしの遠隔の攻撃者が Web インターフェース経由で OS コマンドを実行でき、悪用が確認されたため T1190 を付与）
+  Technique: T1070（THN／Security NEXT: Barracuda は悪用でログ記録の削除が確認されたと公表したため T1070 を付与（下位技術は情報源に無く付与しない））
+  緩和: BNSF-40690 の適用（または 9.4.0.033 への更新）を確認する。自動パッチを無効にしている機器は手動で適用する
+  緩和: Web インターフェースへのアクセスを信頼できるネットワークに制限する（インターネットから到達不能な機器は露出が小さい）
+  緩和: パッチは新規の攻撃を防ぐだけで、既に置かれた不審なファイルや設定変更は除去しない。不審なファイル・予期しないスケジュールタスク・ログの欠落があれば Barracuda サポートへ連絡する
+  検知: ESG の予期しないファイル・スケジュールタスク、ログの空白期間、Web インターフェースへの不審なリクエストと直後のメールログの異常を確認する（THN の記述に基づく）。
+  - CISA: CISA Adds Three Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog
+  - The Hacker News: Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs https://thehackernews.com/2026/12/hackers-exploit-critical-barracuda-flaw.html
+  - Security NEXT: 「Barracuda ESG」に脆弱性、悪用も確認 - 修正や侵害調査を https://www.security-next.com/194356
+  - ENISA EUVD: EUVD-2026-158841 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-158841
+
+■ CVE-2026-133146 [high] [軸1=8/軸2=5] Ping Identity PingAM（自己登録ジャーニーの予約済み識別子との衝突）
+  ベンダー: Ping Identity
+  影響版: 既定・未ハードニングのセルフホスト PingAM（PingIDM 併用・ForgeOps 構成を含む）で、自己登録ジャーニーが最上位レルムに公開されている場合（NVD の記述）。版番号は未取得
+  CVSS v4: 9.5／KEV: 収載(2026-12-17・期限 2026-12-20)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-17] CISA が KEV に追加（期限 12-20）。[新規]（CISA KEV／NVD／EUVD）
+  概要: CISA は 2026-12-17 付で PingAM の脆弱性（CVE-2026-133146）を KEV に追加した（事実・期限 12-20）。NVD の記述では、既定の未ハードニングのセルフホスト PingAM で自己登録ジャーニーが最上位レルムに公開されている場合、攻撃者が予約済み識別子と衝突するユーザー名を登録して一時的に意図しない昇格アクセスを得られる（CVSS 4.0: 9.5・認証前・ネットワーク経由）。EUVD は exploited_since を 2026-12-17 とする。本件を解説する報道記事は窓内の収集データに無く、悪用の主体・規模・修正版の番号・悪用の経緯は取得した情報に無い。
+  Technique: T1190（NVD の記述: 自己登録ジャーニーを公開した PingAM に対し認証前（PR:N）にネットワーク経由で予約済み識別子と衝突するユーザー名を登録でき、KEV 収載（悪用確認）のため T1190 を付与）
+  緩和: Ping Identity のアドバイザリに従い修正・緩和策を適用する（FCEB 期限 2026-12-20）
+  緩和: 自己登録ジャーニーを最上位レルムに公開している場合は公開の要否を見直す（NVD の記述が示す条件）
+  検知: 自己登録ジャーニーでの予約済み識別子に近いユーザー名の登録、登録直後の昇格したアクセス・管理系操作を確認する（推測）。
+  - CISA: CISA Adds Three Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog
+  - ENISA EUVD: EUVD-2026-160005 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-160005
+
+■ CVE-2026-154269 [high] [軸1=6/軸2=7] Drupal core（JSON:API モジュールのアクセス制御不備）
+  ベンダー: Drupal
+  影響版: Drupal core 10.6.24 まで／11.0.0〜11.4.15／11.5.0〜11.5.1／12.0.0〜12.0.1（JSON:API モジュールを有効にしたサイトのみ・EUVD の記述）
+  CVSS v3: 5.3／KEV: 収載(2026-12-17・期限 2026-12-20)／悪用: あり／公開PoC: 未確認
+  24h 変化: [2026-12-17] Drupal が JSON:API の悪用を公表し修正版を公開。CISA が KEV に追加（期限 12-20）。[新規]（CISA KEV／The Hacker News／Security NEXT）
+  概要: The Hacker News によれば Drupal セキュリティチームは、core の JSON:API モジュールのアクセス制御不備（CVE-2026-154269）が『実際に悪用されている』と公表した（事実）。認証なしで制限されたサイトデータを読み取れる情報漏えいで、勧告にはデータ改ざん・コード実行・サイト乗っ取りの確立は記録されていない。JSON:API を有効にしたサイトだけが影響を受ける。Drupal は 3 つのサポート系統に加え、先週 EOL となった Drupal 10 にも例外的に 10.6.24 を提供した。攻撃の件数・開始時期・窃取データは未公表。CVSS v3.1 は EUVD の 5.3（機密性: 低）だが、Drupal 自身は 17/25 の critical と評価している（評価体系が異なる）。別の勧告で JSON:API Resources（コントリビュートモジュール）の CVE-2026-154272 も critical とされる。CISA は 2026-12-17 付で KEV に追加した（期限 12-20）。
+  Technique: T1190（THN（Drupal セキュリティチームの公表）: 認証なしで悪用できる公開サイトのアクセス制御不備が『実際に悪用されている』とされたため T1190 を付与）
+  緩和: 修正版へ更新する（12.0.1／11.5.1／11.4.15。Drupal 10 は 10.6.24 を適用のうえ 11.4 以上へ移行）
+  緩和: 直ちに更新できない場合は JSON:API モジュールをアンインストールする（JSON:API 経由で読んでいるコンテンツ・分離型フロントエンドへの影響を事前に確認）
+  緩和: 本番サイトで jsonapi.debug: true を有効にしない（修正版は meta.omitted の出力をこの設定時のみに制限）
+  検知: JSON:API への認証なしの大量・異常な取得リクエスト、通常は参照されないリソースへのアクセスを確認する（推測）。Drupal の勧告に IOC・検知手順は無い。
+  - CISA: CISA Adds Three Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog
+  - The Hacker News: Drupal Warns of Actively Exploited Critical JSON:API Flaw That Can Expose Restricted Data https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html
+  - Security NEXT: 「Drupal」に脆弱性、悪用も - サポート終了直後の「同10」にも修正版 https://www.security-next.com/194335
+  - CERT-FR (ANSSI): Vulnérabilité dans Drupal (17 décembre 2026) https://www.cert.ssi.gouv.fr/
+  - ENISA EUVD: EUVD-2026-160345 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-160345
+
+
+【動向】
+■ TREND-2026-12-18-001 FortiWeb（CVE-2026-142383）の悪用の詳細：ハニーポットで 12-15 に初観測、管理者の裏口アカウントを作り設定・パスワードを窃取（パッチ適用後も裏口は残る）
+  24h 変化: [2026-12-17] FortiWeb 悪用の観測詳細（初観測 12-15・裏口アカウント・設定窃取）。[続報]（The Hacker News（Lava Security））
+  概要: The Hacker News によれば、Lava Security は 12-15 に自社ハニーポットで CVE-2026-142383（パストラバーサルによる認証回避・CVSS 9.8）の悪用を初めて観測し、攻撃者が管理者の裏口アカウントを作成したと報告した（事実・情報源の観測）。翌日にはその裏口アカウントでログインした侵入者が 2 時間足らずで機器の設定を窃取して保存パスワードを回収し、WAF の背後の内部アプリケーションにサインインしたという。更新は脆弱性を塞ぐが、既に作られた裏口アカウントは除去しない。管理インターフェースをインターネットに出さないこと、侵害の兆候があれば秘密情報を更新することが推奨されている。FortiWeb は 12-16 に KEV 収載済み（既報）。攻撃主体は取得した情報に無い。
+  - The Hacker News: Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html
+
+■ TREND-2026-12-18-002 PHP が 15 件の脆弱性を修正（うち 5 件が critical）：Apache モジュール（mod_php）に 2003・2005 年から存在する欠陥を含む（悪用の報告は無い）
+  24h 変化: [2026-12-17] PHP が 12-17 に修正版を公開。[新規]（The Hacker News／BleepingComputer／Security NEXT）
+  概要: The Hacker News によれば PHP 開発チームは、全サポート版で 15 件の脆弱性を修正した（8.2.37・8.3.38・8.4.29・8.5.14・8.6.1）。うち 5 件が critical（CVE-2026-151070・150630・151113・150691・128988、CVSS 4.0 で 9.2〜9.3）。2 件は Apache モジュールに 2003・2005 年から存在し、条件が合えば認証なしでワーカープロセスを落とせ、コマンド実行も実証されている。PHP チームは critical の条件を『既定外の構成または一般的でない構成が必要』とし、悪用の報告は無いとしている（事実）。MySQL ネイティブドライバの gb18030 文字セットによる文字列エスケープ回避（CVE-2026-151070）は SQL インジェクションにつながり得る。
+  - The Hacker News: PHP Patches 5 Critical Flaws, Including Decades-Old Command Execution Bugs in Its Apache Module https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html
+  - BleepingComputer: PHP fixes two critical RCE flaws in Apache mod_php https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php
+  - Security NEXT: 「PHP」に深刻な脆弱性 - 12月17日に修正版を公開予定 https://www.security-next.com/194345
+
+■ TREND-2026-12-18-003 Node.js 26 の JSON.parse() に critical の V8 メモリ破壊（CVE-2026-143945・CVSS 9.8）：26.15.1 で修正・認証不要でクラッシュ、条件付きでコード実行を実証（攻撃の公的な兆候は無い）
+  24h 変化: [2026-12-17] Node.js が 26.15.1 を公開（12-16 開示）。[新規]（The Hacker News／EUVD）
+  概要: The Hacker News によれば、Node.js 26 系の JSON.parse() に V8 の use-after-free があり、深くネストした不正な JSON を送るだけで認証なしにアプリケーションを落とせる（事実）。非公開で報告された 1 件の悪用コードは、Node.js チームが再現した限りでコード実行まで達したが、エコーバックするエンドポイント・公式の 26.15.0 バイナリ・リバースプロキシ無しの直接到達が必要で、nginx を前段に置くと阻止された。影響は 26.15.1 より前の全 26.x と 27.0.0-alpha の一部。Node.js 22・24 は影響を受けない。公的な攻撃の兆候は無い。EUVD 上は CVE-2026-143945 が窓内に公開された CVSS 9.8 として記録されている。
+  - The Hacker News: Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html
+
+■ TREND-2026-12-18-004 NemesIIS（CVE-2026-142748）の波が続く：米司法省の緊急連絡システムの侵害に AI 攻撃ツールが関与と報道、ルクセンブルクでも政府サーバが侵害、攻撃は 81 台の米政府サーバに web シェルと運用者の記録
+  24h 変化: [2026-12-17] 司法省の侵害と NemesIIS 波及の続報。[続報]（The Hacker News／BleepingComputer／SecurityWeek）
+  概要: BleepingComputer・SecurityWeek・The Hacker News によれば、米司法省は、緊急連絡システム（廃止予定の旧システム）の侵害を調査している（事実・司法省の声明）。Gambit Security は、攻撃者が AI モデルを使うツール ARTEX のログをサーバに残していたことから侵入を発見したと述べ、12-10 にデータベースのファイルがコピーされたとする。司法省は使われた脆弱性を特定しておらず、NemesIIS との関係は報道・Gambit の評価である。THN は、Infrawatch が攻撃者のステージングサーバで見つけた運用者の記録から 12-09〜10 の 13 時間足らずで 81 台の米政府サーバに web シェルが置かれたこと、同社が中国語話者の攻撃者による ARTEX 使用とみていることを記す（情報源の評価・運用者自身の記録で確認不能）。ルクセンブルクの政府は 12-09 夜に NemesIIS で社会保険の監督機関のサーバが侵害され他の政府サーバに及んだと声明した。Microsoft は ARTEX が多数の NemesIIS 攻撃で観測されたと述べた。NemesIIS 自体は 12-10〜既報（KEV 収載済み）。
+  - The Hacker News: Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html
+  - BleepingComputer: US Justice Department confirms cyberattack amid AI hacking wave https://www.bleepingcomputer.com/news/security/us-justice-department-confirms-cyberattack-amid-ai-hacking-wave
+  - SecurityWeek: US Justice Department Reportedly Hacked via NemesIIS Vulnerability https://www.securityweek.com/us-justice-department-reportedly-hacked-via-nemesiis-vulnerability
+  - BleepingComputer: NemesIIS exploitation: From reconnaissance to ransomware https://www.bleepingcomputer.com/news/security/nemesiis-exploitation-from-reconnaissance-to-ransomware
+  - AhnLab ASEC (KO): NemesIIS 공격이 IIS 서버에 남긴 흔적: 웹쉘 7,366개, w3wp.exe 의심 실행 최대 31배 증가 https://asec.ahnlab.com/ko/97157
+
+■ TREND-2026-12-18-005 開発・提供基盤と第三者経由の流出：Redis の開発・リリース基盤への侵入で顧客 DB バックアップが露出／Booking.com が第三者経由の本人確認データ露出を通知／Candiru 関連の WeChat ゼロクリック悪用（Citizen Lab）
+  24h 変化: [2026-12-17] 各社の開示と Citizen Lab の報告。[新規]（BleepingComputer／The Hacker News／The Record）
+  概要: BleepingComputer によれば Redis は、開発およびソフトウェアのリリース基盤に不正アクセスがあり、顧客データベースのバックアップが露出したと開示した（事実・企業の開示。範囲は取得した情報に無い。12-17 の既報の GitHub アカウント乗っ取りとの関連は確認できない）。Booking.com は第三者の侵害で本人確認データが露出したと警告した（見出しのみ）。The Hacker News によれば Citizen Lab は、Android 版 WeChat で、受け取っただけの友達リクエストを足掛かりにコード実行できる連鎖（サーバ側の注入、SQLCipher を含む 2 件の SQL インジェクション、パストラバーサル）を再構成し、インターネットに露出していたエクスプロイト用サーバを高い確度でスパイウェア企業 Candiru に結び付けた。Tencent は 10 月に修正済みで、ログにはイスラエル・フィンランド・中国・イエメンの電話番号が記録されたが、実際の感染は確認されていない（情報源の評価）。
+  - BleepingComputer: Redis suffers security breach exposing customer database backups https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups
+  - BleepingComputer: Booking.com warns of third-party breach exposing ID verification data https://www.bleepingcomputer.com/news/security/booking-com-warns-of-third-party-breach-exposing-id-verification-data
+  - The Hacker News: Candiru-Linked WeChat Exploit Enabled Zero-Click Code Execution on Android via Friend Requests https://thehackernews.com/2026/12/candiru-linked-wechat-exploit-enabled.html
+
+【攻撃予報】
+本日の新規予報なし。理由: 窓内の KEV 追加 3 件（PingAM・Barracuda ESG・Drupal core）はいずれも発行時点で収載済みで E1（KEV 初回追加）の発行対象にならない。KEV 未収載のまま悪用が明記された CVE が取得した情報に無い。

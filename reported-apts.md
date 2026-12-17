@@ -320,3 +320,4 @@
 | FSB Center 16（英国政府が帰属・ロシアは否定・帰属信頼度: 中） | FSB-Center16-2026-UKEnergyAttack | 2026-12-15 | 注目動向（P=6 Q=4） | 2026-12-15 | YES | SecurityWeek（AP）2026-12-14・英首相が6月の英エネルギー部門攻撃をFSBの仕業と『ほぼ確実』・Center 16に制裁・詳細/Technique非公表 |
 | Silver Fox（Kaspersky が中程度の確度で帰属・ValleyRAT は複数グループ共有） | SilverFox-2026-BelarusValleyRAT | 2026-12-16 | 注目動向（P=5 Q=3） | 2026-12-16 | YES | Kaspersky Securelist 12-15・Telegram 経由 LNK→ValleyRAT・ベラルーシ組織 1 件・国家との関係の主張なし |
 | 不明（ESET が『イラン寄り』の新グループと評価・帰属未確定） | Unattributed-2026-RandReaperUEFIWiper | 2026-12-17 | 注目動向（P=4 Q=2） | 2026-12-17 | YES | THN／BleepingComputer（ESET）・Rust 製 UEFI ワイパー・イスラエルの防衛関連企業 1 社・本文未取得・Technique 非付与 |
+| TA393（Proofpoint の呼称・Bahamut と重なる・雇われ型の評価） | TA393-2026-GulfCredentialPhishing | 2026-12-18 | 注目動向（P=4 Q=3） | 2026-12-18 | YES | Proofpoint（THN 経由）・UAE／サウジの政府・投資・エネルギー組織への認証情報フィッシング・国家との関係の主張なし |
