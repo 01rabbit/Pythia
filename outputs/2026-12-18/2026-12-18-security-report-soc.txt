@@ -1,0 +1,79 @@
+PYTHIA 日次セキュリティレポート 2026-12-18（Section 4: SOC推奨情報）
+調査期間: 2026-12-17T07:00:00+09:00 〜 2026-12-18T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-18-001 CISA が KEV に 3 件を追加（12-17・期限 12-20）：Ping Identity PingAM・Barracuda ESG・Drupal core JSON:API
+  観点: zeroday / 対象: Ping Identity PingAM、Barracuda Email Security Gateway、Drupal core
+  採用契機: KEV 収載
+  24h 変化: 12-17 に KEV へ 3 件追加。
+  概要: CISA は 2026-12-17 付で KEV に 3 件を追加した（事実・連邦機関の期限は 12-20）。CVE-2026-133146（Ping Identity PingAM・予約済み識別子との衝突による昇格）、CVE-2026-151754（Barracuda ESG・OS コマンドインジェクション）、CVE-2026-154269（Drupal core・アクセス制御不備）。詳細は Section 2 の注目 CVE を参照。ランサムウェア利用は KEV 上いずれも『Unknown』。Barracuda ESG は THN の執筆時点では KEV 未収載で、その後に追加された。
+  推奨: 資産台帳で PingAM・Barracuda ESG・Drupal（JSON:API 有効のサイト）の有無を確認し、修正版・パッチを適用する（期限 12-20）
+  推奨: Drupal 10 は EOL のため 10.6.24 の一回限りの修正を適用して 11.4 以上へ移行する
+  推奨: Barracuda ESG は不審なファイル・スケジュールタスク・ログの欠落を確認し、疑いがあれば Barracuda サポートへ連絡する
+  - CISA: CISA Adds Three Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/17/cisa-adds-three-known-exploited-vulnerabilities-catalog
+  - CISA KEV: CISA Known Exploited Vulnerabilities Catalog https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+
+■ SOC-2026-12-18-002 FortiWeb（CVE-2026-142383）：更新後も裏口の管理者アカウントが残る（Lava Security の観測）
+  観点: vendor / 対象: Fortinet FortiWeb 8.0.2〜8.0.5／7.6.5〜7.6.9／7.4.10〜7.4.13／7.2.12
+  採用契機: KEV 収載／ベンダーアドバイザリ
+  24h 変化: 12-17 に悪用の観測詳細が公開。
+  概要: Lava Security は 12-15 に自社ハニーポットで悪用を初観測し、攻撃者が作った裏口の管理者アカウントでログインして設定と保存パスワードを窃取し、WAF の背後の内部アプリケーションへサインインしたと報告した（The Hacker News 経由・事実）。修正版は 8.0.6／7.6.10／7.4.14／7.2.13 以降。更新しても既存の裏口アカウントは除去されない。FortiWeb は 12-16 に KEV 収載済み（期限 12-19）。
+  推奨: 修正版へ更新したうえで、管理者アカウントの一覧に未知のアカウントが無いか確認し、あれば削除して資格情報・設定内の秘密情報を更新する
+  推奨: 管理インターフェースをインターネットに公開しない
+  推奨: WAF の背後の内部アプリケーションの管理コンソールに対する短時間の大量ログイン失敗を確認する
+  - The Hacker News: Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html
+
+■ SOC-2026-12-18-003 PHP 8.2.37／8.3.38／8.4.29／8.5.14／8.6.1 を公開：critical 5 件（Apache モジュールの 2003・2005 年からの欠陥を含む）
+  観点: vendor / 対象: PHP（特に Apache mod_php 構成・MySQL ネイティブドライバ）
+  採用契機: ベンダーアドバイザリ
+  24h 変化: 12-17 に修正版を公開。
+  概要: PHP チームは 15 件の脆弱性を修正した（事実）。critical の CVE-2026-151070・150630・151113・150691・128988 は『既定外または一般的でない構成が必要』とされ、悪用の報告は無い。Apache の mod_php 構成のサーバは優先度が高い。
+  推奨: PHP を修正版へ更新する（Apache モジュール構成・gb18030 等の旧文字セットを使うシステムを優先）
+  推奨: 更新までの間、mod_php 構成は php-fpm 構成への移行を検討する（推測）
+  - The Hacker News: PHP Patches 5 Critical Flaws, Including Decades-Old Command Execution Bugs in Its Apache Module https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html
+  - Security NEXT: 「PHP」に深刻な脆弱性 - 12月17日に修正版を公開予定 https://www.security-next.com/194345
+
+【中優先度】
+■ SOC-2026-12-18-004 Node.js 26 の JSON.parse() の V8 メモリ破壊（CVE-2026-143945）：26.15.1 へ更新
+  観点: vendor / 対象: Node.js 26 系（26.15.1 より前）／27.0.0-alpha の一部
+  採用契機: ベンダーアドバイザリ
+  24h 変化: 12-16 に開示、12-17 に報道。
+  概要: 深くネストした不正な JSON で認証なしにプロセスを落とせる（事実）。コード実行の実証は特定条件（エコーバック・公式バイナリ・リバースプロキシ無し）に限られ、nginx を前段にすると阻止された。Node.js 22・24 は影響を受けない。攻撃の公的な兆候は無い。
+  推奨: Node.js 26 を 26.15.1 以上へ更新して再起動する
+  推奨: JSON を受けるサービスの前段にリバースプロキシを置く
+  - The Hacker News: Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html
+
+■ SOC-2026-12-18-005 JPCERT/CC が Cisco Secure Firewall ASA／FTD のヒープバッファオーバーフロー（CVE-2026-131524）の注意喚起を公開
+  観点: other / 対象: Cisco Secure Firewall ASA／FTD
+  採用契機: 国内機関の公表
+  24h 変化: 12-17 に JPCERT/CC が注意喚起。
+  概要: JPCERT/CC は CVE-2026-131524 に関する注意喚起を公開した（事実）。同 CVE は 12-16 に KEV 収載済み（Section 2 の既報）で、Security NEXT によれば Cisco は 9 月の強化版で対処済みとする。国内の Cisco ASA／FTD 利用組織が対象。
+  推奨: JPCERT/CC の注意喚起と Cisco のアドバイザリを確認し、ASA／FTD を修正版へ更新する
+  - JPCERT/CC: 注意喚起: Cisco Secure Firewall ASAおよびSecure FTDにおけるヒープベースのバッファーオーバーフローの脆弱性（CVE-2026-131524） https://www.jpcert.or.jp/at/2026/at260046.html
+  - Security NEXT: Cisco製FWのVPN機能に脆弱性、すでに悪用も - 9月の強化版で対処 https://www.security-next.com/194330
+
+■ SOC-2026-12-18-006 VMware ESX／Workstation／Fusion に critical の脆弱性 3 件（CVE-2026-149556・149557・149558・CVSS 4.0: 9.3）
+  観点: vendor / 対象: VMware ESX／Workstation／Fusion
+  採用契機: ベンダーアドバイザリ
+  24h 変化: 12-17 に EUVD／NVD で公開（スイープ母集団）。
+  概要: EUVD の記述では、ESX・Workstation・Fusion のヒープ範囲外メモリアクセス（CVE-2026-149556）、Workstation・Fusion の 9PFS 共有フォルダのヒープオーバーフロー（CVE-2026-149557）、VMXNET3 仮想ネットワークアダプタの範囲外書き込み（CVE-2026-149558）が公開された（事実）。悪用・KEV 収載の報告はスイープ記録上確認できない。報道記事は窓内の収集データに無く、修正版の番号は取得した情報に無い。
+  推奨: Broadcom の VMware アドバイザリを確認して修正版を適用する（ESX ホストを優先）
+  - ENISA EUVD: EUVD-2026-159976 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-159976
+
+■ SOC-2026-12-18-007 日本国内：名鉄観光サービスで最大約 400 万件の個人情報漏えいの可能性／ソースネクストの 2,251 万件流出の最終報告（認証なし API の外部露出）
+  観点: other / 対象: 国内の旅行・EC・会員制サービス
+  採用契機: 国内機関の公表
+  24h 変化: 12-17 に国内の事案が相次いで報道。
+  概要: ScanNetSecurity によれば、名鉄観光サービスへの不正アクセスでパスポート番号などが最大約 400 万件漏えいした可能性があり、ソースネクストは 2,251 万件の会員情報流出の最終報告で、2023 年から認証なしの API が外部に露出していたと公表した（事実・各社の公表を伝える報道）。お名前.com と ConoHa WING はサービス再開の遅れと一部サーバのデータ閲覧の懸念を公表している（見出しのみ）。
+  推奨: 委託先を含め、認証のない API・管理画面の外部公開が無いか棚卸しする
+  推奨: 会員情報を扱う事業者は漏えい時の通知・調査手順を点検する
+  - ScanNetSecurity: 名鉄観光サービスに不正アクセス、パスポート番号など最大約400万件が漏えいの可能性 https://www.scannetsecurity.com/
+
+【低優先度】
+■ SOC-2026-12-18-008 GhostBroker：133 件のエクスプロイトで端末を root 化する Android マルウェア（偽の投資プラットフォーム経由で配布）
+  観点: other / 対象: Android 端末
+  採用契機: その他
+  24h 変化: 12-17 に BleepingComputer が報道。
+  概要: BleepingComputer の副題によれば、GhostBroker は偽の投資プラットフォームで配布され、100 を超えるエクスプロイトで端末を root 化する（事実）。記事本文は取得しておらず、攻撃主体・被害規模・対象 OS 版は取得した情報に無い。
+  推奨: Android 端末では公式ストア以外からのアプリのインストールを避け、OS を最新に保つ
+  - BleepingComputer: New GhostBroker Android malware uses 133 exploits to root devices https://www.bleepingcomputer.com/news/security/new-ghostbroker-android-malware-uses-133-exploits-to-root-devices
