@@ -151,6 +151,7 @@ ENUM_BASE_RATE_ANCHOR_SOURCE = {
     "forecaster/knowledge/kev-hazard-stats.json",
     "forecaster/knowledge/advisory-cadence-stats.json",
     "forecaster/knowledge/kev-leadtime-stats.json",
+    "forecaster/knowledge/kev-explicit-exploit-stats.json",
     "forecaster/verification/retrieval-calibration.json",
 }
 
