@@ -320,3 +320,5 @@
 | FSB Center 16（英国政府が帰属・ロシアは否定・帰属信頼度: 中） | FSB-Center16-2026-UKEnergyAttack | 2026-12-15 | 注目動向（P=6 Q=4） | 2026-12-15 | YES | SecurityWeek（AP）2026-12-14・英首相が6月の英エネルギー部門攻撃をFSBの仕業と『ほぼ確実』・Center 16に制裁・詳細/Technique非公表 |
 | Silver Fox（Kaspersky が中程度の確度で帰属・ValleyRAT は複数グループ共有） | SilverFox-2026-BelarusValleyRAT | 2026-12-16 | 注目動向（P=5 Q=3） | 2026-12-16 | YES | Kaspersky Securelist 12-15・Telegram 経由 LNK→ValleyRAT・ベラルーシ組織 1 件・国家との関係の主張なし |
 | 不明（ESET が『イラン寄り』の新グループと評価・帰属未確定） | Unattributed-2026-RandReaperUEFIWiper | 2026-12-17 | 注目動向（P=4 Q=2） | 2026-12-17 | YES | THN／BleepingComputer（ESET）・Rust 製 UEFI ワイパー・イスラエルの防衛関連企業 1 社・本文未取得・Technique 非付与 |
+| TraderTraitor（FBI のアラートが明示） | TraderTraitor-2026-CITALab-FakeJobInterview | 2026-12-19 | 注目動向（P=7 Q=5） | 2026-12-19 | YES | The Record／NK News（FBI）・偽企業 CITA Lab・偽面接とコードレビューのテスト・7 月以降・Technique 非付与 |
+| 不明（Iru が『イラン系の疑い』と評価・帰属未確定） | Unattributed-2026-FakeThinkTankSites-IranSuspected | 2026-12-19 | 注目動向（P=5 Q=3） | 2026-12-19 | YES | THN（Iru）・偽 Atlantic Council／CBS News ページで macOS・Windows バックドア配布・7 月が最初の兆候 |
