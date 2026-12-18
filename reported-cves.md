@@ -814,3 +814,18 @@
 | CVE-2025-54249 | Adobe Experience Manager | 2026-12-17 | kev_listed | 2026-12-17 | YES | SOC 欄（KEV 一括追加 22 件の 1 件）・KEV 12-16 収載・悪用の詳細なし |
 | CVE-2026-41225 | F5 BIG-IP | 2026-12-17 | kev_listed | 2026-12-17 | YES | SOC 欄（KEV 一括追加 22 件の 1 件）・KEV 12-16 収載・悪用の詳細なし |
 | CVE-2026-86934 | Claris FileMaker Server | 2026-12-17 | kev_listed | 2026-12-17 | YES | SOC 欄（KEV 一括追加 22 件の 1 件）・KEV 12-16 収載・悪用の詳細なし |
+| CVE-2026-146857 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-146859 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-146868 | Mitel MiCollab／MiVoice | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-146879 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-146888 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE（代表）・KEV 12-18・Mitel が 8 件の悪用を確認（期限 12-21） |
+| CVE-2026-155111 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-155112 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-155117 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
+| CVE-2026-152070 | Acronis Backup（cPanel & WHM） | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-18・Acronis が限定的・標的型の悪用を述べた（修正 1.9.3.1039） |
+| CVE-2026-152079 | Acronis Backup（cPanel & WHM） | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・CVE-2026-152070 と同一記事 |
+| CVE-2026-152654 | SonicWall SMA 1000 | 2026-12-19 | active_exploitation | 2026-12-19 | YES | Section 2 注目CVE・ベンダーが標的化を警告・KEV 未収載・E1 予報 fc-20261219-1 |
+| CVE-2026-151754 | Barracuda ESG | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・ゼロデイ・KEV 12-17・11 月以降 3 件目 |
+| CVE-2026-133146 | Ping Identity PingAM | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
+| CVE-2026-154269 | Drupal Core（JSON:API） | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
+| CVE-2026-138442 | ServiceNow AI Platform | 2026-12-19 | active_exploitation | 2026-12-19 | YES | Section 2 注目CVE・THN 見出しのみ『悪用』・ベンダー確認未確認・KEV 未収載・E1 見送り |
