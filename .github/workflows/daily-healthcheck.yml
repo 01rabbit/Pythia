@@ -102,12 +102,26 @@ jobs:
                 }
                 if (pendingPR) break;
               }
+              // ★2026-12-21 追加: 抑止には経過時間の上限を置く。日次 PR は SKILL.md Step 4 により
+              // 同一ランの中で ready→マージまで完了する規定であり、作成から 6 時間を過ぎても
+              // 未マージの PR は「マージ待ち」ではなく「ランが反映を完了せずに終了した」とみなす。
+              // 2026-12-18 は draft PR #387 が放置され、この抑止で欠測が翌日まで検知されなかった。
+              const STALE_PR_HOURS = 6;
+              let stalePR = null;
               if (pendingPR) {
-                core.notice(
-                  `${date}: deliverables found on unmerged PR #${pendingPR.number} (${pendingPR.head.ref}). ` +
-                  'Pipeline ran but the PR is not merged yet — alert suppressed, will re-check tomorrow.'
+                const ageHours = (Date.now() - new Date(pendingPR.created_at).getTime()) / 3600000;
+                if (ageHours < STALE_PR_HOURS) {
+                  core.notice(
+                    `${date}: deliverables found on unmerged PR #${pendingPR.number} (${pendingPR.head.ref}, ` +
+                    `${ageHours.toFixed(1)}h old). Pipeline ran but the PR is not merged yet — alert suppressed.`
+                  );
+                  continue;
+                }
+                stalePR = pendingPR;
+                core.warning(
+                  `${date}: deliverables found only on PR #${pendingPR.number}, which has been open for ` +
+                  `${ageHours.toFixed(1)}h (> ${STALE_PR_HOURS}h). The run did not complete the merge — alerting.`
                 );
-                continue;
               }
 
               // PR が無い未マージブランチも確認する。Step 4（PR作成）到達前に落ちた場合、
@@ -142,7 +156,11 @@ jobs:
                   ? `09:00 JST 時点で、${date} の日次パイプライン成果物が main に見つかりませんでした。`
                   : `翌日 09:00 JST 時点でも、${date} の日次パイプライン成果物が main に見つかりませんでした。`,
                 '07:00 JST の Routines 実行が起動しなかった、または途中で失敗した可能性があります。',
-                pendingBranch
+                stalePR
+                  ? `**未マージ PR #${stalePR.number}（\`${stalePR.head.ref}\`・draft=${stalePR.draft}）に成果物が残ったまま ${STALE_PR_HOURS} 時間以上経過しています。** ` +
+                    'Routines は完走しましたが main への反映（ready→マージ）を完了せずに終了したとみられます（SKILL.md Step 4 の逸脱）。' +
+                    '翌日のランと衝突する前にマージするか、クローズして欠測日として確定してください。'
+                  : pendingBranch
                   ? `未マージPRはありませんが、**未マージブランチ \`${pendingBranch.name}\` に一部の成果物が残っています**（下記）。` +
                     'Routines は起動しており、途中で中断したとみられます。'
                   : '未マージPR・未マージブランチのいずれにも成果物は見つかりませんでした（マージ待ちではありません）。',
