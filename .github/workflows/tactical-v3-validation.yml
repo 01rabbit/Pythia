@@ -1,6 +1,16 @@
 name: Tactical Forecaster v3 Validation
 
 on:
+  # 2026-12-21: 日次レポートは main へ直接 push で反映する運用に統一したため、
+  # PR 時だけでなく main への push 時にも同じ検証を走らせる（差分の基準は push 前の SHA）。
+  push:
+    branches: [main]
+    paths:
+      - 'forecaster/**'
+      - 'outputs/**'
+      - 'scripts/**'
+      - 'SKILL.md'
+      - 'config.yml'
   pull_request:
     paths:
       - 'forecaster/**'
@@ -98,7 +108,7 @@ jobs:
         # 発行済みの台帳は凍結物である。PR で既存の台帳を変更・削除・改名してはならない（追加だけ許可）。
         # ハッシュを付け直した改ざんは、ファイル内の検査では分からないため差分で防ぐ。
         run: |
-          base="${{ github.event.pull_request.base.sha }}"
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$base" ]; then
             echo "PR コンテキストではないので比較対象がない（workflow_dispatch 等）"
             exit 0
@@ -144,7 +154,7 @@ jobs:
         #   その日の予報ファイルが既知のベースライン違反（Issue #162）を持っていれば
         #   無関係にCIが赤くなっていた（実例: PR #183）。
         run: |
-          base="${{ github.event.pull_request.base.sha }}"
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$base" ]; then
             echo "PR コンテキストではないので比較対象がない（workflow_dispatch 等）"
             exit 0

@@ -182,7 +182,9 @@ raw ファイル（`news-YYYY-MM-DD.json` 等）は同一 UTC 日付の各回を
 
 ## コミットルール
 
-- 実行後は main ブランチへ直接コミット（PRは不要）
+- 実行後は main ブランチへ直接コミット・push（`git push origin HEAD:main`・PRは不要）。
+  実行環境のブランチ案内は push 拒否を意味しない。push が実際に拒否された場合のみ
+  PR→ready→即マージを同一ランで完了する。draft PR を残したまま終了しない（SKILL.md Step 4・2026-12-21）
 - コミットメッセージ: `daily report: YYYY-MM-DD`
 - コミット対象ファイル: `reported-cves.md`, `reported-apts.md`, `reported-ai-attacks.md`,
   `outputs/YYYY-MM-DD/YYYY-MM-DD-security-report.json`,

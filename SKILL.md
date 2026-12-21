@@ -581,14 +581,25 @@ Pythia では加えて**観測母集団の偏りがベースライン・base_rat
 - 変更ファイル（reported-*.md / outputs/YYYY-MM-DD/ / forecaster/ の Step 3.5 成果物、
   および `forecaster/candidates/nexus/`〔NX-1・`validate_nexus_integrity.py` が通ったときだけ〕）を
   git add → git commit → git push する。コミットメッセージ: `daily report: YYYY-MM-DD`
-- セッションの実行環境がブランチ+PR運用を強制する場合（main への直接pushが拒否される場合）:
-  1. push 先ブランチから main への PR を作成する（既存の draft 作成指示に従う）
-  2. 作成直後に PR を ready for review へ変更する（draft 解除）
-  3. PR を即座に main へマージする。まず GitHub の auto-merge 有効化を試みる
-     （リポジトリ設定で無効な場合は "Auto-merge is not enabled for this repository" で
-     失敗するため、その場合は直接マージ（merge_pull_request、マージ方式: merge）を行う。
-     いずれも失敗する場合（必須レビュー・失敗中のチェック等でマージ不可）のみ、
-     人間のマージ判断を待つ旨を日次サマリーに1行記録する
+- **main への反映経路は 1 つに固定する（2026-12-21 user-decision (01rabbit)・12-18 欠測の再発防止）。**
+  実行環境が「claude/… ブランチで開発せよ」と案内していても、それは main への push が
+  **拒否される**ことを意味しない（2026-12-20 に `git push origin HEAD:main` が成功している）。
+  「拒否された」と判断してよいのは、実際に push コマンドが非ゼロで終了したときだけである。
+  1. 必ず最初に main へ直接 push する（セッションブランチへの push は任意・併用可）:
+     `git push origin HEAD:main`
+  2. 1 が成功したら PR は作らない。日次サマリーに「main 直接反映（コミット SHA）」と記す
+  3. 1 が**実際に拒否された場合のみ**、同一ランの中で次を最後まで行う:
+     a. push 先ブランチから main への PR を作成する（draft で可）
+     b. 直ちに ready for review へ変更する（`pulls/{n}/ccr/ready_for_review`）
+     c. 直ちにマージする。auto-merge はリポジトリ設定で無効（"Auto-merge is not enabled"）の
+        ため、`pulls/{n}/merge`（マージ方式: merge）を直接呼ぶ
+     d. c も失敗した場合（必須レビュー・失敗中のチェック等）のみ、日次サマリーに
+        「PR #n マージ不可・理由」を 1 行記録し、PushNotification で通知する
+  - 反映は必ずランの中で完結させる。draft PR を残したまま終了しない。
+    2026-12-18 は draft PR #387 を残して終了したため成果物が main に入らず、
+    翌日のランと衝突して欠測日になった
+  - 健全性チェック（daily-healthcheck.yml）は未マージ PR に成果物があるとアラートを抑止するため、
+    draft 放置は「未実行」としても検知されにくい（2026-12-21 に抑止へ経過時間の上限を追加）
   （2026-08-18 user-decision (01rabbit): 日次レポートPRは今後自動的にmainへマージする方針）
 - 保存完了後、`security-report.txt`（全セクション完全版）の全文をチャットに表示する
 - 続けて Step 5 の日次サマリー（日本語）を生成し、チャットの最終メッセージとして表示する
