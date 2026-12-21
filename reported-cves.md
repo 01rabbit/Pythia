@@ -829,3 +829,4 @@
 | CVE-2026-133146 | Ping Identity PingAM | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
 | CVE-2026-154269 | Drupal Core（JSON:API） | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
 | CVE-2026-138442 | ServiceNow AI Platform | 2026-12-19 | active_exploitation | 2026-12-19 | YES | Section 2 注目CVE・THN 見出しのみ『悪用』・ベンダー確認未確認・KEV 未収載・E1 見送り |
+| CVE-2026-155756 | ConnectWise R1Soft Server Backup Manager／Continuity Backup（エージェント認証の予測可能な疑似乱数による認証回避・CVSS 9.8） | 2026-12-22 | none | 2026-12-22 | YES | 参考A（Security NEXT）・12-18 修正公開・悪用/PoC/KEV の報告なし |

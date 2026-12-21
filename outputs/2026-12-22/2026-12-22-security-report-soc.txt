@@ -1,0 +1,64 @@
+PYTHIA 日次セキュリティレポート 2026-12-22（Section 4: SOC推奨情報）
+調査期間: 2026-12-21T07:00:00+09:00 〜 2026-12-22T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-22-001 Ivanti クラウド ITSM が停止・連携用の認証情報が不正利用された（Microsoft Entra アプリへのサインイン観測）
+  観点: vendor / 対象: Ivanti クラウド ITSM と連携する Microsoft 365／Entra 環境
+  採用契機: 報道
+  24h 変化: 12-21 に Ivanti が ITSM を停止・復旧見通しなし。
+  概要: Ivanti はクラウド ITSM を停止し、連携用認証情報の DB への不正アクセスを認めた。Nomios UK は連携先の Entra アプリへの不正サインインと Graph 要求を観測した（事実）。詳細は Section 2 トレンド参照。
+  推奨: Ivanti ITSM と連携している場合は、連携用に渡したシークレット（メール・ディレクトリ・Entra アプリ等）を直ちにローテーションする / Entra のアプリケーション（サービスプリンシパル）のサインインログで、12-18 以降の不審な成功・失敗と Graph 呼び出しを確認する / 連携アプリの権限を最小化する（推測：被害は各アプリの既存権限の範囲内に限られる）
+  - The Hacker News: Ivanti Takes Cloud ITSM Offline After Attackers Use Stolen Credentials to Access Microsoft 365 https://thehackernews.com/2026/12/ivanti-takes-cloud-itsm-offline-after.html
+
+■ SOC-2026-12-22-002 Keycloak の認証回避が悪用との報道（CVE 未確認）：IdP 管理者権限の乗っ取りに注意
+  観点: zeroday / 対象: Keycloak（ID・アクセス管理）
+  採用契機: 報道
+  24h 変化: 12-21 に報道。
+  概要: BleepingComputer は Keycloak の重大な認証回避が悪用されていると報じた（見出し・要約）。CVE 番号・修正版は取得した情報に無く、本文は未取得。KEV 未収載。
+  推奨: Keycloak を運用している場合は、ベンダーのセキュリティアドバイザリと最新版を確認し、管理コンソール・アカウント API のインターネット公開を止める / 管理者アカウントの新規作成・ロール付与・不審なログイン成功（MFA 無し）を監査ログで確認する（推測：乗っ取りは管理者操作として現れる）
+  - BleepingComputer: Critical Keycloak flaw reportedly exploited to hijack accounts https://www.bleepingcomputer.com/news/security/critical-keycloak-flaw-reportedly-exploited-to-hijack-accounts
+
+【中優先度】
+■ SOC-2026-12-22-003 攻撃用エージェント環境（ARTEX 等）による大量侵害：CERT-FR が基本対策の即時適用を要請
+  観点: other / 対象: インターネットに露出した管理画面・ワークフロー自動化基盤・AI ゲートウェイ・CI/CD
+  採用契機: 報道・政府機関勧告
+  24h 変化: 12-21 に CERT-FR・Rapid7・Microsoft が公表。
+  概要: CERT-FR は、攻撃用エージェント環境による大量侵害が 2026 年に増えていると警告した。Rapid7 は運用者ファイルの分析で、シークレットを集約する基盤が狙われたと報告した（Section 1 参照）。
+  推奨: 管理画面・Docker ソケット・クラウドキー・設定内シークレットの露出を棚卸し、既定・弱い認証情報を無くす / n8n 等の自動化基盤・AI ゲートウェイ・デプロイ基盤に保存した認証情報を最小権限・短寿命に見直す
+  - CERT-FR (ANSSI): Menace associée aux environnements agentiques offensifs et recommandations https://www.cert.cyber.gouv.fr/cti/CERTFR-2026-CTI-011
+  - Rapid7: Inside an ARTEX Operator Workflow https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access
+
+■ SOC-2026-12-22-004 Gemini CLI などの OSS ビルドで、マージされていないプルリクエストの攻撃者コードが CI 上で実行された
+  観点: other / 対象: GitHub Actions 等の CI（Gemini CLI・Genesis・tRPC ほか OSS）
+  採用契機: 報道
+  24h 変化: 12-21 に報道（先週末に発生・昨日にも同種）。
+  概要: The Hacker News によれば、未マージのプルリクエストが Gemini CLI などのビルドで攻撃者コードを実行させた。Gemini CLI のテストジョブの API キーが暗号化ファイルとして誰でも取得可能になったが、盗まれた秘密は確認されていない（事実・報道）。
+  推奨: 外部からのプルリクエストで秘密情報にアクセスできるワークフロー（pull_request_target 等）を点検し、秘密を渡さない構成にする / 該当 OSS の CI で使われた API キーを持つ場合はローテーションを検討する（推測）
+  - The Hacker News: Attackers Run Malicious Code in Gemini CLI and Other Builds via Unmerged Pull Requests https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html
+
+■ SOC-2026-12-22-005 Apache Traffic Server が 39 件の脆弱性を修正（重要 5・中 33・低 1）
+  観点: cve / 対象: Apache Traffic Server
+  採用契機: 報道
+  24h 変化: 12-20〜21 に報道（SecurityWeek・Security NEXT）。
+  概要: SecurityWeek は ATS の更新で 39 件を修正し、見出しで『最大深刻度』と表現した（事実）。本文は未取得で、個々の CVE 番号・悪用の有無は未確認。
+  推奨: ATS を使用している場合は最新版へ更新する / アドバイザリで CVE 別の影響と回避策を確認する
+  - SecurityWeek: Max-Severity Vulnerabilities Patched in Apache Traffic Server https://www.securityweek.com/max-severity-vulnerabilities-patched-in-apache-traffic-server/
+  - Security NEXT: プロキシサーバ「Apache Traffic Server」が複数脆弱性を修正 https://www.security-next.com/194474
+
+【低優先度】
+■ SOC-2026-12-22-006 リビアの国営通信事業者 LTT がサイバー攻撃を受け政府系サービスに障害
+  観点: other / 対象: Libya Telecom and Technology（LTT）
+  採用契機: 報道
+  24h 変化: 12-21 に報道。
+  概要: The Record によれば、トリポリの Libya Telecom and Technology と政府の対応部門は、攻撃の封じ込め・発信元の特定・サービス復旧を進めている（事実）。攻撃主体・手口は取得した要約に無く、帰属は行わない。
+  推奨: 同社と接続する組織は続報（影響範囲・IoC）を確認する（推測）
+  - The Record (Recorded Future): Hackers target Libyan state-owned telecom provider, disrupting government services https://therecord.media/libya-telecommunications-ltt-cyberattack-websites-disrupted
+
+■ SOC-2026-12-22-007 Google Messages に RCS 添付ファイル経由のゼロクリック RCE 連鎖（研究者の実証・以降の版で緩和）
+  観点: other / 対象: Google Messages（Android）
+  採用契機: 報道
+  24h 変化: 12-21 に報道。
+  概要: The Hacker News によれば、研究者 Gabriele Digregorio が添付ファイル保存処理の欠陥を連鎖させ、RCS 経由でユーザー操作なしにアプリ内でコードを実行できることを示した。Google は以降の版で連鎖を断つ変更を入れた（事実・報道）。悪用の報告は取得した情報に無い。
+  推奨: Google Messages を最新版に更新する
+  - The Hacker News: Researcher Chains RCS Attachment Flaw to Zero-Click Code Execution in Google Messages https://thehackernews.com/2026/12/researcher-chains-rcs-attachment-flaw.html
+
