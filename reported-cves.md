@@ -828,5 +828,8 @@
 | CVE-2026-151754 | Barracuda ESG | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・ゼロデイ・KEV 12-17・11 月以降 3 件目 |
 | CVE-2026-133146 | Ping Identity PingAM | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
 | CVE-2026-154269 | Drupal Core（JSON:API） | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
-| CVE-2026-138442 | ServiceNow AI Platform | 2026-12-19 | active_exploitation | 2026-12-19 | YES | Section 2 注目CVE・THN 見出しのみ『悪用』・ベンダー確認未確認・KEV 未収載・E1 見送り |
+| CVE-2026-138442 | ServiceNow AI Platform | 2026-12-19 | kev_listed | 2026-12-23 | YES | 12-22 KEV 収載（期限 12-25）・NVD にベンダーの限定的悪用検知の記述・Section 2 ゼロデイ特報 |
 | CVE-2026-155756 | ConnectWise R1Soft Server Backup Manager／Continuity Backup（エージェント認証の予測可能な疑似乱数による認証回避・CVSS 9.8） | 2026-12-22 | none | 2026-12-22 | YES | 参考A（Security NEXT）・12-18 修正公開・悪用/PoC/KEV の報告なし |
+| CVE-2026-145459 | Apple iOS／iPadOS MobileBackup（SQLite 処理・CVSS 7.0） | 2026-12-23 | kev_listed | 2026-12-23 | YES | ゼロデイ特報・Apple が特定個人を狙う攻撃での悪用の可能性を認める・12-22 KEV 収載（期限 12-25）・27.3.1 で修正 |
+| CVE-2026-144980 | Movable Type／Premium Data API 情報漏えい（同日修正 CVE-2026-139968〔CVSS v3.0 9.8・未認証 Perl コード実行のおそれ〕ほか計 4 件） | 2026-12-23 | active_exploitation | 2026-12-23 | YES | 本編・Security NEXT が悪用確認済みと報道・JPCERT/CC 注意喚起 at260042・KEV 未収載・今月 2 度目 |
+| CVE-2026-156569 | Webmin 2.680 以前 MiniServ PAM 認証回避（CVSS 9.8） | 2026-12-23 | none | 2026-12-23 | YES | 参考A（Security NEXT）・2.690 で修正予定・悪用/PoC/KEV の報告なし |

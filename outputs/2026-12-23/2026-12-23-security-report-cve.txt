@@ -1,0 +1,162 @@
+PYTHIA 日次セキュリティレポート 2026-12-23（Section 3: 製品別CVE）
+調査期間: 2026-12-22T07:00:00+09:00 〜 2026-12-23T07:00:00+09:00
+
+【ゼロデイ特報】
+■ CVE-2026-145459 [9/10] Apple iOS／iPadOS MobileBackup（細工した SQLite データベース処理によるコード実行・SQL インジェクション分類）
+  ベンダー: Apple / CVSS v3: 7.0  / 優先度: high / KEV: 収載（2026-12-22） / 悪用: 確認あり / パッチ: あり
+  影響版: iOS／iPadOS 27.3 より前（The Hacker News）
+  24h 変化: [2026-12-22] Apple が『極めて高度な、特定個人を狙った攻撃で悪用された可能性』を認め修正版を公開、CISA が 12-22 に KEV へ追加（期限 12-25）。[新規: 実悪用・KEV 収載]（Apple／The Hacker News／BleepingComputer／CISA KEV）
+  概要: Apple は MobileBackup の脆弱性 CVE-2026-145459（CVSS 7.0）を修正し、『特定の標的とされた個人に対する極めて高度な攻撃で悪用された可能性がある』と述べた（事実・Apple の記述を The Hacker News が引用）。細工された SQLite データベースの処理で任意コード実行に至りうる。修正はバックアップ時に SQLite データベースを処理するフォルダを制限するもの。報告者として OpenAI の Maddie Stone と Citizen Lab の Bill Marczak が挙がる。CISA は 12-22 に KEV へ追加した（期限 12-25）。The Hacker News は Citizen Lab の関与が傭兵型スパイウェアを示唆すると指摘するが、Apple は確認しておらず、攻撃主体・対象・規模は情報源に無く帰属しない（行動原則3）。同じ更新で WebKit の CVE-2026-145443（CVSS 6.5）と BoringSSL の CVE-2026-114015（CVSS 8.1）も修正されたが、悪用の記載はない。標的型の利用に限られた悪用であり、一般利用者への直接の影響は限定的と考えられる（推測・確度中）。
+  暫定対策: iOS／iPadOS 27.3.1 以降（旧系列は各修正版）へ更新する / 高リスクの利用者（ジャーナリスト・活動家等）には Lockdown Mode の有効化を検討する（推測・一般的対策） / KEV 期限 12-25 を踏まえ、管理下の iOS 端末の更新状況を棚卸す
+  検知: IOC は取得した情報に無い。MDM で OS バージョンを確認する。
+  - The Hacker News: Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html
+  - BleepingComputer: Apple patches MobileBackup zero-day flaw exploited in attacks https://www.bleepingcomputer.com/news/security/apple-patches-mobilebackup-zero-day-flaw-exploited-in-attacks
+  - CISA: CISA Adds Two Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog
+
+■ CVE-2026-138442 [11/10] ServiceNow AI Platform（スクリプトのサンドボックス回避による未認証の任意コード実行・安全でないリフレクション CWE-470）
+  ベンダー: ServiceNow / CVSS  v4: 9.3 / 優先度: high / KEV: 収載（2026-12-22） / 悪用: 確認あり / パッチ: あり
+  影響版: 取得した情報に無い（ベンダーはホスト型を更新済み、自己ホスト・パートナーへ更新を提供）
+  24h 変化: [2026-12-22] CISA が 12-22 に KEV へ追加（期限 12-25）。NVD 記述にベンダーが『修正前に限定的な悪用を検知』と明記。[新規: KEV 収載]（CISA KEV／NVD）
+  概要: CISA は 12-22 に ServiceNow AI Platform の CVE-2026-138442（NVD 記述: 未認証の利用者がスクリプトのサンドボックス制限を回避して任意コードを実行しうる・CVSS v4.0 9.3）を KEV へ追加した（期限 12-25）。NVD の記述には、ServiceNow が修正前に『限定的な悪用』を検知し、影響を受けた顧客へ直接通知したとある（事実）。ホスト型には更新が適用済みで、パートナーと自己ホスト顧客へ更新が提供された。本件は 12-19 に THN 見出しのみで『悪用』と報じられ既報だったが、今回ベンダー記述と KEV 収載で悪用が確認された（既報からの状態遷移）。悪用主体・規模・手口の詳細は情報源に無く、帰属しない。ITSM／ワークフロー基盤は多数の業務データと連携認証情報を保持するため、自己ホスト環境の更新遅れは影響が大きいと考えられる（推測・確度中）。
+  暫定対策: ServiceNow の更新を適用または修正版へアップグレードする / KEV 期限 12-25 を踏まえ、自己ホスト環境のインスタンスを棚卸す
+  検知: IOC は取得した情報に無い。ServiceNow は影響を受けた顧客へ直接通知したと記述。
+  - CISA: CISA Adds Two Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog
+  - NVD: CVE-2026-138442 (NVD) https://nvd.nist.gov/vuln/detail/CVE-2026-138442
+
+【本編】
+■ CVE-2026-144980 [10/9] Movable Type／Movable Type Premium（Data API の一覧取得処理の不備による情報漏えい。同日修正の CVE-2026-139968〔コンテンツ一覧処理のコードインジェクション・未認証で任意 Perl コード実行のおそれ・CVSS v3.0 9.8〕ほか計 4 件）
+  ベンダー: シックス・アパート / CVSS v3: 7.5 v4: 8.7 / 優先度: high / KEV: 未収載 / 悪用: 確認あり / パッチ: あり
+  影響版: 記事に記載なし（Security NEXT）。修正版: MT 9.3.3／9.0.13／8.8.9、MT Premium 9.3.3／9.0.13／2.21
+  24h 変化: [2026-12-22] シックス・アパートが 4 件の脆弱性を修正、CVE-2026-144980 は悪用確認済み。JPCERT/CC が注意喚起（at260042）。今月 2 度目。[新規: 実悪用確認]（Security NEXT／JPCERT/CC）
+  概要: Security NEXT によれば、シックス・アパートは Movable Type と Premium の複数の脆弱性（計 4 件）を 12-22 に修正した。うち Data API の一覧取得処理の不備による情報漏えい CVE-2026-144980（CVSS v4.0 8.7／v3.0 7.5）は『すでに悪用が確認されている』という（事実・報道）。コンテンツ一覧処理のコードインジェクション CVE-2026-139968（v4.0 9.3／v3.0 9.8）は認証なしで任意の Perl コード実行のおそれがあるが、悪用の記載は無い。CVE-2026-150519・CVE-2026-154040 の内容は取得した情報に無い。JPCERT/CC が同日注意喚起を公表した。悪用の主体・規模・KEV 収載は情報源に無く帰属しない。今月 2 度目の悪用確認であり、国内で利用の多い CMS のため、未更新の公開サイトの侵害リスクが高いと考えられる（推測・確度中）。
+  暫定対策: 修正版へ更新する（12-22 公開） / 管理画面・Data API の公開範囲を必要最小限にする（推測・一般的対策）
+  検知: 悪用の IOC は取得した情報に無い。Data API の一覧取得への不審なアクセスを確認する（推測）。
+  - Security NEXT: 「Movable Type」に悪用確認済みの脆弱性 - 今月2度目 https://www.security-next.com/194555
+  - JPCERT/CC: 注意喚起: Movable Typeにおける複数の脆弱性 https://www.jpcert.or.jp/at/2026/at260042.html
+  - JVN: Movable Typeにおける複数の脆弱性 https://jvn.jp/
+
+【参考A（国内）】
+■ CVE-2026-156569 [9/4] Webmin（組み込み Web サーバ MiniServ の PAM 対話認証における認証回避・root で任意の OS コマンド実行）
+  ベンダー: Webmin / CVSS v3: 9.8 v4: 9.3 / 優先度: medium / KEV: 未収載 / 悪用: 報告なし / パッチ: 未公開
+  影響版: Webmin 2.680 以前（Security NEXT）
+  24h 変化: [2026-12-22] Webmin の認証回避の脆弱性（CVSS 9.8）が判明。修正版は未公開の見込み。[新規]（Security NEXT／NVD）
+  概要: Security NEXT によれば Webmin に深刻な認証回避の脆弱性 CVE-2026-156569（CVSS v3.1 9.8／v4.0 9.3）が判明した。MiniServ の PAM 対話認証が特定の構成で有効な場合、細工した要求でログイン失敗が成功と扱われ、認証なしで root として OS コマンドを実行されるおそれがある（事実・報道）。影響は 2.680 以前で、開発側は 2.690 で修正する見込みだが、記事は公開を確認していない。悪用・PoC・KEV 収載の報告は取得した情報に無い。管理ツールは到達可能であれば全権限に直結するため、修正版公開後は早期適用が望ましい（推測・確度中）。国内報道が確認できたため参考 A とする。
+  暫定対策: 2.690 の公開を確認して更新する / 公開が確認できるまで PAM 対話認証の構成を無効化または管理画面への接続元を制限する（推測・一般的対策）
+  検知: 悪用・PoC・KEV 収載の報告は取得した情報に無い。MiniServ（既定 10000/TCP）への管理ネットワーク外からのログイン試行を確認する（推測）。
+  - Security NEXT: システム管理ツール「Webmin」に認証回避の脆弱性 https://www.security-next.com/194534
+
+【参考B（国際先行）】
+（該当なし）
+
+【除外サマリー】
+窓内の CVSS 9.0 以上および EUVD 窓内該当のうち、悪用・KEV 収載の報告をスイープ記録上確認できなかった 110 件を除外サマリーに記録（悪用なしの断定ではない）。詳細は JSON の exclusions.cve を参照。
+  - CVE-2026-102659: CVSS 10.0・Pheditor is a single-file editor and file manager written in
+  - CVE-2026-102738: CVSS 10.0・NPMplus is a fork of Nginx Proxy Manager with expanded featu
+  - CVE-2026-156354: CVSS 10.0・A flaw has been found in D-Link DCS-933L 1.14.11. This affec
+  - CVE-2026-156587: CVSS 10.0・A vulnerability was identified in TRENDnet TV-IP121W 1.1.1 B
+  - CVE-2026-156588: CVSS 10.0・A security flaw has been discovered in TRENDnet TEW-751DR 1.
+  - CVE-2026-156589: CVSS 10.0・A weakness has been identified in TRENDnet TV-IP751WIC 1.03.
+  - CVE-2026-156590: CVSS 10.0・A security vulnerability has been detected in D-Link DIR-868
+  - CVE-2026-156603: CVSS 10.0・A security vulnerability has been detected in TOTOLINK X6000
+  - CVE-2026-156605: CVSS 10.0・A flaw has been found in TOTOLINK A3700R 9.1.2u.6322_2022060
+  - CVE-2026-156833: CVSS 10.0・A weakness has been identified in D-Link DIR-882 4.0.1. This
+  - CVE-2026-156901: CVSS 10.0・A weakness has been identified in GL.iNet GL-MT3000, GL-MT60
+  - CVE-2026-156911: CVSS 10.0・A vulnerability was found in Edimax BR-6428nS 1.16. This imp
+  - CVE-2026-156912: CVSS 10.0・A vulnerability was determined in Edimax BR-6428NS 1.16. Aff
+  - CVE-2026-157089: CVSS 10.0・A vulnerability was identified in Four-Faith F-NR100 2.0. Th
+  - CVE-2026-11599: CVSS 9.9・A flaw was found in the Red Hat OpenShift AI (RHOAI) odh-mode
+  - CVE-2026-119015: CVSS 9.9・Adobe Experience Manager Forms is affected by an Improper Con
+  - CVE-2026-119016: CVSS 9.9・Adobe Experience Manager Forms is affected by a Deserializati
+  - CVE-2026-121278: CVSS 9.9・Adobe Experience Manager is affected by an Improper Limitatio
+  - CVE-2026-134857: CVSS 9.9・A flaw was found in trustyai-service-operator. Overly permiss
+  - CVE-2026-156255: CVSS 9.9・A security vulnerability has been detected in Linksys Velop L
+  - CVE-2026-156546: CVSS 9.9・A flaw was found in the OpenStack meta-operator. The operator
+  - CVE-2026-156581: CVSS 9.9・A vulnerability was detected in TOTOLINK A3700R 9.1.2u.6322_2
+  - CVE-2026-156584: CVSS 9.9・A vulnerability has been found in TOTOLINK A3700R 9.1.2u.6322
+  - CVE-2026-156586: CVSS 9.9・A vulnerability was determined in TOTOLINK A3700R 9.1.2u.6322
+  - CVE-2026-156591: CVSS 9.9・A vulnerability was detected in D-Link DCS-1100 and DCS-1130L
+  - CVE-2026-156910: CVSS 9.9・A vulnerability has been found in Edimax IC-5150W, IC-5160GC,
+  - CVE-2026-157312: CVSS 9.9・Proxmox VE spiceterm before 3.4.3 contains an integer overflo
+  - CVE-2026-158189: CVSS 9.9・Source review identified potential privilege escalation durin
+  - CVE-2026-158192: CVSS 9.9・Source review identified potential unauthenticated cross-name
+  - CVE-2017-20293: CVSS 9.8・localeval before 15.3.0 contains a sandbox escape vulnerabili
+  - CVE-2019-25787: CVSS 9.8・require-node 1.1.5 before 1.3.4 and 2.0.0 before 2.0.4 contai
+  - CVE-2019-25788: CVSS 9.8・wiki-plugin-datalog 0.1.0 before 0.1.6 contains an unauthenti
+  - CVE-2019-25789: CVSS 9.8・node-wifi before 2.0.12 contains an OS command injection vuln
+  - CVE-2020-37292: CVSS 9.8・git-tags-remote before 1.0.4 contains an OS command injection
+  - CVE-2020-37293: CVSS 9.8・Keymetrics vizion before 2.1.0 contains an OS command injecti
+  - CVE-2021-48010: CVSS 9.8・find-process 1.0.1 before 1.4.5 contains an OS command inject
+  - CVE-2026-107233: CVSS 9.8・Improper Input Validation vulnerability in Apache Mynewt mcum
+  - CVE-2026-107235: CVSS 9.8・Stack-based Buffer Overflow vulnerability in Apache Mynewt co
+  - CVE-2026-125417: CVSS 9.8・Improper Authentication vulnerability in Apache NimBLE host s
+  - CVE-2026-125422: CVSS 9.8・Use After Free vulnerability in Apache NimBLE host Enhanced A
+  - CVE-2026-125427: CVSS 9.8・Stack-based Buffer Overflow vulnerability in Apache Mynewt JS
+  - CVE-2026-127107: CVSS 9.8・Improper isolation or compartmentalization, Improper neutrali
+  - CVE-2026-135104: CVSS 9.8・Improper neutralization of special elements used in a Cypher 
+  - CVE-2026-140450: CVSS 9.8・Improper Limitation of a Pathname to a Restricted Directory V
+  - CVE-2026-140453: CVSS 9.8・External Control of File Name Vulnerability in Hitachi Replic
+  - CVE-2026-140454: CVSS 9.8・Improper Neutralization of Special Elements used in an OS Com
+  - CVE-2026-140455: CVSS 9.8・Stack-based Buffer Overflow Vulnerability in Hitachi Replicat
+  - CVE-2026-140456: CVSS 9.8・Heap-based Buffer Overflow Vulnerability in Hitachi Replicati
+  - CVE-2026-140457: CVSS 9.8・Missing Authentication for Critical Functionality Vulnerabili
+  - CVE-2026-147724: CVSS 9.8・The Bricksforge plugin for WordPress is vulnerable to Unauthe
+  - CVE-2026-152738: CVSS 9.8・Argument injection in Sitejet Builder for cPanel before 4.15.
+  - CVE-2026-155101: CVSS 9.8・A Unicode case-handling mismatch in the password reset featur
+  - CVE-2026-156925: CVSS 9.8・Ikaros 0.11.0 before 1.2.7 contains a missing authentication 
+  - CVE-2026-156935: CVSS 9.8・SModelS before 3.3.0 contains an eval injection vulnerability
+  - CVE-2026-156964: CVSS 9.8・Khoj 1.42.0 before 2.0.0 contains an insecure default configu
+  - CVE-2026-157031: CVSS 9.8・Redis-commander 0.7.0 before 1.0.2 contains a missing authent
+  - CVE-2026-157037: CVSS 9.8・The Zone Wallet App developed by ZONE Wallet has a Missing Au
+  - CVE-2026-157039: CVSS 9.8・The Zone Wallet App developed by ZONE Wallet has a Use of Wea
+  - CVE-2026-157251: CVSS 9.8・Hamlib before 4.7.0 contains a stack-based buffer overflow in
+  - CVE-2026-157252: CVSS 9.8・Hamlib before 4.7.0 contains a stack-based buffer overflow vu
+  - CVE-2026-157253: CVSS 9.8・Hamlib before 4.7.0 contains a stack-based buffer overflow vu
+  - CVE-2026-157272: CVSS 9.8・CMSSW through CMSSW_20_0_0_patch2 contains an OS command inje
+  - CVE-2026-157866: CVSS 9.8・LibVNCServer through 0.9.15 contains a heap-based buffer over
+  - CVE-2026-157914: CVSS 9.8・Lucee before 5.4.4.22 and 6.0 before 6.0.1.1 contains a missi
+  - CVE-2026-158040: CVSS 9.8・Inclusion of functionality from an untrusted control sphere i
+  - CVE-2026-67467: CVSS 9.8・NVIDIA Dynamo for Linux contains a vulnerability where an una
+  - CVE-2026-156447: CVSS 9.6・The file transfer service of Yealink Devices does not enforce
+  - CVE-2026-140452: CVSS 9.4・External Control of File Name Vulnerability in Hitachi Replic
+  - CVE-2026-157275: CVSS 9.4・mcp-memory-service 10.20.0 before 11.8.2 contains an incorrec
+  - CVE-2026-157276: CVSS 9.4・mcp-memory-service before 11.11.0 contains a missing authenti
+  - CVE-2026-157277: CVSS 9.4・mcp-memory-service before 11.11.0 contains a missing authenti
+  - CVE-2026-157278: CVSS 9.4・mcp-memory-service 5.0.4 before 13.0.0 contains a use of defa
+  - CVE-2026-157279: CVSS 9.4・mcp-memory-service before 11.15.0 contains a missing authenti
+  - CVE-2026-157999: CVSS 9.4・AMHandlers provides resource handlers for the FABRIC testbed.
+  - CVE-2026-149110: CVSS 9.3・Perforce Helix Authentication Service (HAS) 2021.2 through 20
+  - CVE-2026-151466: CVSS 9.3・yii2-grid is vulnerable to an unrestricted file upload in its
+  - CVE-2026-157032: CVSS 9.3・OpenSign before 3.3.1 contains an improper restriction of exc
+  - CVE-2026-157280: CVSS 9.3・mcp-memory-service 7.2.1 before 12.1.0 contains a stored cros
+  - CVE-2026-157281: CVSS 9.3・mcp-memory-service 8.5.7 before 12.1.1 contains a stored cros
+  - CVE-2026-157283: CVSS 9.3・mcp-memory-service before 13.6.0 contains a stored cross-site
+  - CVE-2026-157933: CVSS 9.3・Hanko before 3.1.0 contains an improper authentication vulner
+  - CVE-2026-142621: CVSS 9.2・A race condition in Grafana's SQL expressions feature could c
+  - CVE-2026-154499: CVSS 9.2・Joomla Extension - icagenda.com - Authentication bypass via p
+  - CVE-2026-157907: CVSS 9.2・PiGallery2 3.5.2 before 4.0.0 contains an improper authentica
+  - CVE-2026-77229: CVSS 9.2・Camunda 8.9.0 before 8.9.18 and 8.10.0-alpha4 through 8.10.0-
+  - CVE-2026-107760: CVSS 9.1・Out-of-bounds Read vulnerability in Apache NimBLE controller 
+  - CVE-2026-125428: CVSS 9.1・Improper Input Validation vulnerability in Apache NimBLE LE A
+  - CVE-2026-140451: CVSS 9.1・External Control of File Name Vulnerability in Hitachi Replic
+  - CVE-2026-143863: CVSS 9.1・Incorrect Authorization vulnerability in Apache Syncope. It w
+  - CVE-2026-149109: CVSS 9.1・BookStack 0.28.0 before 26.12.1 contains an improper certific
+  - CVE-2026-152139: CVSS 9.1・Improper verification of cryptographic signature vulnerabilit
+  - CVE-2026-154895: CVSS 9.1・Authorization bypass through User-Controlled key vulnerabilit
+  - CVE-2026-156254: CVSS 9.1・A weakness has been identified in Linksys Velop LN1100 1.0.9.
+  - CVE-2026-156337: CVSS 9.1・A flaw has been found in TOTOLINK A950RG 4.1.2cu.5268_B202211
+  - CVE-2026-156339: CVSS 9.1・A vulnerability was found in TOTOLINK A950RG 4.1.2cu.5268_B20
+  - CVE-2026-156340: CVSS 9.1・A vulnerability was determined in TOTOLINK A950RG up to 4.1.2
+  - CVE-2026-156583: CVSS 9.1・A flaw has been found in TOTOLINK A3700R 9.1.2u.6322_20220609
+  - CVE-2026-157298: CVSS 9.1・Axigen Mail Server before 10.6.43 and 10.7.6 contains a weak 
+  - CVE-2026-157310: CVSS 9.1・Proxmox VE vncterm before 1.9.3 contains an out-of-bounds wri
+  - CVE-2026-157311: CVSS 9.1・Proxmox VE spiceterm before 3.4.3 contains an out-of-bounds w
+  - CVE-2026-157894: CVSS 9.1・Cypht before 2.15.0 contains an improper certificate validati
+  - CVE-2026-156898: CVSS 9.0・A vulnerability was identified in GL.iNet GL-MT3000, GL-MT600
+  - CVE-2026-47607: CVSS 9.0・NVIDIA UFM Enterprise for InfiniBand platforms contains a vul
+  - CVE-2026-145650: CVSS 10.0・pnpm v12 global-virtual-store escape: dependency manifest ve
+  - CVE-2026-93603: CVSS 10.0・vm2: Sandbox escape to host RCE via nullish this-receiver on
+  - CVE-2026-93606: CVSS 10.0・vm2 host Promise species handling allows sandbox escape（EUVD
+  - CVE-2026-62261: CVSS 9.9・OpenAM: Groovy script sandbox escape leads to authenticated R
+  - CVE-2026-156903: CVSS 9.3・A vulnerability was detected in Qihoo 360 S5 Robot Vacuum up 
+  - CVE-2026-157088: CVSS 9.3・A vulnerability was determined in Four-Faith F2A16 V4. This v
+  - CVE-2026-97386: CVSS 9.2・AbstractIntegratedModule: Pickle loads Security Vulnerability
