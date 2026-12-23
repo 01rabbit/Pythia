@@ -833,3 +833,8 @@
 | CVE-2026-145459 | Apple iOS／iPadOS MobileBackup（SQLite 処理・CVSS 7.0） | 2026-12-23 | kev_listed | 2026-12-23 | YES | ゼロデイ特報・Apple が特定個人を狙う攻撃での悪用の可能性を認める・12-22 KEV 収載（期限 12-25）・27.3.1 で修正 |
 | CVE-2026-144980 | Movable Type／Premium Data API 情報漏えい（同日修正 CVE-2026-139968〔CVSS v3.0 9.8・未認証 Perl コード実行のおそれ〕ほか計 4 件） | 2026-12-23 | active_exploitation | 2026-12-23 | YES | 本編・Security NEXT が悪用確認済みと報道・JPCERT/CC 注意喚起 at260042・KEV 未収載・今月 2 度目 |
 | CVE-2026-156569 | Webmin 2.680 以前 MiniServ PAM 認証回避（CVSS 9.8） | 2026-12-23 | none | 2026-12-23 | YES | 参考A（Security NEXT）・2.690 で修正予定・悪用/PoC/KEV の報告なし |
+| CVE-2026-125615 | Movable Type／PowerCMS OS コマンドインジェクション（EUVD CVSS 9.3） | 2026-12-24 | kev_listed | 2026-12-24 | YES | ゼロデイ特報・12-23 KEV 収載（期限 12-26）・悪用の具体は取得した情報に無い・CVE-2026-144980 も同日 KEV 収載（12-23 既報から遷移） |
+| CVE-2026-156441 | Quantum CatDV Server 10.8.1 未満（アカウント作成制限不備・同時収載 CVE-2026-156442） | 2026-12-24 | kev_listed | 2026-12-24 | YES | ゼロデイ特報・12-23 KEV 収載（期限 12-26）・10.8.1 で修正 |
+| CVE-2026-143945 | Node.js 同梱 V8 JSON.parse()（メモリ破損・未認証クラッシュ／特定条件でコード実行） | 2026-12-24 | none | 2026-12-24 | YES | 本編・Microsoft 防御ガイダンス・JPCERT/CC 注意喚起・悪用報告なし・CVSS/版は本文未取得 |
+| CVE-2026-155101 | MongoDB Ops Manager（自己登録有効時の未認証パスワード設定） | 2026-12-24 | none | 2026-12-24 | YES | 参考A（THN・CERT-FR）・悪用/PoC/KEV の報告なし |
+| CVE-2026-146670 | Evidian Web Access Manager（WebAuthn／FIDO2 REST API の認証欠如・CVSS 9.8） | 2026-12-24 | none | 2026-12-24 | NO | 参考B（CERT-FR・国内報道なし）・悪用/PoC/KEV の報告なし |

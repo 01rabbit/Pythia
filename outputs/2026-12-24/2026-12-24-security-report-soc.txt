@@ -1,0 +1,86 @@
+PYTHIA 日次セキュリティレポート 2026-12-24（Section 4: SOC推奨情報）
+調査期間: 2026-12-23T07:00:00+09:00 〜 2026-12-24T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-24-001 Ivanti 連携の Entra アプリのシークレットを全件棚卸し：攻撃者が自作したシークレットが残っていれば入れ替えだけでは再侵入される
+  観点: vendor / 対象: Microsoft Entra ID のアプリ登録・サービスプリンシパル（Ivanti ITSM 連携）
+  採用契機: 報道
+  24h 変化: 12-23 に Microsoft が攻撃者の自作シークレットでのサインインを説明。
+  概要: 攻撃者は被害テナント内で他のアプリ用のクライアントシークレットを自ら作成し、それでサインインしていた（事実・Microsoft の説明を The Hacker News が報道）。盗まれた認証情報の入れ替えだけでは不十分（本日 Section 2 Trend 1 参照）。
+  推奨: Ivanti 連携アプリだけでなく全アプリ登録のクライアントシークレット・証明書の追加履歴を 12-19 以降について確認し、身に覚えのないものを削除する / サービスプリンシパルのサインインログでキー ID を既知のシークレットと照合する / メールボックス検索（Graph）の監査ログを確認する
+  - The Hacker News: Hackers Behind Ivanti Breach Signed In to Microsoft Tenants Using App Secrets They Created https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html
+
+■ SOC-2026-12-24-002 ServiceNow AI Platform のゼロデイ悪用：CISA が早急なパッチ適用を要請（KEV 期限 12-25）
+  観点: zeroday / 対象: ServiceNow AI Platform
+  採用契機: 報道
+  24h 変化: 12-23 に ServiceNow・CISA が警告。
+  概要: サンドボックス回避により未認証の遠隔コード実行が起こりうると報じられ、実環境の悪用が確認されている（事実・見出しと要約）。12-22 KEV 収載の CVE-2026-138442 との同一性は未確認。
+  推奨: ServiceNow の修正版・ホットフィックスを適用する（KEV の CVE-2026-138442 は期限 12-25） / インスタンスの公開範囲とスクリプト実行ログを確認する / ServiceNow からの個別通知の有無を確認する
+  - SecurityWeek: CISA Calls for Urgent Patching of ServiceNow Flaw Exploited as Zero-Day https://www.securityweek.com/cisa-calls-for-urgent-patching-of-servicenow-flaw-exploited-as-zero-day
+  - Security NEXT: 「ServiceNow AI Platform」にクリティカル脆弱性 - 修正前に悪用も https://www.security-next.com/194593
+
+■ SOC-2026-12-24-003 Movable Type（CVE-2026-125615・CVE-2026-144980）と Quantum CatDV（CVE-2026-156441・CVE-2026-156442）が KEV 収載：期限 12-26
+  観点: cve / 対象: Movable Type／PowerCMS、Quantum CatDV Server
+  採用契機: 報道
+  24h 変化: 12-23 に CISA が KEV へ追加。
+  概要: 4 件とも KEV 収載（事実）。Movable Type は 12-22 の修正版を、CatDV Server は 10.8.1 以降を適用する（Section 2 ゼロデイ特報参照）。
+  推奨: Movable Type／PowerCMS を修正版へ更新する（期限 12-26） / CatDV Server を 10.8.1 以降へ更新する / 公開中の管理画面・API の接続元を制限する
+  - CISA: CISA Adds Four Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog
+
+■ SOC-2026-12-24-004 Node.js の JSON.parse 脆弱性（CVE-2026-143945）：Microsoft・JPCERT/CC が注意喚起、公開サービスの Node.js を更新
+  観点: cve / 対象: Node.js（同梱 V8）
+  採用契機: 報道
+  24h 変化: 12-22〜23 に Microsoft と JPCERT/CC が公表。
+  概要: 未認証の攻撃者によるクラッシュ、特定条件でのコード実行（Microsoft の要約）。悪用の報告は取得した情報に無い（Section 3 本編参照）。
+  推奨: Node.js の修正版へ更新する（版は Microsoft・JPCERT/CC の原文で確認） / 外部から JSON を受ける公開サービスを優先する
+  - Microsoft Security Blog: Defending against a critical JSON.parse vulnerability in Node.js https://www.microsoft.com/en-us/security/blog/2026/12/22/defending-against-critical-json-parse-vulnerability-node-js
+
+【中優先度】
+■ SOC-2026-12-24-005 MongoDB Ops Manager（CVE-2026-155101）：自己登録を許す構成で未認証の管理者パスワード変更
+  観点: vendor / 対象: MongoDB Ops Manager
+  採用契機: 報道
+  24h 変化: 12-22 に MongoDB が公表。
+  概要: 自己登録が有効（既定とされる）な環境で Global Owner のパスワードを設定されうる。悪用の報告なし（Section 3 参考A参照）。
+  推奨: 修正版へ更新する / 自己登録を無効化し、管理コンソールを管理ネットワークに限定する
+  - The Hacker News: Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords https://thehackernews.com/2026/12/critical-mongodb-ops-manager-flaw-lets.html
+
+■ SOC-2026-12-24-006 Grafana の SQL Expressions の重大な脆弱性：Viewer 権限（アカウント無しの訪問者を含む構成）から任意コード実行のおそれ
+  観点: vendor / 対象: Grafana
+  採用契機: 報道
+  24h 変化: 12-22 に Grafana Labs が修正。
+  概要: Grafana プロセスとして任意のコードを実行されうる。Viewer ロール、または匿名アクセスが許可された構成で到達可能（The Hacker News）。CVE 番号は取得した要約に無い。
+  推奨: 修正版へ更新する / 匿名アクセスと SQL Expressions の機能を必要がなければ無効化する（推測・一般的対策）
+  - The Hacker News: Grafana Patches Critical SQL Expressions Flaw That Could Let Viewers Execute Arbitrary Code https://thehackernews.com/2026/12/grafana-patches-critical-sql.html
+
+■ SOC-2026-12-24-007 Trellix HX アプライアンスの重大な脆弱性 3 件：修正版を適用し、管理面の公開範囲を確認
+  観点: vendor / 対象: Trellix HX
+  採用契機: 報道
+  24h 変化: 12-23 に報道。
+  概要: ゼロデイ攻撃との関連が報じられるが悪用件数は不明（Section 2 Trend 3 参照）。
+  推奨: Trellix の修正版を適用する / HX の管理面を管理ネットワークに限定する（推測・一般的対策）
+  - SecurityWeek: Critical Trellix Vulnerabilities Linked to Zero-Day Attacks https://www.securityweek.com/critical-trellix-vulnerabilities-linked-to-zero-day-attacks
+
+【低優先度】
+■ SOC-2026-12-24-008 DNSSEC 検証の欠陥：BIND・Knot Resolver・PowerDNS Recursor が存在しない名前に対する偽の応答を認証済みとして返しうる
+  観点: vendor / 対象: BIND／Knot Resolver／PowerDNS Recursor
+  採用契機: 報道
+  24h 変化: 12-23 に報道。
+  概要: 自前の DNSSEC 署名ドメインがあれば、傍受なしで親ゾーン配下の存在しない名前の偽応答を認証済みとして返させうる（The Hacker News の要約）。CVE 番号は取得した要約に無い。
+  推奨: 各リゾルバの修正版へ更新する
+  - The Hacker News: DNSSEC Flaw Let Attackers Trick Major DNS Resolvers Into Authenticating Forged Answers https://thehackernews.com/2026/12/dnssec-flaw-let-attackers-trick-major.html
+
+■ SOC-2026-12-24-009 Linux カーネルで 1 日 548 件の CVE が公表：TUN ドライバの 14 年前のローカルカーネルメモリ読み取りに注意
+  観点: other / 対象: Linux カーネル（TUN ドライバ）
+  採用契機: 報道
+  24h 変化: 12-22 に公表（THN 12-23）。
+  概要: 特権のないローカルユーザが、名前空間と仮想ネットワークデバイスを作成できる環境でカーネルメモリを読める（The Hacker News）。修正は安定版カーネルに取り込み済み。
+  推奨: 配布元のカーネル更新を適用する / 非特権ユーザの名前空間作成を制限する（推測・一般的対策）
+  - The Hacker News: 548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability https://thehackernews.com/2026/12/548-linux-kernel-cves-land-in-one-day.html
+
+■ SOC-2026-12-24-010 Samba が今月 2 度目のセキュリティ更新：深刻な脆弱性などを修正（Security NEXT）
+  観点: vendor / 対象: Samba
+  採用契機: 報道
+  24h 変化: 12-23 に報道。
+  概要: 複数の深刻な脆弱性の修正版が公開された（Security NEXT の要約・CVE は取得した要約に無い）。
+  推奨: Samba を最新版へ更新する
+  - Security NEXT: 「Samba」が今月2度目のセキュ更新 - 深刻な脆弱性など修正 https://www.security-next.com/194582
