@@ -205,6 +205,13 @@ jobs:
       # 成果物の有無だけでは「収集が少ない」ことに気づけないため、直近 24 時間の
       # `collect:` コミット数を数える。自動クローズ対象（[Alert]/[Verify]）と混ざらないよう
       # タイトル接頭辞 `[Collect]`・ラベル `collection-health` を使う。
+      #
+      # ★2026-12-23 変更: 起票単位を「日」から「連続する間引き期間」に改める。
+      # 以前は日付入りタイトルの一致だけで重複判定していたため、間引きが続くと
+      # 毎日新しい Issue が立った（#383/#385/#389/#392/#393/#396/#398 の 7 件が連日起票）。
+      # 同種の `[Collect]` Issue が 1 件でも開いている間は新規起票せず、その Issue に
+      # 当日の件数をコメントで追記する。下限を満たす日が来たら、開いている `[Collect]`
+      # Issue を回復として自動クローズする（[Alert]/[Verify] と同じ扱い）。
       - name: Check collection cadence
         uses: actions/github-script@v7
         env:
@@ -214,34 +221,72 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const min = Number(process.env.MIN_COLLECTIONS_24H);
+            const today = process.env.TODAY_JST;
             const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
             const commits = await github.paginate(github.rest.repos.listCommits, {
               owner, repo, since, per_page: 100,
             });
             const count = commits.filter((c) => c.commit.message.startsWith('collect:')).length;
             core.info(`collect commits in last 24h: ${count} (min ${min}, design 12)`);
-            if (count >= min) return;
 
-            const title = `[Collect] 収集の間引き ${process.env.TODAY_JST}`;
-            const open = await github.paginate(github.rest.issues.listForRepo, {
+            const footer = '_このコメントはGitHub Actions (`daily-healthcheck.yml`) により自動投稿されました_';
+            const isBot = (user) =>
+              user?.type === 'Bot' || ['github-actions', 'github-actions[bot]'].includes(user?.login);
+            // 開いている同種 Issue（bot 起票・定型タイトルのもののみ。人手起票は対象外）。
+            // listForRepo の既定順は作成日時の降順なので先頭が最新。
+            const openCollect = (await github.paginate(github.rest.issues.listForRepo, {
               owner, repo, labels: 'collection-health', state: 'open', per_page: 50,
-            });
-            if (open.some((i) => i.title === title)) return;
-            await github.rest.issues.create({
+            })).filter((i) => !i.pull_request && isBot(i.user) && i.title.startsWith('[Collect] '));
+            const status = `${today}: 直近 24 時間の収集コミットは ${count} 件でした（設計 12 回/日・下限 ${min}）。`;
+
+            if (count >= min) {
+              // 回復: 開いている [Collect] Issue を自動クローズする
+              for (const issue of openCollect) {
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: issue.number,
+                  body: `${status}\n下限を回復したため自動クローズします。\n\n${footer}`,
+                });
+                await github.rest.issues.update({
+                  owner, repo, issue_number: issue.number,
+                  state: 'closed', state_reason: 'completed',
+                });
+                core.info(`Closed recovered collection issue #${issue.number} (${issue.title}).`);
+              }
+              return;
+            }
+
+            if (openCollect.length > 0) {
+              // 同種 Issue が開いている間は重ねて起票せず、最新の 1 件に追記する
+              const issue = openCollect[0];
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: issue.number,
+                body: `${status}\n間引きが継続しています。同種の Issue が開いているため新規起票はせず、ここに追記します。\n\n${footer}`,
+              });
+              core.warning(`${today}: collection still sparse (${count} < ${min}). Appended to open issue #${issue.number}.`);
+              return;
+            }
+
+            const title = `[Collect] 収集の間引き ${today}`;
+            const created = await github.rest.issues.create({
               owner, repo, title, labels: ['collection-health'],
               body: [
                 '## 収集の間引きアラート',
                 '',
-                `直近 24 時間の収集コミットは ${count} 件でした（設計 12 回/日・下限 ${min}）。`,
+                status,
                 'GitHub の schedule 実行が間引かれている可能性があります（ワークフローの失敗ではありません）。',
                 '',
                 '### 対応',
                 '1. `Daily Feed Collection` を Actions 画面から `Run workflow`（workflow_dispatch）で 1 回実行する',
                 '2. 日次 Routine は Step 0.4 で収集が古い場合に自動で dispatch する（`scripts/ensure_fresh_collection.py`）',
                 '',
+                '### この Issue の扱い',
+                '- 間引きが続く間は新しい Issue を立てず、毎日の件数をこの Issue にコメントで追記します',
+                `- 直近 24 時間の収集コミットが下限（${min} 件）を回復した日に自動クローズされます`,
+                '',
                 '_このIssueはGitHub Actions (`daily-healthcheck.yml`) により自動作成されました_',
               ].join('\n'),
             });
+            core.warning(`${today}: collection sparse (${count} < ${min}). Opened issue #${created.data.number}.`);
 
       # 成果物がmainに揃った時点で、対応するトラッキングIssueを自動クローズする。
       # 人手で起票されたIssueは対象外（bot起票かつ定型タイトルのもののみ）。

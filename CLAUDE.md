@@ -172,7 +172,7 @@ raw ファイル（`news-YYYY-MM-DD.json` 等）は同一 UTC 日付の各回を
 リポジトリは 2026-12-16 時点で public（標準ランナーは無料）。ただし schedule 実行は GitHub 側で間引かれる
 （2026-12-02〜15 の実測で設計 12 回/日に対し 1〜4 回/日・失敗は 0 件）。schedule だけに依存せず、
 日次 SKILL.md Step 0.4（`scripts/ensure_fresh_collection.py`）が収集の古さを検知して dispatch で補い、
-`daily-healthcheck.yml` が直近 24 時間の収集数を監視する。情報源別に毎時起動する設計は採らない。
+`daily-healthcheck.yml` が直近 24 時間の収集数を監視する（間引きの `[Collect]` Issue は同種が開いている間は再起票せず追記し、下限回復で自動クローズ・2026-12-23）。情報源別に毎時起動する設計は採らない。
 `.skills/collect-evidence/SKILL.md` は Actions が実行時間上限で止まった際の代替手段であり、
 その間だけ Routines 画面から 03:17 JST の Routine として手動登録する
 （ツール経由での自動登録手段はない）。
