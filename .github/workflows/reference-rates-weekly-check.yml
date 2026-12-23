@@ -36,16 +36,25 @@ jobs:
       - name: Regenerate and diff against committed reference-rates.json
         id: diff
         run: |
-          cp forecaster/models/reference-rates.json /tmp/reference-rates.before.json
-          python3 scripts/build_reference_rates.py
-          if diff -u /tmp/reference-rates.before.json forecaster/models/reference-rates.json \
-              > /tmp/reference-rates.diff; then
-            echo "drift=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "drift=true" >> "$GITHUB_OUTPUT"
-          fi
-          # 次のステップへ渡すため作業ツリーを元に戻す（このワークフローはコミットしない）
-          git checkout -- forecaster/models/reference-rates.json
+          python3 scripts/build_reference_rates.py --out /tmp/reference-rates.after.json
+          # 生成日だけの変更では起票しない。日付の欠落・形式異常は失敗させる。
+          python3 - <<'PY'
+          import difflib, json, os
+          from datetime import date
+          from pathlib import Path
+
+          def comparable(path):
+              obj = json.loads(Path(path).read_text(encoding="utf-8"))
+              date.fromisoformat(obj.pop("_generated_on"))
+              return (json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + "\n").splitlines(True)
+
+          before = comparable("forecaster/models/reference-rates.json")
+          after = comparable("/tmp/reference-rates.after.json")
+          delta = ''.join(difflib.unified_diff(before, after, fromfile="committed", tofile="regenerated"))
+          Path("/tmp/reference-rates.diff").write_text(delta, encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              print("drift=" + str(bool(delta)).lower(), file=out)
+          PY
 
       - name: Check if a drift issue is already open
         id: check
