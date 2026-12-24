@@ -838,3 +838,7 @@
 | CVE-2026-143945 | Node.js 同梱 V8 JSON.parse()（メモリ破損・未認証クラッシュ／特定条件でコード実行） | 2026-12-24 | none | 2026-12-24 | YES | 本編・Microsoft 防御ガイダンス・JPCERT/CC 注意喚起・悪用報告なし・CVSS/版は本文未取得 |
 | CVE-2026-155101 | MongoDB Ops Manager（自己登録有効時の未認証パスワード設定） | 2026-12-24 | none | 2026-12-24 | YES | 参考A（THN・CERT-FR）・悪用/PoC/KEV の報告なし |
 | CVE-2026-146670 | Evidian Web Access Manager（WebAuthn／FIDO2 REST API の認証欠如・CVSS 9.8） | 2026-12-24 | none | 2026-12-24 | NO | 参考B（CERT-FR・国内報道なし）・悪用/PoC/KEV の報告なし |
+| CVE-2026-13403 | Trellix HX（SSRF による未認証コマンド実行・CVSS 10.0・CVE-2026-107101／107105 の認証回避 2 件と併せ悪用確認・EU KEV 12-16） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・NCSC-NL・Trellix が悪用明記）・CISA KEV 未収載（12-23 版カタログ）・予報は見送り（e1-skipped shadow）・帰属なし |
+| PaperCut-2026-NoCVE | PaperCut NG／MF（CVE 未採番・AI 生成とされる多段攻撃連鎖・標的型の悪用をベンダーが認識） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・BleepingComputer・CERT-FR ALE-025）・修正版 26.0.8／25.0.15 は 12-28 23:00 UTC 公開予定・CVE 公表後に再評価 |
+| CVE-2026-126983 | Windows SMB AES-GMAC 署名の nonce 再利用（CVSS 7.4・未修正） | 2026-12-25 | none | 2026-12-25 | YES | 本編（THN・BleepingComputer）・Microsoft は公開済み・悪用なしと評価・更新開発中 |
+| CVE-2026-159120 | MongoDB Ops Manager（パスワードリセット処理の欠陥・CVSS 9.4） | 2026-12-25 | none | 2026-12-25 | NO | 本編（BleepingComputer・NVD・EUVD）・悪用/PoC/KEV の報告なし・12-24 既報 CVE-2026-155101 との同一性は未確認 |
