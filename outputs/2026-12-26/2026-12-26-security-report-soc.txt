@@ -1,0 +1,71 @@
+PYTHIA 日次セキュリティレポート 2026-12-26（Section 4: SOC推奨情報）
+調査期間: 2026-12-25T07:00:00+09:00 〜 2026-12-26T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-26-001 Debian・Ubuntu・Kali の anacron 2.3-46〜2.3-53 を確認し、修正版へ入れ替える
+  観点: other / 対象: anacron 2.3-46〜2.3-53（Debian・Ubuntu・Kali Linux）
+  採用契機: 報道
+  24h 変化: 12-25 に Google の研究者が anacron のバックドアを公表した。
+  概要: 影響版の anacron は root 権限で小さなペイロードを実行できるバックドアを含む（事実・THN／BleepingComputer）。修正版の版番号と悪用の有無は取得した情報に無い。
+  推奨: Linux サーバ・端末の anacron のパッケージ版を一覧化し、2.3-46〜2.3-53 を洗い出す / 各ディストリビューションの勧告で修正版を確認して更新する / anacron 経由で予期せず起動されたプロセスや、root 権限への昇格の痕跡をログで確認する
+  検知: anacron が起動する不審な子プロセスと、/etc/anacrontab・cron 関連ファイルの変更を確認する（推測・一般的対策）。
+  - The Hacker News: Google Uncovers Linux Backdoor Hidden in Anacron Package Shipped with Ubuntu and Debian https://thehackernews.com/2026/12/google-uncovers-linux-backdoor-hidden.html
+
+【中優先度】
+■ SOC-2026-12-26-002 Lazarus による BLINDINGCAN の新世代：ブラウザ保存パスワードの復号を想定して端末を点検
+  観点: vendor / 対象: Chrome・Edge の保存パスワード／Windows 端末
+  採用契機: 報道・JP
+  24h 変化: 12-25 に THN が日本国内の 1 台への配備を報じた。
+  概要: 国内の 1 台が標的になった（事実・THN 要約）。IOC は取得した情報に無い。ウォッチリスト（Lazarus Group）該当。
+  推奨: ブラウザの保存パスワードを復号するツール・プロセスの実行痕跡を端末ログで確認する / THN が引く研究報告の IOC・ハッシュが公開されたら EDR・プロキシのログへ照合する / 業務端末でのブラウザへのパスワード保存を制限する（推測・一般的対策）
+  検知: 未知のバックドアによる C2 通信は X25519・ChaCha20 で暗号化されるため、通信内容ではなく宛先と頻度で見る（推測）。
+  - The Hacker News: Lazarus Deploys Rewritten BLINDINGCAN With Tools to Decrypt Chrome and Edge Passwords https://thehackernews.com/2026/12/lazarus-deploys-rewritten-blindingcan.html
+
+■ SOC-2026-12-26-003 Eclipse Temurin 17（Linux）を直近 12-24〜25 に取得した場合の真正性確認
+  観点: vendor / 対象: Eclipse Temurin 17（Linux ビルド）
+  採用契機: 報道
+  24h 変化: 12-25 に THN がマーケットプレイスのリンク書き換えを報じた。
+  概要: 署名鍵と CI 資格情報の流出後に、約 4 分間だけ外部ホストへ向いた（事実・THN 要約）。書き換え時間帯の取得者の有無は取得した情報に無い。
+  推奨: 12-24〜25 に Temurin 17 の Linux ビルドを取得した記録がないか、パッケージ管理・ビルドログで確認する / 取得元の URL とハッシュを Adoptium の公式情報と照合する / Adoptium の続報（鍵の失効・再署名）を確認する
+  検知: JDK の取得元ドメインが公式でないダウンロードの記録を確認する（推測・一般的対策）。
+  - The Hacker News: Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html
+
+■ SOC-2026-12-26-004 Adminer の更新（6.3.4）と、公式 Docker イメージを使う環境の追加対策
+  観点: cve / 対象: Adminer（6.3.4 より前・公式 Docker イメージ）
+  採用契機: 報道
+  24h 変化: 12-25 に Adminer 6.3.4 が公開された。
+  概要: 未認証でログインページ経由のコード実行が可能と評価されている（深刻度 9.8・メンテナ評価）。悪用の報告は無い。
+  推奨: Adminer の設置箇所（Docker を含む）を洗い出し、6.3.4 へ更新する / 公式 Docker イメージを使う場合は、更新済みイメージが出るまでアクセス元の制限か停止を検討する
+  検知: Adminer のログインページへの外部からの接続と、Web サーバ上の予期しない子プロセスを確認する（推測）。
+  - The Hacker News: Adminer Fixes Critical Pre-Auth RCE Flaw, But Official Docker Image Still Ships Vulnerable Version https://thehackernews.com/2026/12/adminer-fixes-critical-pre-auth-rce.html
+
+■ SOC-2026-12-26-005 NEC UNIVERGE SV9100 UC Suite と Dell System Update の更新確認（国内ベンダー・管理ツール）
+  観点: cve / 対象: NEC Platforms UNIVERGE SV9100 UC Suite（V7.7.3 以前）・Dell System Update（2.3.0.2 より前）
+  採用契機: JP・報道
+  24h 変化: 12-25 に NVD が NEC の CVE を公表し、Security NEXT が Dell の修正版を報じた。
+  概要: NEC は未認証でサーバ情報へのアクセスと任意プログラムの実行が可能（CVSS v4.0 9.3）。Dell はスタックベースのバッファオーバーフロー（CVSS v3.1 9.8）。いずれも悪用の報告は無い。
+  推奨: SV9100 UC Suite の導入有無と版を確認し、NEC のアドバイザリを入手する / Dell System Update の版を資産情報で確認し、2.3.0.2 以降へ更新する
+  検知: UC Suite への未認証アクセスと、更新管理ツールの予期しないプロセス起動を確認する（推測）。
+  - NVD: CVE-2026-113346 https://nvd.nist.gov/vuln/detail/CVE-2026-113346
+  - Security NEXT: Dellのシステム更新管理ツールに深刻な脆弱性 - 修正版を提供 https://www.security-next.com/194709
+
+【低優先度】
+■ SOC-2026-12-26-006 IIS を狙う NemesIIS 悪用の国内事案：IIS サーバの点検
+  観点: other / 対象: Windows Server の IIS・NemesIIS
+  採用契機: JP・報道
+  24h 変化: 12-25 に ScanNetSecurity が IIS を狙う不正アクセスを複数報じた。
+  概要: 『EGG-NAVI』では NemesIIS が悪用され、『アタボー5 on Azure』では IIS の脆弱性を突く侵入とランサムウェアが確認された（事実・見出し）。NemesIIS の技術詳細は取得した情報に無い。
+  推奨: IIS のモジュール一覧と、予期しない DLL・ネイティブモジュールの登録を点検する / IIS の更新状況とインターネット公開の範囲を確認する
+  検知: w3wp.exe の子プロセスと、IIS 構成ファイル（applicationHost.config）の変更を確認する（推測・一般的対策）。
+  - ScanNetSecurity: Web請求サービス「EGG-NAVI」に不正アクセス、NemesIISを悪用 https://scan.netsecurity.ne.jp/article/2026/12/25/57168.html
+
+■ SOC-2026-12-26-007 wolfSSL のクライアント証明書検証の 3 件の迂回：CVE なしで修正済み、更新版を使う
+  観点: vendor / 対象: wolfSSL（nginx などの TLS ライブラリ利用）
+  採用契機: 報道
+  24h 変化: 12-25 に THN が研究者の開示を報じた。
+  概要: 3 件は修正済みだが CVE が採番されておらず、脆弱性管理ツールでは追跡できない（事実・THN 見出し）。版の詳細は取得した情報に無い。
+  推奨: wolfSSL を組み込んだ製品・サーバの版を確認し、最新の修正版へ更新する / CVE に頼らず、ベンダーのリリースノートで追跡する
+  検知: クライアント証明書認証を使うサーバで、失敗した認証の直後に成功する不審なセッションを確認する（推測）。
+  - The Hacker News: Researcher Finds 3 wolfSSL Client Certificate Bypasses, All Patched With No CVEs to Track https://thehackernews.com/2026/12/researcher-finds-3-wolfssl-client.html
+
+SOC推奨情報 — 高1件 / 中4件 / 低2件

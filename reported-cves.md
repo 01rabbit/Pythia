@@ -842,3 +842,7 @@
 | PaperCut-2026-NoCVE | PaperCut NG／MF（CVE 未採番・AI 生成とされる多段攻撃連鎖・標的型の悪用をベンダーが認識） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・BleepingComputer・CERT-FR ALE-025）・修正版 26.0.8／25.0.15 は 12-28 23:00 UTC 公開予定・CVE 公表後に再評価 |
 | CVE-2026-126983 | Windows SMB AES-GMAC 署名の nonce 再利用（CVSS 7.4・未修正） | 2026-12-25 | none | 2026-12-25 | YES | 本編（THN・BleepingComputer）・Microsoft は公開済み・悪用なしと評価・更新開発中 |
 | CVE-2026-159120 | MongoDB Ops Manager（パスワードリセット処理の欠陥・CVSS 9.4） | 2026-12-25 | none | 2026-12-25 | NO | 本編（BleepingComputer・NVD・EUVD）・悪用/PoC/KEV の報告なし・12-24 既報 CVE-2026-155101 との同一性は未確認 |
+| CVE-2026-113346 | NEC Platforms UNIVERGE SV9100 UC Suite V7.7.3 以前（認証手順の欠落・未認証・CVSS v4.0 9.3） | 2026-12-26 | none | 2026-12-26 | NO | 参考A（国内ベンダー・NVD/EUVD）・悪用/PoC/KEV の報告なし |
+| CVE-2026-128955 | Dell System Update 2.3.0.2 未満（スタックバッファオーバーフロー・CVSS 9.8） | 2026-12-26 | none | 2026-12-26 | NO | 参考A（Security NEXT の国内報道を確認し 12-25 の除外から昇格）・悪用なし・修正版あり |
+| CVE-2026-114015 | Apple iOS（証明書の欠陥・AirDrop でタップなし PDF 表示・27.3.1 で修正） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN／Calif）・悪用の報告なし |
+| Adminer-2026-NoCVE | Adminer 6.3.4 未満の未認証 RCE（PostgreSQL 接続処理・メンテナ評価 9.8・公式 Docker イメージは同梱のまま影響） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN）・CVE 番号未取得・悪用なし |

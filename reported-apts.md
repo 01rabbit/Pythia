@@ -323,3 +323,4 @@
 | TraderTraitor（FBI のアラートが明示） | TraderTraitor-2026-CITALab-FakeJobInterview | 2026-12-19 | 注目動向（P=7 Q=5） | 2026-12-19 | YES | The Record／NK News（FBI）・偽企業 CITA Lab・偽面接とコードレビューのテスト・7 月以降・Technique 非付与 |
 | 不明（Iru が『イラン系の疑い』と評価・帰属未確定） | Unattributed-2026-FakeThinkTankSites-IranSuspected | 2026-12-19 | 注目動向（P=5 Q=3） | 2026-12-19 | YES | THN（Iru）・偽 Atlantic Council／CBS News ページで macOS・Windows バックドア配布・7 月が最初の兆候 |
 | 不明（BleepingComputer が『中国の利益に資すると見られる』と評価・帰属未確定） | Unattributed-2026-ARTEX-USChipmakersFederalMedia | 2026-12-22 | 注目動向（P=5 Q=5） | 2026-12-22 | YES | BleepingComputer 12-21・米半導体メーカー/連邦機関/メディア・本文未取得・Technique 非付与 |
+| Lazarus Group（THN の記述・別名 Hidden Cobra） | Lazarus-2026-BLINDINGCAN-Rewritten | 2026-12-26 | 注目動向（P=7 Q=3） | 2026-12-26 | YES | THN・書き直された BLINDINGCAN と Chrome／Edge パスワード復号ツール・2026-11 に日本国内 1 台・ウォッチリスト該当・T1573／T1555.003 |
