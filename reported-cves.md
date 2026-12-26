@@ -846,3 +846,4 @@
 | CVE-2026-128955 | Dell System Update 2.3.0.2 未満（スタックバッファオーバーフロー・CVSS 9.8） | 2026-12-26 | none | 2026-12-26 | NO | 参考A（Security NEXT の国内報道を確認し 12-25 の除外から昇格）・悪用なし・修正版あり |
 | CVE-2026-114015 | Apple iOS（証明書の欠陥・AirDrop でタップなし PDF 表示・27.3.1 で修正） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN／Calif）・悪用の報告なし |
 | Adminer-2026-NoCVE | Adminer 6.3.4 未満の未認証 RCE（PostgreSQL 接続処理・メンテナ評価 9.8・公式 Docker イメージは同梱のまま影響） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN）・CVE 番号未取得・悪用なし |
+| CVE-2026-103052 | RSA Authentication Manager 8.9 P4 未満（CT-KIP Web サービスの未認証 RCE の連鎖・CVSS 9.8） | 2026-12-27 | none | 2026-12-27 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・8.9 P4 で修正 |
