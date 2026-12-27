@@ -833,3 +833,17 @@
 | CVE-2026-145459 | Apple iOS／iPadOS MobileBackup（SQLite 処理・CVSS 7.0） | 2026-12-23 | kev_listed | 2026-12-23 | YES | ゼロデイ特報・Apple が特定個人を狙う攻撃での悪用の可能性を認める・12-22 KEV 収載（期限 12-25）・27.3.1 で修正 |
 | CVE-2026-144980 | Movable Type／Premium Data API 情報漏えい（同日修正 CVE-2026-139968〔CVSS v3.0 9.8・未認証 Perl コード実行のおそれ〕ほか計 4 件） | 2026-12-23 | active_exploitation | 2026-12-23 | YES | 本編・Security NEXT が悪用確認済みと報道・JPCERT/CC 注意喚起 at260042・KEV 未収載・今月 2 度目 |
 | CVE-2026-156569 | Webmin 2.680 以前 MiniServ PAM 認証回避（CVSS 9.8） | 2026-12-23 | none | 2026-12-23 | YES | 参考A（Security NEXT）・2.690 で修正予定・悪用/PoC/KEV の報告なし |
+| CVE-2026-125615 | Movable Type／PowerCMS OS コマンドインジェクション（EUVD CVSS 9.3） | 2026-12-24 | kev_listed | 2026-12-24 | YES | ゼロデイ特報・12-23 KEV 収載（期限 12-26）・悪用の具体は取得した情報に無い・CVE-2026-144980 も同日 KEV 収載（12-23 既報から遷移） |
+| CVE-2026-156441 | Quantum CatDV Server 10.8.1 未満（アカウント作成制限不備・同時収載 CVE-2026-156442） | 2026-12-24 | kev_listed | 2026-12-24 | YES | ゼロデイ特報・12-23 KEV 収載（期限 12-26）・10.8.1 で修正 |
+| CVE-2026-143945 | Node.js 同梱 V8 JSON.parse()（メモリ破損・未認証クラッシュ／特定条件でコード実行） | 2026-12-24 | none | 2026-12-24 | YES | 本編・Microsoft 防御ガイダンス・JPCERT/CC 注意喚起・悪用報告なし・CVSS/版は本文未取得 |
+| CVE-2026-155101 | MongoDB Ops Manager（自己登録有効時の未認証パスワード設定） | 2026-12-24 | none | 2026-12-24 | YES | 参考A（THN・CERT-FR）・悪用/PoC/KEV の報告なし |
+| CVE-2026-146670 | Evidian Web Access Manager（WebAuthn／FIDO2 REST API の認証欠如・CVSS 9.8） | 2026-12-24 | none | 2026-12-24 | NO | 参考B（CERT-FR・国内報道なし）・悪用/PoC/KEV の報告なし |
+| CVE-2026-13403 | Trellix HX（SSRF による未認証コマンド実行・CVSS 10.0・CVE-2026-107101／107105 の認証回避 2 件と併せ悪用確認・EU KEV 12-16） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・NCSC-NL・Trellix が悪用明記）・CISA KEV 未収載（12-23 版カタログ）・予報は見送り（e1-skipped shadow）・帰属なし |
+| PaperCut-2026-NoCVE | PaperCut NG／MF（CVE 未採番・AI 生成とされる多段攻撃連鎖・標的型の悪用をベンダーが認識） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・BleepingComputer・CERT-FR ALE-025）・修正版 26.0.8／25.0.15 は 12-28 23:00 UTC 公開予定・CVE 公表後に再評価 |
+| CVE-2026-126983 | Windows SMB AES-GMAC 署名の nonce 再利用（CVSS 7.4・未修正） | 2026-12-25 | none | 2026-12-25 | YES | 本編（THN・BleepingComputer）・Microsoft は公開済み・悪用なしと評価・更新開発中 |
+| CVE-2026-159120 | MongoDB Ops Manager（パスワードリセット処理の欠陥・CVSS 9.4） | 2026-12-25 | none | 2026-12-25 | NO | 本編（BleepingComputer・NVD・EUVD）・悪用/PoC/KEV の報告なし・12-24 既報 CVE-2026-155101 との同一性は未確認 |
+| CVE-2026-113346 | NEC Platforms UNIVERGE SV9100 UC Suite V7.7.3 以前（認証手順の欠落・未認証・CVSS v4.0 9.3） | 2026-12-26 | none | 2026-12-26 | NO | 参考A（国内ベンダー・NVD/EUVD）・悪用/PoC/KEV の報告なし |
+| CVE-2026-128955 | Dell System Update 2.3.0.2 未満（スタックバッファオーバーフロー・CVSS 9.8） | 2026-12-26 | none | 2026-12-26 | NO | 参考A（Security NEXT の国内報道を確認し 12-25 の除外から昇格）・悪用なし・修正版あり |
+| CVE-2026-114015 | Apple iOS（証明書の欠陥・AirDrop でタップなし PDF 表示・27.3.1 で修正） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN／Calif）・悪用の報告なし |
+| Adminer-2026-NoCVE | Adminer 6.3.4 未満の未認証 RCE（PostgreSQL 接続処理・メンテナ評価 9.8・公式 Docker イメージは同梱のまま影響） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN）・CVE 番号未取得・悪用なし |
+| CVE-2026-103052 | RSA Authentication Manager 8.9 P4 未満（CT-KIP Web サービスの未認証 RCE の連鎖・CVSS 9.8） | 2026-12-27 | none | 2026-12-27 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・8.9 P4 で修正 |
