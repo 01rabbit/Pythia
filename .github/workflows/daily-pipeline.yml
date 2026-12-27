@@ -25,9 +25,17 @@ on:
     #   manifest が書き換わると run_manifest --verify が落ちるため。
     #   回数の根拠: リポジトリは 2026-12-16 時点で public（標準ランナーは無料）。1 回約 1 分 × 12 回/日
     #   ≒ 月 360 分。schedule は GitHub 側で間引かれうる（実測 1〜4 回/日）ため、
-    #   SKILL.md Step 0.4 が dispatch で補う（情報源別に毎時起動する設計は採らない）。
+    #   SKILL.md Step 0.4 と、リポジトリ外のスケジューラ（closing=false・#406）が dispatch で補う
+    #   （情報源別に毎時起動する設計は採らない）。
     - cron: '47 0,2,4,6,8,10,12,14,16,18,20 * * *'
   workflow_dispatch:
+    inputs:
+      closing:
+        # 既定は true（従来の手動実行・SKILL.md Step 0.4 と同じ動作）。
+        # 間引きを補う外部スケジューラは false で起動し、被覆記録の重複を避ける（#406）。
+        description: '締めの回として被覆記録も作成する'
+        type: boolean
+        default: true
 
 # 多頻度化で同時起動が起きうるため、同じ main への push を直列化する。
 # cancel-in-progress は false（取得途中の回を捨てない）。
@@ -80,7 +88,7 @@ jobs:
         # 被覆記録は締めの回だけ書く。被覆は manifest から導出されるため、2 時間おきの回で
         # 取得した証跡も締めの回の導出に含まれる。回ごとに書くと同日の coverage ファイルが
         # 重複し、採点側（verify_tactical_forecasts）が同日の複数区間を扱うことになるため。
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 18 * * *'
+        if: (github.event_name == 'workflow_dispatch' && inputs.closing) || github.event.schedule == '17 18 * * *'
         run: |
           TODAY=$(TZ=Asia/Tokyo date +%F)
           python3 scripts/record_source_coverage.py --rule tf1-exploitation-v3 --from-evidence "${TODAY}"
