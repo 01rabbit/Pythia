@@ -1,15 +1,19 @@
 """Read-only coverage audit (#319, #284); never infer abstention from an empty array."""
 import argparse
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / 'forecaster'
 
 
-def audit(root, start, end):
+def audit(root, start, end, today=None):
     if end < start:
         raise ValueError('end before start')
+    # Forecast dates are JST. A day that has not arrived yet is not a gap.
+    today = today or datetime.now(timezone(timedelta(hours=9))).date()
+    if end > today:
+        raise ValueError(f'end {end} is in the future (today is {today} JST)')
     out = dict(issued=0, issued_days=0, empty_unknown=0, missing=[],
                e1_ledgers=0, e4_ledgers=0, e4_age_eligible=0)
     for offset in range((end - start).days + 1):

@@ -30,6 +30,26 @@ class CoverageTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit(root, date(2026, 1, 1), date(2026, 1, 15))
 
+    def test_rejects_future_and_reversed_ranges(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            today = date(2026, 1, 10)
+            self.assertEqual(audit(root, today, today, today)['missing'], ['2026-01-10'])
+            with self.assertRaisesRegex(ValueError, 'future'):
+                audit(root, today, date(2026, 1, 11), today)
+            with self.assertRaisesRegex(ValueError, 'before start'):
+                audit(root, today, date(2026, 1, 9), today)
+
+    def test_rejects_mismatched_forecast_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            daily = Path(tmp) / 'forecasts/daily'
+            daily.mkdir(parents=True)
+            day = date(2026, 1, 1)
+            (daily / f'{day}.json').write_text(
+                json.dumps({'_forecast_date': '2026-01-02', 'forecasts': []}))
+            with self.assertRaises(ValueError):
+                audit(Path(tmp), day, day)
+
 
 if __name__ == '__main__':
     unittest.main()
