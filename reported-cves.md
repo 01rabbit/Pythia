@@ -847,3 +847,4 @@
 | CVE-2026-114015 | Apple iOS（証明書の欠陥・AirDrop でタップなし PDF 表示・27.3.1 で修正） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN／Calif）・悪用の報告なし |
 | Adminer-2026-NoCVE | Adminer 6.3.4 未満の未認証 RCE（PostgreSQL 接続処理・メンテナ評価 9.8・公式 Docker イメージは同梱のまま影響） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN）・CVE 番号未取得・悪用なし |
 | CVE-2026-103052 | RSA Authentication Manager 8.9 P4 未満（CT-KIP Web サービスの未認証 RCE の連鎖・CVSS 9.8） | 2026-12-27 | none | 2026-12-27 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・8.9 P4 で修正 |
+| CVE-2026-160417 | xmlseclibs 3.2.1 未満・4.0.0 以上 5.0.3 未満（HMAC-SHA1 の空鍵を受理する署名検証の不備・CVSS v4.0 9.3） | 2026-12-28 | none | 2026-12-28 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・3.2.1 / 5.0.3 で修正 |
