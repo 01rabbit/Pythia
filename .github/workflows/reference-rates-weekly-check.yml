@@ -33,19 +33,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Regenerate and diff against committed reference-rates.json
+      - name: Regenerate and check for material drift
         id: diff
         run: |
-          cp forecaster/models/reference-rates.json /tmp/reference-rates.before.json
-          python3 scripts/build_reference_rates.py
-          if diff -u /tmp/reference-rates.before.json forecaster/models/reference-rates.json \
-              > /tmp/reference-rates.diff; then
-            echo "drift=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "drift=true" >> "$GITHUB_OUTPUT"
-          fi
-          # 次のステップへ渡すため作業ツリーを元に戻す（このワークフローはコミットしない）
-          git checkout -- forecaster/models/reference-rates.json
+          python3 scripts/build_reference_rates.py --out /tmp/reference-rates.after.json
+          # 生成日・観測終端・標本数だけの変化では起票しない。判定基準はスクリプト冒頭を参照。
+          python3 scripts/reference_rates_drift.py \
+            forecaster/models/reference-rates.json /tmp/reference-rates.after.json \
+            --report /tmp/reference-rates.diff
 
       - name: Check if a drift issue is already open
         id: check
@@ -78,16 +73,16 @@ jobs:
               title: `[TF1] reference-rates.json がコーパスの現状からドリフトしています (${date})`,
               body: `## reference-rates.json ドリフト検出\n\n` +
                 `\`scripts/build_reference_rates.py\` を現在の観測コーパスから再実行した結果が、` +
-                `コミット済みの \`forecaster/models/reference-rates.json\` と一致しませんでした。\n\n` +
+                `コミット済みの \`forecaster/models/reference-rates.json\` から意味のある変化（区分の変化、または事後平均の0.02以上の変化）を示しました。\n\n` +
                 `\`forecaster/observations/\` は日次で増え続けるため、これ自体は異常ではありません` +
-                `（直近リフレッシュ以降は必ずいずれドリフトします）。ただし更新するかどうかは` +
+                `（生成日・観測終端・標本数だけの変化は通知しません）。ただし更新するかどうかは` +
                 `\`_governance\` に従い人間レビューを経る必要があります（PR #189 と同様の扱い）。\n\n` +
                 `**対応:**\n` +
                 `- [ ] 差分の内容を確認し、更新が必要か判断する\n` +
                 `- [ ] 更新する場合は \`python3 scripts/build_reference_rates.py\` を実行し、` +
                 `専用PR（daily-report PRに混ぜない）としてレビューを経てマージする\n` +
                 `- [ ] 対応後、このIssueをクローズする\n\n` +
-                `<details><summary>diff（先頭6000文字）</summary>\n\n\`\`\`diff\n${diffBody}\n\`\`\`\n</details>\n\n` +
+                `<details><summary>変化したセル（先頭6000文字）</summary>\n\n\`\`\`diff\n${diffBody}\n\`\`\`\n</details>\n\n` +
                 `_このIssueはGitHub Actions（reference-rates-weekly-check.yml）により自動作成されました_`,
               labels: ['reference-rates-drift'],
             });
