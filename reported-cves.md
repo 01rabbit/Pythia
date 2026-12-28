@@ -824,7 +824,7 @@
 | CVE-2026-155117 | Mitel MiCollab | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・Mitel が悪用確認 8 件の 1（期限 12-21） |
 | CVE-2026-152070 | Acronis Backup（cPanel & WHM） | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-18・Acronis が限定的・標的型の悪用を述べた（修正 1.9.3.1039） |
 | CVE-2026-152079 | Acronis Backup（cPanel & WHM） | 2026-12-19 | kev_listed | 2026-12-19 | YES | KEV 12-18・CVE-2026-152070 と同一記事 |
-| CVE-2026-152654 | SonicWall SMA 1000 | 2026-12-19 | active_exploitation | 2026-12-19 | YES | Section 2 注目CVE・ベンダーが標的化を警告・KEV 未収載・E1 予報 fc-20261219-1 |
+| CVE-2026-152654 | SonicWall SMA 1000 | 2026-12-19 | kev_listed | 2026-12-29 | YES | Section 2 注目CVE→12-29 ゼロデイ特報・CISA KEV 2026-12-28 追加（期限 12-31）・E1 予報 fc-20261219-1 の期限（12-22）後の収載・判定は検証ステージ |
 | CVE-2026-151754 | Barracuda ESG | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・ゼロデイ・KEV 12-17・11 月以降 3 件目 |
 | CVE-2026-133146 | Ping Identity PingAM | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
 | CVE-2026-154269 | Drupal Core（JSON:API） | 2026-12-19 | kev_listed | 2026-12-19 | YES | Section 2 注目CVE・KEV 12-17 |
@@ -848,3 +848,9 @@
 | Adminer-2026-NoCVE | Adminer 6.3.4 未満の未認証 RCE（PostgreSQL 接続処理・メンテナ評価 9.8・公式 Docker イメージは同梱のまま影響） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN）・CVE 番号未取得・悪用なし |
 | CVE-2026-103052 | RSA Authentication Manager 8.9 P4 未満（CT-KIP Web サービスの未認証 RCE の連鎖・CVSS 9.8） | 2026-12-27 | none | 2026-12-27 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・8.9 P4 で修正 |
 | CVE-2026-160417 | xmlseclibs 3.2.1 未満・4.0.0 以上 5.0.3 未満（HMAC-SHA1 の空鍵を受理する署名検証の不備・CVSS v4.0 9.3） | 2026-12-28 | none | 2026-12-28 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・3.2.1 / 5.0.3 で修正 |
+| CVE-2026-160777 | HaloPSA 2.250.115 未満（beta は 2.264.9 未満・/api/Tickets の認証回避 CVSS v4.0 9.3・同時公表の CVE-2026-160778〈匿名 KB 投票 API の認可不備・同 9.2〉） | 2026-12-29 | active_exploitation | 2026-12-29 | YES | ゼロデイ特報（THN・BleepingComputer）・PoC 公開・自己ホスト型で悪用報道・ホスト型停止・KEV 未収載・E1 予報 fc-20261229-1 |
+| CVE-2026-139968 | Six Apart Movable Type（未認証 Perl コード実行のおそれ・CVSS v4.0 9.3） | 2026-12-29 | kev_listed | 2026-12-29 | YES | ゼロデイ特報・CISA KEV 2026-12-28 追加（期限 12-31）・12-23 既報（CVE-2026-144980 の項の同日修正 4 件の 1 件） |
+| CVE-2026-155261 | Rocket Terminal Emulator Web Edition（未認証 WebSocket 経由の任意 TCP 接続・CVSS v4.0 6.9） | 2026-12-29 | kev_listed | 2026-12-29 | YES | ゼロデイ特報・CISA KEV 2026-12-28 追加（期限 12-31） |
+| ActiveMQ-2026-NoCVE | Apache ActiveMQ Classic 5.19.13／6.4.1 未満（WebSocket コネクタ有効時の未認証 RCE） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
+| Cacti-2026-NoCVE | Cacti 1.2.0〜1.2.31（nginx + PHP-FPM の特定構成での未認証の永続管理者作成） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
+| CVE-2026-160591 | Vim patch 9.2.1608 未満（strict modeline をすり抜けるコマンド実行・CVSS 8.5） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN・Security NEXT）・悪用の報告なし |

@@ -1,0 +1,71 @@
+PYTHIA 日次セキュリティレポート 2026-12-29（Section 4: SOC推奨情報）
+調査期間: 2026-12-28T07:00:00+09:00 〜 2026-12-29T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-29-001 HaloPSA（自己ホスト）はインターネットから切り離し、修正版 2.250.115 以降へ更新して侵害の有無を確認する
+  観点: cve / 対象: HaloPSA（2.250.115 未満・beta は 2.264.9 未満）
+  採用契機: α
+  24h 変化: 12-27〜28 に PoC 付きの未認証悪用連鎖が公開され、悪用が確認された。Halo はホスト型を停止した。
+  概要: 未認証でコード実行に至る連鎖が公開され、悪用が報じられている（事実・THN／BleepingComputer）。詳細は Section 3 ゼロデイ特報を参照。
+  推奨: 自己ホスト利用者は更新までインターネットからの到達を遮断する（ベンダー案内） / 更新後、/api/Tickets と /api/kbarticle/vote への匿名要求・管理者アカウントの追加・不審なプロセス起動を確認する（推測・一般的対策） / MSP は顧客環境へ張られた資格情報・API キーの再発行を検討する（推測）
+  検知: /api/Tickets への Slack 取込フラグ付きの匿名要求と、/api/kbarticle/vote 経由のチケット作成を確認する（推測）。
+  - BleepingComputer: HaloPSA urges self-hosted users to go offline amid zero-day attacks https://www.bleepingcomputer.com/news/security/halopsa-urges-self-hosted-users-to-go-offline-amid-zero-day-attacks
+
+■ SOC-2026-12-29-002 KEV 追加 3 件（SonicWall SMA 1000・Movable Type・Rocket RTE Web）を資産台帳と照合し、期限 12-31 までに対応する
+  観点: cve / 対象: SonicWall SMA 1000（12.4.x）／Six Apart Movable Type／Rocket Terminal Emulator Web Edition
+  採用契機: α
+  24h 変化: CISA が 12-28 に 3 件を KEV へ追加（期限 12-31）。
+  概要: いずれも実悪用の証拠に基づく収載（事実・CISA）。年末年始を挟むため、対応担当の不在期間に入る前に確認する（推測）。詳細は Section 3 を参照。
+  推奨: SMA 1000 の管理コンソールを外部へ公開していないか確認し、修正版を適用する / Movable Type（国内利用が多い）の修正版適用と、不審な Perl ファイルの有無を確認する / RTE Web が外部へ公開されていないか確認し、修正版を適用する
+  検知: 各製品の管理 API・CGI への未認証アクセスをログで確認する（推測）。
+  - CISA Advisories: CISA Adds Three Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/28/cisa-adds-three-known-exploited-vulnerabilities-catalog
+
+【中優先度】
+■ SOC-2026-12-29-003 Apache ActiveMQ Classic の WebSocket コネクタを確認し、5.19.13／6.4.1 以降へ更新する
+  観点: cve / 対象: Apache ActiveMQ Classic（5.19.13／6.4.1 より前）
+  採用契機: α
+  24h 変化: 12-27 前後に Apache が重大な未認証 RCE を開示（修正版は公開済み）。
+  概要: WebSocket コネクタが有効で到達可能な場合に未認証でコード実行されうる（事実・THN）。CVE 番号・悪用の有無は未取得。詳細は Section 3 参考 B を参照。
+  推奨: ActiveMQ Classic を 5.19.13 または 6.4.1 以降へ更新する / WebSocket コネクタを使わないなら無効化し、外部へ公開しない（推測・一般的対策）
+  検知: WebSocket コネクタへの外部接続と、ブローカーの子プロセス起動を確認する（推測）。
+  - The Hacker News: Critical Apache ActiveMQ Flaw Allows Unauthenticated RCE on Brokers with WebSockets Enabled https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html
+
+■ SOC-2026-12-29-004 Cacti 1.2.0〜1.2.31 と nginx の PHP-FPM 連携（ファイル存在確認の有無）を点検する
+  観点: cve / 対象: Cacti 1.2.0〜1.2.31（nginx + PHP-FPM 構成）
+  採用契機: α
+  24h 変化: 12-27 に Cacti の GitHub で勧告が公開された（未認証で永続管理者を作成可能）。
+  概要: nginx が PHP-FPM へファイルの存在確認なしで渡す構成でのみ成立（事実・THN）。CVE 番号・修正版は未取得。詳細は Section 3 参考 B を参照。
+  推奨: Cacti の GitHub 勧告で修正版を確認して適用する / nginx 設定でファイルの存在確認（try_files 等）を行う（推測・一般的対策） / 想定外の管理者アカウントがないか確認する
+  検知: 管理者アカウントの追加履歴と、PHP への不審なパス付き要求を確認する（推測）。
+  - The Hacker News: Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups https://thehackernews.com/2026/12/critical-cacti-flaw-lets-attackers.html
+
+■ SOC-2026-12-29-005 adalflow・npm の CryRaster など、開発依存パッケージの供給網リスクを点検する（12-24 前後の導入分を優先）
+  観点: incident / 対象: PyPI adalflow 1.1.5〜1.1.13／npm の CryRaster 関連 3 パッケージ
+  採用契機: β
+  24h 変化: 12-28 に adalflow の悪性 9 リリース（12-24 公開）と CryRaster の npm パッケージが報じられた。
+  概要: adalflow は AI API キー・クラウド資格情報・SSH 鍵を狙う窃取型で、アンインストール後も残る（事実・THN）。CryRaster は 3 パッケージ分割で RAT を配布（事実・THN）。
+  推奨: 12-24 前後に adalflow を導入した環境は版を確認し、疑わしければ AI API キー・クラウド資格情報・SSH 鍵を失効・再発行する（推測・一般的対策） / CI でロックファイル・版固定を強制し、新規公開直後のパッケージの導入に待機期間を設ける（推測・一般的対策）
+  検知: 開発端末・CI からの外向き通信と、パッケージ導入直後の不審なプロセス・ファイルを確認する（推測）。
+  - The Hacker News: Hackers Backdoor 9 AdalFlow Releases on PyPI With Stealer That Can Survive Uninstallation https://thehackernews.com/2026/12/nine-backdoored-adalflow-releases-on.html
+  - The Hacker News: CryRaster Hides 64 MB Windows Installer for CryBound RAT in npm Package's SVG Logo https://thehackernews.com/2026/12/cryraster-hides-64-mb-windows-installer.html
+
+■ SOC-2026-12-29-006 Mistral AI Vibe 利用組織は、Vibe に渡したリポジトリのトークン・シークレットをローテーションする
+  観点: incident / 対象: Mistral AI Vibe（コーディング・オフィス作業アシスタント）
+  採用契機: β
+  24h 変化: Mistral が 11 月上旬のサンドボックス侵害を開示し、資格情報の再発行を要請した。
+  概要: 影響を受けたサンドボックスのソースコード・ファイル・セッション履歴・シークレットの露出は未確定（事実・THN）。詳細は Section 1 参考 B を参照。
+  推奨: Vibe に連携した GitHub トークン・API キー・シークレットを失効・再発行する / 11 月上旬以降の当該トークンによる不審なアクセスを確認する（推測・一般的対策）
+  検知: 連携トークンの利用元 IP・時刻の異常を確認する（推測）。
+  - BleepingComputer: Mistral AI discloses breach, asks users to rotate credentials https://www.bleepingcomputer.com/news/security/mistral-ai-discloses-breach-asks-users-to-rotate-credentials
+
+【低優先度】
+■ SOC-2026-12-29-007 Vim を patch 9.2.1608 以降へ更新し、出所不明のファイルを端末版 Vim で開かない
+  観点: cve / 対象: Vim（patch 9.2.1608 より前）
+  採用契機: α
+  24h 変化: 12-27 に Vim プロジェクトが警告し、12-28 に THN・Security NEXT が報道した。
+  概要: 細工したファイルを開くと開いた利用者の権限で OS コマンドが実行されうる（CVE-2026-160591・CVSS 8.5・事実・THN）。悪用の報告は取得した要約に無い。
+  推奨: Vim を patch 9.2.1608 以降へ更新する / 出所不明のファイルを端末版 Vim で開かない（推測・一般的対策）
+  検知: IOC は無い。信頼できないファイルを開いた直後の子プロセス起動を確認する（推測）。
+  - The Hacker News: Vim Flaw Can Run Commands When Users Open a Text File Despite Strict Modeline Checks https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html
+
+SOC推奨情報 — 高2件 / 中4件 / 低1件
