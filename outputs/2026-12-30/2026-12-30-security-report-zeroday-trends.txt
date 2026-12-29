@@ -1,0 +1,170 @@
+PYTHIA 日次セキュリティレポート 2026-12-30（Section 2: ゼロデイ・トレンド）
+調査期間: 2026-12-29T07:00:00+09:00 〜 2026-12-30T07:00:00+09:00
+
+【ゼロデイ特報】
+■ CVE-2026-160777 [9/8] HaloPSA（認証回避 CVE-2026-160777〈CVSS v4.0 9.3〉・匿名の知識ベース投票 API の認可不備 CVE-2026-160778〈同 9.2〉。悪用連鎖は『Halo2Shell』）
+  ベンダー: Halo / CVSS: v4.0 9.3 / 優先度: high / KEV: 未収載（取得した証跡の範囲） / 悪用: 確認あり / パッチ: あり
+  影響版: HaloPSA 2.250.115 より前（beta は 2.264.9 より前）（EUVD／NVD の記述）
+  24h 変化: [2026-12-29] Halo が、未修正の自己ホスト型 HaloPSA で限定的な悪用を観測したと確認。ホスト型は修正済み。[更新]（The Hacker News／SecurityWeek）
+  概要: The Hacker News によれば、Halo は『前日に公開されたゼロデイの悪用が、未修正の自己ホスト型の一部で観測された』と更新で述べ、ホスト型はすべて修正済みで悪用の形跡はないとしている（事実・THN 要約）。SecurityWeek も、ホスト型は修正済みで攻撃者が自己ホスト型を狙っていると報じる（事実・見出しと要約）。EUVD（CNA: VulnCheck）の記述では、CVE-2026-160777 は /api/Tickets の認証回避（CVSS v4.0 9.3）、CVE-2026-160778 は匿名の /api/kbarticle/vote の認可不備（同 9.2）で、いずれも 2.250.115 未満（beta は 2.264.9 未満）が対象。公開された連鎖『Halo2Shell』と 2 件の CVE の対応は取得した要約では確認できない（推測・確度中）。悪用は『限定的』とされ、攻撃者・被害数は情報源に無く帰属しない。CISA KEV には未収載（Evidence Ledger のカタログ 2026.12.29・1,874 件で確認）。12-29 に E1 予報 fc-20261229-1 を発行済みで、判定は検証ステージ（04）が行う。
+  暫定対策: 自己ホスト型は 2.250.115 以降（beta は 2.264.9 以降）へ更新し、更新までインターネットからの到達を遮断する（ベンダー案内） / /api/Tickets・/api/kbarticle/vote への匿名要求、管理者アカウントの追加、不審なプロセス起動を確認する（推測・一般的対策）
+  検知: /api/Tickets への Slack 取込フラグ付きの匿名要求と、/api/kbarticle/vote 経由の操作をアクセスログで確認する（推測）。IOC は取得した情報に無い。
+  - The Hacker News: Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html
+  - SecurityWeek: HaloPSA Zero-Day Halo2Shell Exploited One Day After Disclosure https://www.securityweek.com/halopsa-zero-day-halo2shell-exploited-one-day-after-disclosure
+
+■ CVE-2026-81735 [9/7] ByteDance UI-TARS-desktop の mcp-http-server（@agent-infra/mcp-server-commands・mcp-server-filesystem）— 重要機能の認証欠如によるコマンド実行（CVSS 10.0・AI エージェント基盤）
+  ベンダー: ByteDance / CVSS: v3 10.0 / 優先度: high / KEV: 未収載（取得した証跡の範囲） / 悪用: 確認あり / パッチ: なし
+  影響版: UI-TARS-desktop の mcp-http-server 系 npm パッケージ（版は取得した情報に無い・NVD は 1.2.4 を記載）
+  24h 変化: [2026-12-29] UI-TARS の CVE-2026-81735（CVSS 10.0）が実環境で悪用されていると報道。3 つの npm パッケージは未修正。[新規]（The Hacker News／BleepingComputer）
+  概要: The Hacker News と BleepingComputer によれば、ByteDance のオープンソース AI エージェント UI-TARS の CVE-2026-81735（CVSS 10.0・重要機能の認証欠如）が実環境で悪用されている。認証なしで、サーバを実行しているユーザーの権限で任意のコマンドを実行できる（事実・THN 要約。THN は Pluto Security の調査を引用するが、要約の冒頭のみ取得）。THN の見出しは、3 つの npm パッケージで未修正のままと伝える（事実・見出し）。NVD（CNA: VulnCheck・2026-08-27 公開）の記述では、mcp-http-server が既定で全インターフェースに待ち受け、認証ミドルウェアが任意で、commands サーバの run_command ツールにより未認証の到達者が任意コマンドを実行できる。待ち受けの既定を 127.0.0.1 へ変えたコミットがあるが、パッケージ版は 1.2.4 のまま変わらず、境界はリリースではなくコミットである（NVD の記述）。悪用の規模・攻撃主体は取得した要約に無く帰属しない。CISA KEV には未収載（カタログ 2026.12.29 で確認）。
+  暫定対策: UI-TARS の MCP サーバ（commands・filesystem）をインターネットや社内の広い範囲へ公開しない。待ち受けを 127.0.0.1 に限定し、認証を前段に置く（NVD の記述に基づく・推測） / 稼働中の MCP サーバで想定外のコマンド実行やファイルの読み書きがないか確認する（推測・一般的対策）
+  検知: MCP サーバの待ち受けポートへの外部からの接続と、サーバプロセスの子プロセス起動（run_command 由来）を確認する（推測）。IOC は取得した情報に無い。
+  - The Hacker News: Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html
+  - BleepingComputer: Hackers exploit critical RCE flaw in ByteDance AI agent https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent
+  - NVD: CVE-2026-81735 https://nvd.nist.gov/vuln/detail/CVE-2026-81735
+
+■ PaperCut-2026-12-NoMap [9/7] PaperCut NG / MF（印刷管理ソフト・最大 4 件の脆弱性を連鎖させたリモートコード実行・修正は 26.0.8 と 25.0.15）
+  ベンダー: PaperCut / CVSS: v4.0 9.2 / 優先度: high / KEV: 未収載（取得した証跡の範囲） / 悪用: 確認あり / パッチ: あり
+  影響版: PaperCut NG/MF の 26.0.8・25.0.15 より前（THN の記述『updates, versions 26.0.8 and 25.0.15』から）
+  24h 変化: [2026-12-29] PaperCut が NG・MF の緊急修正を公開し、少数の標的型攻撃を把握していると表明。[新規]（The Hacker News／SecurityWeek／BleepingComputer）
+  概要: The Hacker News・SecurityWeek・BleepingComputer によれば、PaperCut は NG・MF の緊急修正版（26.0.8・25.0.15）を公開し、攻撃者が最大 4 件の脆弱性を連鎖させてインターネットに公開されたサーバでコードを遠隔実行している、と述べた（事実）。修正した脆弱性は 7 件で、うち 2 件が critical。ベンダーは『少数の標的型攻撃』を把握しているとする（事実・THN 要約）。窓内の NVD では PaperCut 起点の CVE-2026-160619（MF のデバイス連携で信頼できないデータをデシリアライズ・CVSS v4.0 9.2）と CVE-2026-160620（正規化後のユーザー名でアクセス権を判定・同 9.2）が公開されている（スイープ記録）。ただし悪用された 4 件の CVE 番号と上記 2 件の対応は取得した要約に無く確認できない（推測・確度低）。攻撃主体・被害数は情報源に無く帰属しない。CISA KEV には未収載。印刷管理サーバは認証基盤・ファイル共有と連携することが多く、侵害時の波及が大きい（推測・確度中）。
+  暫定対策: PaperCut NG/MF を 26.0.8 または 25.0.15 以降へ更新する。更新までインターネットからの到達を遮断する（推測・一般的対策） / 管理画面・デバイス連携の API へのアクセス履歴と、サーバ上の不審なプロセス・新規アカウントを確認する（推測・一般的対策）
+  検知: PaperCut サーバへの外部からの管理系要求と、サーバプロセスからの子プロセス起動を確認する（推測）。IOC は取得した情報に無い。
+  - The Hacker News: PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html
+  - SecurityWeek: PaperCut Rolls Out Patches for Exploited Zero-Days https://www.securityweek.com/papercut-rolls-out-patches-for-exploited-zero-days
+  - BleepingComputer: PaperCut patches seven flaws exploited in zero-day attacks https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks
+
+■ SOGo-2026-NoCVE [8/6] SOGo（mailcow が既定で有効にする Web メール・カレンダー）— コンテナ内ファイルの未認証読み取り
+  ベンダー: SOGo／mailcow / CVSS: 取得した情報に無い / 優先度: high / KEV: 未収載（取得した証跡の範囲） / 悪用: 確認あり / パッチ: 不明
+  影響版: mailcow の既定構成の SOGo（版は取得した情報に無い）
+  24h 変化: [2026-12-29] mailcow が SOGo の欠陥を狙う攻撃の報告を受けたと警告。[新規]（The Hacker News）
+  概要: The Hacker News によれば、mailcow は、既定で有効になる SOGo の欠陥を狙う攻撃の報告を受けて警告を出した。認証なしで SOGo コンテナ内のファイルを読め、その情報からサーバ上の全メールボックスへアクセスされうる（事実・THN 要約）。修正版の情報・CVE 番号・CVSS は取得した要約に無い（記事本文は未取得）。攻撃主体・被害数は情報源に無く帰属しない。CISA KEV には未収載（CVE 未確認）。
+  暫定対策: mailcow の勧告で修正版を確認して適用する（版は未取得） / SOGo の管理画面・コンテナ内ファイルへ到達する要求の履歴を確認し、露出した可能性がある資格情報・鍵を再発行する（推測・一般的対策）
+  検知: SOGo への未認証のファイル参照要求と、想定外のメールボックスへのログインを確認する（推測）。IOC は取得した情報に無い。
+  - The Hacker News: mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html
+
+■ CVE-2026-161211 [8/5] Nu Html Checker（vnu・26.12.22 より前）— コード生成の不適切な制御（CVSS v3.1 9.8）
+  ベンダー: Validator / CVSS: v3 9.8 / 優先度: high / KEV: 収載済み（2026-12-29） / 悪用: 確認あり / パッチ: あり
+  FCEB 期限: 2027-01-01
+  影響版: 26.12.22 より前（EUVD の記述）
+  24h 変化: [2026-12-29] CISA が KEV カタログへ追加（期限 2027-01-01）。[新規]（CISA（KEV））
+  概要: CISA は 12-29 に CVE-2026-161211 を KEV へ追加した（事実・CISA アラートと KEV カタログ 2026.12.29）。EUVD（CNA: GitHub）の記述では、Nu Html Checker（HTML・CSS・SVG の適合性検査ツール）の 26.12.22 より前に、コード生成の不適切な制御（CWE-94 相当）があり、CVSS v3.1 は 9.8。EUVD は窓内の exploited として挙げる。ランサムウェア利用は KEV 上『Unknown』。攻撃主体・被害数・悪用の手口は情報源に無く帰属しない。
+  暫定対策: Nu Html Checker（vnu）を 26.12.22 以降へ更新する。外部に公開している検査サービスは更新までインターネットから切り離す（推測・一般的対策）
+  検知: vnu を実行するサーバのプロセスからの不審な子プロセス起動と外向き通信を確認する（推測）。
+  - CISA Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  - EUVD: EUVD-2026-169040 / CVE-2026-161211 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-169040
+
+■ CVE-2026-52728 [7/6] GLPI 用プラグイン GenericObject — コード生成の不適切な制御（EUVD の CVSS 8.9）
+  ベンダー: pluginsGLPI / CVSS: 取得した情報に無い / 優先度: high / KEV: 収載済み（2026-12-29） / 悪用: 確認あり / パッチ: 不明
+  FCEB 期限: 2027-01-01
+  影響版: GenericObject の影響版は取得した情報に無い（EUVD の記述に従う）
+  24h 変化: [2026-12-29] CISA が KEV カタログへ追加（期限 2027-01-01）。[新規]（CISA（KEV））
+  概要: CISA は 12-29 に CVE-2026-52728 を KEV へ追加した（事実・CISA アラートと KEV カタログ 2026.12.29）。EUVD（CNA: GitHub）の記述では、GenericObject は GLPI でカスタム資産種別を定義・管理するプラグインで、コード生成の不適切な制御（CWE-94 相当）がある（EUVD の CVSS 8.9）。同日、GLPI 本体の CVE-2020-15175 も KEV へ追加されており、同じ GLPI 環境を狙う悪用が複数確認された可能性がある（推測・確度低）。ランサムウェア利用は KEV 上『Unknown』。攻撃主体・被害数・悪用の手口は情報源に無く帰属しない。
+  暫定対策: GLPI の GenericObject プラグインを修正版へ更新する。使っていなければ無効化・削除する（推測・一般的対策） / GLPI 本体も CVE-2020-15175 の修正版（9.5.2 以降）であることを確認する
+  検知: GLPI サーバへの不審な Web 要求と、Web サーバプロセスからの子プロセス起動を確認する（推測）。
+  - CISA Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  - EUVD: EUVD-2026-166065 / CVE-2026-52728 https://euvd.enisa.europa.eu/vulnerability/EUVD-2026-166065
+
+■ CVE-2020-15175 [6/6] GLPI（9.5.2 より前）— pluginimage.send.php から外部がファイルを参照できる（EUVD の CVSS 7.4）
+  ベンダー: GLPI Project／Teclib / CVSS: v3 7.4 / 優先度: medium / KEV: 収載済み（2026-12-29） / 悪用: 確認あり / パッチ: あり
+  FCEB 期限: 2027-01-01
+  影響版: GLPI 9.5.2 より前（EUVD の記述）
+  24h 変化: [2026-12-29] CISA が KEV カタログへ追加（期限 2027-01-01）。[新規]（CISA（KEV））
+  概要: CISA は 12-29 に 2020 年公開の CVE-2020-15175 を KEV へ追加した（事実・CISA アラートと KEV カタログ 2026.12.29）。EUVD（CNA: GitHub）の記述では、GLPI 9.5.2 より前の pluginimage.send.php が、利用者の指定した画像を外部から参照できる状態にする（CVSS 7.4）。旧い脆弱性が収載された事例で、更新されていない GLPI の存在を示唆する（推測・確度低）。ランサムウェア利用は KEV 上『Unknown』。攻撃主体・被害数・悪用の手口は情報源に無く帰属しない。
+  暫定対策: GLPI を 9.5.2 以降（可能なら最新版）へ更新する。更新できないものはインターネットからの到達を遮断する
+  検知: GLPI の pluginimage.send.php への不審な要求を Web ログで確認する（推測）。
+  - CISA Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+  - EUVD: EUVD-2020-7244 / CVE-2020-15175 https://euvd.enisa.europa.eu/vulnerability/EUVD-2020-7244
+
+■ CVE-2026-149358 [7/6] CAREL boss Supervisors — 脆弱な資格情報の使用（CWE-1391）
+  ベンダー: CAREL / CVSS: 取得した情報に無い / 優先度: high / KEV: 収載済み（2026-12-29） / 悪用: 確認あり / パッチ: 不明
+  FCEB 期限: 2027-01-01
+  影響版: 取得した情報に無い
+  24h 変化: [2026-12-29] CISA が KEV カタログへ追加（期限 2027-01-01）。[新規]（CISA（KEV））
+  概要: CISA は 12-29 に CVE-2026-149358 を KEV へ追加した（事実・CISA アラートと KEV カタログ 2026.12.29）。分類は『脆弱な資格情報の使用』。CAREL boss は建物・冷凍設備の監視制御（BMS）用の監督ソフトウェアで、悪用の手口・影響版・修正の有無・CVSS は取得した要約に無い（記事本文は未取得）。ランサムウェア利用は KEV 上『Unknown』。攻撃主体・被害数・悪用の手口は情報源に無く帰属しない。
+  暫定対策: CAREL boss の既定・弱い資格情報を変更し、管理画面をインターネットへ公開しない（KEV の分類に基づく・推測）
+  検知: boss 管理画面への外部からのログイン試行と成功を確認する（推測）。
+  - CISA Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+
+
+【APT活動】
+（本編: 該当なし）
+
+【APT活動 — 注目動向】
+（該当なし）
+
+【注目CVE（リスト外）】
+（該当なし）
+
+【トレンド】
+■ TREND-2026-12-30-001 デジタル庁が、マイナポータルの政府申請系システムへの不正アクセスを公表し、一部のオンラインサービスを停止（BleepingComputer）
+  24h 変化: [2026-12-28] 報道。[新規]（BleepingComputer）
+  概要: BleepingComputer によれば、日本のデジタル庁は、政府の申請系システムへの不正アクセスを公表し、最大 30 万人の情報が露出した可能性があるとした。一部のオンラインサービスは停止された（事実・見出しと要約）。侵入経路・攻撃者・露出した情報の種類は取得した要約に無く、帰属しない。国内の公的サービスであり、JPCERT/CC・デジタル庁の続報を確認する（推測）。
+  - BleepingComputer: Japan suspends some online services after My Number Portal breach https://www.bleepingcomputer.com/news/security/japan-suspends-some-online-services-after-my-number-portal-breach
+
+■ TREND-2026-12-30-002 Citrix が、Endpoint Management クラウドへの侵入（12-24）で顧客データが盗まれたと公表し、全顧客に資格情報の再発行を要請（The Hacker News・SecurityWeek・BleepingComputer）
+  24h 変化: [2026-12-29] 報道。[新規]（The Hacker News）
+  概要: Citrix は、クラウドサービス Citrix Endpoint Management に攻撃者が侵入し、顧客データ（資格情報・API キーを含む）が複製されたと公表した。連絡を受けていない組織を含む全顧客に、同サービスで設定した資格情報のすべてを再発行するよう求めている（事実・THN・BleepingComputer 要約）。SecurityWeek は、既知の Apache Axis の欠陥が悪用されたと報じる（事実・見出しと要約。CVE 番号は取得した要約に無い）。攻撃者は不明で帰属しない。
+  - The Hacker News: Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html
+  - SecurityWeek: Citrix Cloud Service Hacked via Known Apache Vulnerability https://www.securityweek.com/citrix-cloud-service-hacked-via-known-apache-vulnerability
+  - BleepingComputer: Citrix discloses breach, urges customers to rotate credentials https://www.bleepingcomputer.com/news/security/citrix-discloses-breach-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach
+
+■ TREND-2026-12-30-003 Red Hat が、Ansible Galaxy への侵害を受けてサイトを停止（StepSecurity・Lava の報告・BleepingComputer・SecurityWeek）
+  24h 変化: [2026-12-29] 報道。[新規]（The Hacker News）
+  概要: StepSecurity によれば、攻撃者が Ansible Galaxy を侵害し、サーバ上で動作して資格情報を盗む Ansible コレクションをアップロードした。最後のアップロードは、GitHub でサインインした利用者の OAuth トークンを Galaxy のデータベースへ問い合わせる（事実・THN 要約）。Red Hat は調査のため Galaxy を停止した（BleepingComputer）。SecurityWeek は、コレクションのインポート中にコードを実行できるゼロデイの欠陥により、API トークン・GitHub トークン・管理者資格情報が公開ログに露出したと報じる（事実・見出しと要約）。攻撃者は不明で帰属しない。
+  - The Hacker News: Hackers Breached Ansible Galaxy and Planted Code Targeting Users' GitHub OAuth Tokens https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html
+  - BleepingComputer: Red Hat takes Ansible Galaxy offline following security breach https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach
+  - SecurityWeek: Red Hat Investigating Ansible Galaxy Hack https://www.securityweek.com/red-hat-investigating-ansible-galaxy-hack
+
+■ TREND-2026-12-30-004 米ワイオミング州が、一連のサイバー攻撃を受けて非常事態を宣言（BleepingComputer・The Record）
+  24h 変化: [2026-12-29] 報道。[新規]（BleepingComputer）
+  概要: BleepingComputer・The Record によれば、ワイオミング州は 12-28（現地月曜）に、複数のサイバー攻撃を受けて非常事態を宣言した。州の技術部門の責任者は、州のウェブサイトとインフラを狙う『同様の手口の一連の別々の攻撃』を受けたと述べた（事実）。攻撃者・手口・被害の範囲は取得した要約に無く、帰属しない。
+  - BleepingComputer: Wyoming declares state of emergency after flood of cyberattacks https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks
+  - The Record (Recorded Future): Wyoming latest state to declare state of emergency after series of cyber intrusions https://therecord.media/wyoming-state-government-cyberattacks
+
+■ TREND-2026-12-30-005 独の産業オートメーション大手 Phoenix Contact がサイバー攻撃を受け、IT システムを停止（SecurityWeek）
+  24h 変化: [2026-12-29] 報道。[新規]（SecurityWeek）
+  概要: SecurityWeek によれば、ドイツの Phoenix Contact は、攻撃者がデータを盗んだ後、IT システムをオフラインにした。同誌は『ランサムウェア攻撃の準備とみられる』と報じる（事実・見出しと要約。ランサムウェアと確定した情報ではない）。攻撃者・侵入経路は取得した要約に無く、帰属しない。
+  - SecurityWeek: Industrial Automation Giant Phoenix Contact Hit by Cyberattack https://www.securityweek.com/industrial-automation-giant-phoenix-contact-hit-by-cyberattack
+
+■ TREND-2026-12-30-006 国内で、NTT 西日本の証明書発行サービス・日本ケンタッキー・フライド・チキンが利用するクラウド型データ分析サービス・日本サッカー協会の複数サービスへの不正アクセスが相次いで公表（ScanNetSecurity）
+  24h 変化: [2026-12-28] 報道。[新規]（ScanNetSecurity）
+  概要: ScanNetSecurity は 12-29 付で、NTT 西日本『証明書発行サービス』への不正アクセス（一部の証明書が外部に漏えい）、日本ケンタッキー・フライド・チキンが利用するクラウド型データ分析サービスへの不正アクセス（アプリ会員情報が漏えいした可能性）、日本サッカー協会（JFA）運営の複数のサービスへの不正アクセスを報じた（事実・見出しのみ。本文未取得）。侵入経路・攻撃者・件数は取得した要約に無く、帰属しない。3 件の関連は確認できない（別個の事案として扱う）。
+  - ScanNetSecurity: NTT西日本「証明書発行サービス」に不正アクセス、一部の証明書が外部に漏えい https://scan.netsecurity.ne.jp/article/2026/12/29/57189.html
+  - ScanNetSecurity: 日本ケンタッキー・フライド・チキン利用のクラウド型データ分析サービスに不正アクセス、アプリ会員情報が漏えいした可能性 https://scan.netsecurity.ne.jp/article/2026/12/29/57190.html
+  - ScanNetSecurity: 日本サッカー協会（JFA）運営の複数のサービスに不正アクセス https://scan.netsecurity.ne.jp/article/2026/12/29/57191.html
+
+■ TREND-2026-12-30-007 韓国法務部のウェブサイトへのサイバー攻撃で、外国人 39 万 8 千件の個人情報が漏えい（Yonhap）
+  24h 変化: [2026-12-29] 報道。[新規]（Yonhap News (EN)）
+  概要: Yonhap によれば、韓国の法務部は 12-29 に、同省のウェブサイトへのサイバー攻撃で、約 398,000 件の外国人の個人情報が漏えいしたと発表した（事実・見出しと要約の冒頭）。攻撃者・手口・情報の種類は取得した要約に無く、帰属しない。
+  - Yonhap News (EN): 398,000 records of foreigners' personal info leaked in cyberattack on justice ministry websites https://en.yna.co.kr/view/AEN20261229009600315
+
+■ TREND-2026-12-30-008 非営利 VPN の Lantern が、12 月の侵害で Android・Linux の署名鍵が露出したが、直接配布の APK は同じ鍵で署名され続けている（The Hacker News）
+  24h 変化: [2026-12-29] 報道。[新規]（The Hacker News）
+  概要: The Hacker News によれば、Lantern は 12 月の侵害で露出した鍵で、自社の配布経路の Android アプリへの署名を続けている。日曜公開のテスト版にも当該署名が付いていることを THN が確認した。鍵を使って偽の更新を配布した公的な証拠はない（事実・THN 要約）。攻撃者は不明で帰属しない。
+  - The Hacker News: Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html
+
+■ TREND-2026-12-30-009 Anthropic が、Claude Desktop に入れた端末の指紋採取モジュールを削除し、Android・iOS の同種コードも無効化すると発表（The Hacker News・BleepingComputer）
+  24h 変化: [2026-12-29] 報道。[新規]（The Hacker News）
+  概要: Anthropic は 12-29 に、Claude Desktop に静かに入れていた『侵入的なモジュール』を削除し、モバイルアプリの同種コードも削除する予定と述べた。同社は 12-15〜27 の『不正防止の試験』だったとし、収集したデータを削除するという（事実・THN・BleepingComputer 要約。BleepingComputer は利用者の 10% 未満に影響と報じる）。TASS（国営通信）も報じているが、ここでは事実の裏付けに使わない。攻撃ではなくベンダーの実装・透明性の問題である。
+  - The Hacker News: Anthropic Removes Hidden Claude Desktop Fingerprinting Module, Disables Similar Android and iOS Code https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html
+  - BleepingComputer: Hidden Claude Code data collector used on less than 10% of users https://www.bleepingcomputer.com/news/security/hidden-claude-code-data-collector-impacts-10-percent-of-users
+
+
+【攻撃予報】
+・予報1: ByteDance UI-TARS の CVE-2026-81735（AI エージェントの MCP サーバにおける認証なしのコマンド実行・実環境で悪用が報じられた CVSS 10.0）の CISA KEV 初回追加（fc-20261230-1）
+Tier: T1 / 確度: 低 / 観測出口クラス: E1 / 検証窓: fast_72h / 検証期限: 2027-01-02
+Evidence: [The Hacker News／BleepingComputer 2026-12-29] ByteDance の AI エージェント UI-TARS の CVE-2026-81735（CVSS 10.0・重要機能の認証欠如）が実環境で悪用されていると、THN（見出し『Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages』）と BleepingComputer が報じた。認証なしで、サーバを実行しているユーザーの権限で任意のコマンドを実行できる。THN は Pluto Security の調査を引用する（要約の冒頭のみ取得）。NVD（CNA: VulnCheck・2026-08-27 公開）は、mcp-http-server が既定で全インターフェースに待ち受け、認証が任意で、run_command ツールで未認証のコマンド実行が可能と記述する。悪用の規模・主体・修正版の有無は取得した要約に無い（記事本文は取得できていない）。[CISA KEV スナップショット ev-20261230-170ad・カタログ 2026.12.29・1,874 件] に CVE-2026-81735 は収載されていない（発行時点で未収載）。
+過去パターン: 類似5件（outcome_channel=E1・exploitation_stage=active_exploitation・T1190・fast_72h）中 的中2・部分0・外れ3（経験的的中率40%）。確度の引き上げには使わない。（過去実績）
+確度アンカー: EPSS 未付与 / KEV 未収載（ev-20261230-170ad・カタログ 2026.12.29）/ SSVC 未評価 / Automatable=yes
+確率: 0.14（参照基準率 0.1176）
+推定部分: （推測）THN・BleepingComputer が悪用を報じ、CVSS 10.0 の未認証コマンド実行である点は、CISA の収載基準（実悪用の証拠）を満たし得る。一方、悪用の規模・主体が不明、ByteDance の認識・対応が取得した要約に無い、修正版が公開されていない（THN 見出し）ため KEV 収載に必要な是正策の提示が整わない可能性、第三者研究機関の観測のみで CISA が独立に確認していない可能性が収載の遅れ要因になり得る。KEV 追加の有無は CISA の判断であり、悪用の観測から追加が確定するわけではない。窓内の米国の営業日は 12-30・12-31 の 2 日で、2027-01-01 は連邦の休日、01-02 は土曜である。確率は kev-explicit-exploit-stats の within_3d（0.1176・CI 0.061–0.215）を起点に、悪用報道・CVSS 10.0・未修正を上乗せし、営業日の少なさ・ベンダーの認識が不明な点を下げ、類似過去事例の的中率 0.40（5 件中 2 件・降格方向のみで参考）は引き上げに使わず、Step A'-2 の上限 0.25 以下の 0.14 とした。確度は低に固定。
+先回り監視: CISA KEV の更新（CVE-2026-81735）、ByteDance・UI-TARS の勧告と修正の公開、NVD への反映、悪用の続報。
+的中判定: 対象CVE（CVE-2026-81735）がCISA KEVカタログへ dateAdded が2026-12-30〜2027-01-02（両端を含む）の範囲で初回追加されること
+関連CVE: CVE-2026-81735
+※ 予報サイドカー: forecaster/forecasts/daily/2026-12-30.json
+
+【除外APT】
+（該当なし）
+
+APT — 本編0件 / 注目動向0件 / 除外0件

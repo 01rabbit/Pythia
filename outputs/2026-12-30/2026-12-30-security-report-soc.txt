@@ -1,0 +1,119 @@
+PYTHIA 日次セキュリティレポート 2026-12-30（Section 4: SOC推奨情報）
+調査期間: 2026-12-29T07:00:00+09:00 〜 2026-12-30T07:00:00+09:00
+
+【高優先度】
+■ SOC-2026-12-30-001 HaloPSA（自己ホスト）は更新までインターネットから切り離し、修正版へ更新して侵害の有無を確認する
+  観点: cve / 対象: HaloPSA（2.250.115 未満・beta は 2.264.9 未満）
+  採用契機: α
+  24h 変化: 12-29 に Halo が自己ホスト型での悪用を確認した。
+  概要: Halo が自己ホスト型での限定的な悪用を確認した（事実・THN）。E1 予報 fc-20261229-1 の対象。詳細は Section 2 ゼロデイ特報を参照。
+  推奨: 自己ホスト型は 2.250.115 以降（beta は 2.264.9 以降）へ更新する。更新までインターネットからの到達を遮断する（ベンダー案内） / /api/Tickets と /api/kbarticle/vote への匿名要求・管理者アカウントの追加・不審なプロセス起動を確認する（推測・一般的対策）
+  検知: /api/Tickets への Slack 取込フラグ付きの匿名要求を確認する（推測）。
+  - The Hacker News: Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html
+
+■ SOC-2026-12-30-002 PaperCut NG/MF を 26.0.8 または 25.0.15 以降へ更新し、公開サーバの侵害の有無を確認する
+  観点: cve / 対象: PaperCut NG / MF
+  採用契機: α
+  24h 変化: 12-29 に緊急修正が公開された。
+  概要: ベンダーが、最大 4 件の脆弱性を連鎖させたリモートコード実行の標的型攻撃を把握している（事実・THN）。詳細は Section 2 ゼロデイ特報を参照。
+  推奨: 26.0.8（または 25.0.15）以降へ更新する。更新までインターネットからの到達を遮断する / サーバ上の不審なプロセス・新規アカウント・管理画面へのアクセス履歴を確認する（推測・一般的対策）
+  検知: PaperCut サーバからの子プロセス起動と外向き通信を確認する（推測）。
+  - The Hacker News: PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html
+
+■ SOC-2026-12-30-003 UI-TARS の MCP サーバを公開していないか確認する（CVE-2026-81735・悪用あり・修正版なし）
+  観点: cve / 対象: ByteDance UI-TARS-desktop の mcp-http-server 系 npm パッケージ
+  採用契機: α
+  24h 変化: 12-29 に悪用が報じられた。
+  概要: 認証なしでコマンドを実行できる欠陥（CVSS 10.0）が悪用されている（事実・THN・BleepingComputer）。3 つの npm パッケージは未修正と報じられている。詳細は Section 2 ゼロデイ特報を参照。
+  推奨: MCP サーバ（commands・filesystem）を停止するか、待ち受けを 127.0.0.1 に限定して認証を前段に置く（NVD の記述に基づく・推測） / 稼働中のサーバで想定外のコマンド実行がないか確認する
+  検知: MCP サーバの待ち受けポートへの外部接続と子プロセス起動を確認する（推測）。
+  - The Hacker News: Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html
+
+■ SOC-2026-12-30-004 Citrix Endpoint Management を使う組織は、同サービスで設定した資格情報・API キー・トークンをすべて再発行する
+  観点: incident / 対象: Citrix Endpoint Management（クラウド）
+  採用契機: α
+  24h 変化: 12-29 に Citrix が公表した。
+  概要: 12-24 の侵入で顧客データが複製された。Citrix は、連絡を受けていない組織を含む全顧客に再発行を求めている（事実・THN・BleepingComputer）。
+  推奨: 同サービスに登録した資格情報・API キー・アクセストークンを再発行する（ベンダー要請） / サービス連携先（MDM の接続先・ディレクトリ等）の不審なアクセスを確認する（推測・一般的対策）
+  検知: 連携先ディレクトリ・SaaS への想定外のサインインを確認する（推測）。
+  - The Hacker News: Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html
+
+■ SOC-2026-12-30-005 Ansible Galaxy を使う組織は、Galaxy・GitHub のトークンを再発行し、取得したコレクションを点検する
+  観点: incident / 対象: Ansible Galaxy（Red Hat）
+  採用契機: α
+  24h 変化: 12-29 に Red Hat がサイトを停止した。
+  概要: 攻撃者が Galaxy を侵害して資格情報窃取型のコレクションを置いたと StepSecurity が報告し、Red Hat はサイトを停止した（事実・THN・BleepingComputer・SecurityWeek）。
+  推奨: Galaxy の API トークンと GitHub のトークン（Galaxy にサインインした GitHub アカウント）を失効・再発行する（推測・一般的対策） / 12 月に取得したコレクションの出所を確認し、不審なものを CI から外す（推測・一般的対策）
+  検知: CI・運用端末での Galaxy からのコレクション取得履歴と、GitHub の OAuth トークンの不審な利用を確認する（推測）。
+  - BleepingComputer: Red Hat takes Ansible Galaxy offline following security breach https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach
+
+■ SOC-2026-12-30-006 CISA が KEV に追加した 4 件（GLPI・GenericObject・CAREL boss・Nu Html Checker）を資産台帳と照合する（期限 2027-01-01）
+  観点: cve / 対象: GLPI 9.5.2 未満・GLPI GenericObject・CAREL boss Supervisors・Nu Html Checker 26.12.22 未満
+  採用契機: α
+  24h 変化: 12-29 に KEV へ追加された。
+  概要: 12-29 に追加された 4 件の対応期限は 2027-01-01（事実・CISA）。対象製品の更新・遮断を確認する。詳細は Section 2 ゼロデイ特報を参照。
+  推奨: 資産台帳で 4 製品の利用有無を確認し、該当すれば更新または遮断する / GLPI 利用組織は本体とプラグインの双方を最新へ更新する
+  検知: GLPI・CAREL boss への外部からの不審な要求を確認する（推測）。
+  - CISA Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog
+
+■ SOC-2026-12-30-007 mailcow を使う組織は SOGo の攻撃警告を確認し、修正版の適用と資格情報の再発行を検討する
+  観点: cve / 対象: mailcow（既定の SOGo）
+  採用契機: α
+  24h 変化: 12-28 に mailcow が警告した。
+  概要: SOGo の欠陥を狙う攻撃の報告を受け mailcow が警告した（事実・THN）。CVE・修正版の詳細は取得した要約に無い。
+  推奨: mailcow の勧告で修正版を確認して適用する / メールボックスへの想定外のログインを確認し、露出した可能性のある資格情報を再発行する（推測・一般的対策）
+  検知: SOGo への未認証のファイル参照要求を確認する（推測）。
+  - The Hacker News: mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html
+
+
+【中優先度】
+■ SOC-2026-12-30-008 国内の不正アクセス公表（マイナポータル・NTT 西日本・KFC 日本・JFA）に関連するサービスの利用組織は、各社の案内を確認する
+  観点: incident / 対象: マイナポータル・NTT 西日本 証明書発行サービス・日本 KFC 利用のデータ分析サービス・JFA 運営サービス
+  採用契機: α
+  24h 変化: 12-28〜29 に公表された。
+  概要: 国内で公的サービス・証明書発行・会員情報に関する不正アクセスが相次いで公表された（事実・BleepingComputer・ScanNetSecurity 見出し）。
+  推奨: 該当サービスの利用者・委託元は、各社の公表内容で影響の有無を確認する / NTT 西日本の証明書発行サービスを利用する組織は、漏えいした証明書の失効・再発行の案内を確認する（推測）
+  検知: 該当証明書の想定外の利用を確認する（推測）。
+  - BleepingComputer: Japan suspends some online services after My Number Portal breach https://www.bleepingcomputer.com/news/security/japan-suspends-some-online-services-after-my-number-portal-breach
+  - ScanNetSecurity: NTT西日本「証明書発行サービス」に不正アクセス、一部の証明書が外部に漏えい https://scan.netsecurity.ne.jp/article/2026/12/29/57189.html
+
+■ SOC-2026-12-30-009 Linux カーネルの BunkerBuster（CVE-2026-157642）に備え、IPv6 の公開範囲を確認する
+  観点: cve / 対象: Linux カーネル（IPv6）
+  採用契機: α
+  24h 変化: 12-28 に実証された。
+  概要: IPv6 経由でファイアウォールで遮断した SSH へ到達できる欠陥が実証された（事実・THN）。悪用の報告はない。
+  推奨: 修正版のカーネルが出たら適用する / IPv6 を使わないホストは無効化し、境界の IPv6 通信も制限する（推測・一般的対策）
+  検知: IPv6 経由の SSH 接続の送信元を確認する（推測）。
+  - The Hacker News: New "BunkerBuster" Linux Kernel Flaw Lets Attackers Reach Services Blocked by IPv6 Firewall Rules https://thehackernews.com/2026/12/new-bunkerbuster-linux-kernel-flaw-lets.html
+
+■ SOC-2026-12-30-010 Livewire・QEMU の修正版を確認し、該当環境へ適用する
+  観点: cve / 対象: Laravel Livewire・QEMU（netcup の VPS 基盤）
+  採用契機: α
+  24h 変化: 12-29 に公開された。
+  概要: Livewire は未認証 RCE の修正版を公開し、QEMU はホストへの脱出欠陥の修正で電源の入れ直しが必要（事実・THN）。悪用の報告はない。
+  推奨: Livewire の GHSA-cj62-77f8-5j8p の修正版へ更新する / QEMU/KVM を運用する環境は修正版を適用し、VM を停止・起動し直す（推測・一般的対策）
+  検知: Livewire エンドポイントへの不審な要求を確認する（推測）。
+  - The Hacker News: Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code https://thehackernews.com/2026/12/laravel-livewire-patches-critical-flaw.html
+
+
+【低優先度】
+■ SOC-2026-12-30-011 Lantern VPN を使う場合は公式の Play ストア版などの署名経路を使い、直接配布の APK を避ける
+  観点: incident / 対象: Lantern VPN（Android・Linux）
+  採用契機: α
+  24h 変化: 12-29 に THN が確認した。
+  概要: 露出した署名鍵が直接配布の APK に使われ続けている（事実・THN）。悪用の証拠はない。
+  推奨: ストア経由の更新を使い、直接ダウンロードした APK の署名を確認する（推測・一般的対策）
+  検知: なし（利用者側の確認）。
+  - The Hacker News: Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html
+
+■ SOC-2026-12-30-012 iOS 27 の Microsoft Defender for Endpoint の Web 保護は、ブロック済みサイトを開ける場合がある — 回避策を確認する
+  観点: vendor / 対象: Microsoft Defender for Endpoint（iOS 27 の端末）
+  採用契機: α
+  24h 変化: 12-29 に Microsoft が説明した。
+  概要: Microsoft によれば、iOS 27 に更新した iPhone で、IT 部門がブロックした悪性サイトを開ける場合がある（事実・BleepingComputer 要約）。修正・回避策は取得した要約に無い。
+  推奨: Microsoft の案内で回避策・修正の提供状況を確認する / それまで iOS 端末の Web 保護を他の層（DNS フィルタ等）で補完する（推測・一般的対策）
+  検知: なし。
+  - BleepingComputer: Microsoft Defender fails to block malicious sites on iPhones https://www.bleepingcomputer.com/news/security/microsoft-defender-fails-to-block-malicious-sites-on-iphones
+
+
+SOC推奨情報 — 高7件 / 中3件 / 低2件

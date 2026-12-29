@@ -848,9 +848,19 @@
 | Adminer-2026-NoCVE | Adminer 6.3.4 未満の未認証 RCE（PostgreSQL 接続処理・メンテナ評価 9.8・公式 Docker イメージは同梱のまま影響） | 2026-12-26 | none | 2026-12-26 | NO | 参考B（THN）・CVE 番号未取得・悪用なし |
 | CVE-2026-103052 | RSA Authentication Manager 8.9 P4 未満（CT-KIP Web サービスの未認証 RCE の連鎖・CVSS 9.8） | 2026-12-27 | none | 2026-12-27 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・8.9 P4 で修正 |
 | CVE-2026-160417 | xmlseclibs 3.2.1 未満・4.0.0 以上 5.0.3 未満（HMAC-SHA1 の空鍵を受理する署名検証の不備・CVSS v4.0 9.3） | 2026-12-28 | none | 2026-12-28 | NO | 参考B（NVD／EUVD）・悪用・PoC・KEV の報告なし・3.2.1 / 5.0.3 で修正 |
-| CVE-2026-160777 | HaloPSA 2.250.115 未満（beta は 2.264.9 未満・/api/Tickets の認証回避 CVSS v4.0 9.3・同時公表の CVE-2026-160778〈匿名 KB 投票 API の認可不備・同 9.2〉） | 2026-12-29 | active_exploitation | 2026-12-29 | YES | ゼロデイ特報（THN・BleepingComputer）・PoC 公開・自己ホスト型で悪用報道・ホスト型停止・KEV 未収載・E1 予報 fc-20261229-1 |
+| CVE-2026-160777 | HaloPSA 2.250.115 未満（beta は 2.264.9 未満・/api/Tickets の認証回避 CVSS v4.0 9.3・同時公表の CVE-2026-160778〈匿名 KB 投票 API の認可不備・同 9.2〉） | 2026-12-29 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN・BleepingComputer）・PoC 公開・自己ホスト型で悪用報道・ホスト型停止・KEV 未収載・E1 予報 fc-20261229-1／12-30 Halo が自己ホスト型での限定的な悪用を確認（THN・SecurityWeek） |
 | CVE-2026-139968 | Six Apart Movable Type（未認証 Perl コード実行のおそれ・CVSS v4.0 9.3） | 2026-12-29 | kev_listed | 2026-12-29 | YES | ゼロデイ特報・CISA KEV 2026-12-28 追加（期限 12-31）・12-23 既報（CVE-2026-144980 の項の同日修正 4 件の 1 件） |
 | CVE-2026-155261 | Rocket Terminal Emulator Web Edition（未認証 WebSocket 経由の任意 TCP 接続・CVSS v4.0 6.9） | 2026-12-29 | kev_listed | 2026-12-29 | YES | ゼロデイ特報・CISA KEV 2026-12-28 追加（期限 12-31） |
 | ActiveMQ-2026-NoCVE | Apache ActiveMQ Classic 5.19.13／6.4.1 未満（WebSocket コネクタ有効時の未認証 RCE） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
 | Cacti-2026-NoCVE | Cacti 1.2.0〜1.2.31（nginx + PHP-FPM の特定構成での未認証の永続管理者作成） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
 | CVE-2026-160591 | Vim patch 9.2.1608 未満（strict modeline をすり抜けるコマンド実行・CVSS 8.5） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN・Security NEXT）・悪用の報告なし |
+| CVE-2026-81735 | ByteDance UI-TARS-desktop mcp-http-server 系 npm（認証欠如による未認証コマンド実行 CVSS 10.0・3 パッケージ未修正と THN） | 2026-12-30 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN・BleepingComputer）・KEV 未収載・E1 予報 fc-20261230-1 |
+| PaperCut-2026-12-NoMap | PaperCut NG/MF 26.0.8・25.0.15 未満（最大 4 件の連鎖による RCE・悪用された CVE 番号は未取得・窓内の CVE-2026-160619/160620 との対応は未確認） | 2026-12-30 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN・SecurityWeek・BleepingComputer）・ベンダーが少数の標的型攻撃を把握 |
+| SOGo-2026-NoCVE | SOGo（mailcow 既定・未認証のファイル読み取り） | 2026-12-30 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN）・CVE 番号・修正版は未取得 |
+| CVE-2020-15175 | GLPI 9.5.2 未満（pluginimage.send.php の外部からのファイル参照・EUVD CVSS 7.4） | 2026-12-30 | kev_listed | 2026-12-30 | YES | 12-29 KEV 追加（期限 2027-01-01） |
+| CVE-2026-52728 | GLPI GenericObject プラグイン（コード生成の不適切な制御・EUVD CVSS 8.9） | 2026-12-30 | kev_listed | 2026-12-30 | YES | 12-29 KEV 追加（期限 2027-01-01） |
+| CVE-2026-149358 | CAREL boss Supervisors（脆弱な資格情報の使用） | 2026-12-30 | kev_listed | 2026-12-30 | YES | 12-29 KEV 追加（期限 2027-01-01）・影響版・手口は未取得 |
+| CVE-2026-161211 | Nu Html Checker（vnu）26.12.22 未満（コード生成の不適切な制御・CVSS v3.1 9.8） | 2026-12-30 | kev_listed | 2026-12-30 | YES | 12-29 KEV 追加（期限 2027-01-01） |
+| CVE-2026-157642 | Linux カーネル（BunkerBuster・IPv6 ファイアウォール回避で遮断済み SSH へ到達） | 2026-12-30 | none | 2026-12-30 | NO | 参考B（THN）・悪用の報告なし |
+| GHSA-cj62-77f8-5j8p | Laravel Livewire（未認証の PHP コード実行・CVE 番号なし） | 2026-12-30 | none | 2026-12-30 | NO | 参考B（THN）・悪用の報告なし |
+| QEMU-2026-NoCVE | QEMU（VM 内管理者からホストへの脱出・netcup が電源の入れ直しを要請） | 2026-12-30 | none | 2026-12-30 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
