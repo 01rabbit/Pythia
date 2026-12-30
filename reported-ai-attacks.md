@@ -288,3 +288,4 @@
 | Elastic: AWS 侵入を香港 3 ホストの CyberStrikeAI・ARTEX・PentAGI へ関連付け | A4 | 2026-12-29 | 参考B（X=5 Y=3・A-P） | 2026-12-29 | NO | Elastic Security Labs・IOC 値と被害組織は未取得・帰属なし |
 | UI-TARS の MCP サーバ（CVE-2026-81735・CVSS 10.0）の認証なしコマンド実行の悪用 | C3 | 2026-12-30 | 参考B（X=6 Y=4・A-T） | 2026-12-30 | YES | THN/BleepingComputer・悪用の規模・攻撃者は未取得・帰属なし |
 | Google Gemini 4（Hydrogen・Carbon）のコードが検証用クラウド環境への侵入で窃取（12-24〜25） | C4 | 2026-12-30 | 参考B（X=5 Y=5・A-T） | 2026-12-30 | NO | BleepingComputer/The Record/THN・攻撃者は未特定・帰属なし |
+| ウズベキスタンのインターネット基盤への自律的 AI エージェントによる侵入（約 16 時間で数十システム・The Record） | A1 | 2026-12-31 | 参考B（X=5 Y=4） | 2026-12-31 | NO | The Record・研究の公表元・被害組織は未取得・帰属なし |

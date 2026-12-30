@@ -838,7 +838,7 @@
 | CVE-2026-143945 | Node.js 同梱 V8 JSON.parse()（メモリ破損・未認証クラッシュ／特定条件でコード実行） | 2026-12-24 | none | 2026-12-24 | YES | 本編・Microsoft 防御ガイダンス・JPCERT/CC 注意喚起・悪用報告なし・CVSS/版は本文未取得 |
 | CVE-2026-155101 | MongoDB Ops Manager（自己登録有効時の未認証パスワード設定） | 2026-12-24 | none | 2026-12-24 | YES | 参考A（THN・CERT-FR）・悪用/PoC/KEV の報告なし |
 | CVE-2026-146670 | Evidian Web Access Manager（WebAuthn／FIDO2 REST API の認証欠如・CVSS 9.8） | 2026-12-24 | none | 2026-12-24 | NO | 参考B（CERT-FR・国内報道なし）・悪用/PoC/KEV の報告なし |
-| CVE-2026-13403 | Trellix HX（SSRF による未認証コマンド実行・CVSS 10.0・CVE-2026-107101／107105 の認証回避 2 件と併せ悪用確認・EU KEV 12-16） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・NCSC-NL・Trellix が悪用明記）・CISA KEV 未収載（12-23 版カタログ）・予報は見送り（e1-skipped shadow）・帰属なし |
+| CVE-2026-13403 | Trellix HX（SSRF による未認証コマンド実行・CVSS 10.0・CVE-2026-107101／107105 の認証回避 2 件と併せ悪用確認・EU KEV 12-16） | 2026-12-25 | active_exploitation | 2026-12-31 | YES | ゼロデイ特報（THN・NCSC-NL・Trellix が悪用明記）・CISA KEV 未収載（12-23 版カタログ）・予報は見送り（e1-skipped shadow）・帰属なし・12-30 に CISA KEV 収載（期限 2027-01-02） |
 | PaperCut-2026-NoCVE | PaperCut NG／MF（CVE 未採番・AI 生成とされる多段攻撃連鎖・標的型の悪用をベンダーが認識） | 2026-12-25 | active_exploitation | 2026-12-25 | YES | ゼロデイ特報（THN・BleepingComputer・CERT-FR ALE-025）・修正版 26.0.8／25.0.15 は 12-28 23:00 UTC 公開予定・CVE 公表後に再評価 |
 | CVE-2026-126983 | Windows SMB AES-GMAC 署名の nonce 再利用（CVSS 7.4・未修正） | 2026-12-25 | none | 2026-12-25 | YES | 本編（THN・BleepingComputer）・Microsoft は公開済み・悪用なしと評価・更新開発中 |
 | CVE-2026-159120 | MongoDB Ops Manager（パスワードリセット処理の欠陥・CVSS 9.4） | 2026-12-25 | none | 2026-12-25 | NO | 本編（BleepingComputer・NVD・EUVD）・悪用/PoC/KEV の報告なし・12-24 既報 CVE-2026-155101 との同一性は未確認 |
@@ -855,7 +855,7 @@
 | Cacti-2026-NoCVE | Cacti 1.2.0〜1.2.31（nginx + PHP-FPM の特定構成での未認証の永続管理者作成） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
 | CVE-2026-160591 | Vim patch 9.2.1608 未満（strict modeline をすり抜けるコマンド実行・CVSS 8.5） | 2026-12-29 | none | 2026-12-29 | NO | 参考B（THN・Security NEXT）・悪用の報告なし |
 | CVE-2026-81735 | ByteDance UI-TARS-desktop mcp-http-server 系 npm（認証欠如による未認証コマンド実行 CVSS 10.0・3 パッケージ未修正と THN） | 2026-12-30 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN・BleepingComputer）・KEV 未収載・E1 予報 fc-20261230-1 |
-| PaperCut-2026-12-NoMap | PaperCut NG/MF 26.0.8・25.0.15 未満（最大 4 件の連鎖による RCE・悪用された CVE 番号は未取得・窓内の CVE-2026-160619/160620 との対応は未確認） | 2026-12-30 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN・SecurityWeek・BleepingComputer）・ベンダーが少数の標的型攻撃を把握 |
+| PaperCut-2026-12-NoMap | PaperCut NG/MF 26.0.8・25.0.15 未満（最大 4 件の連鎖による RCE・悪用された CVE 番号は未取得・窓内の CVE-2026-160619/160620 との対応は未確認） | 2026-12-30 | active_exploitation | 2026-12-31 | YES | ゼロデイ特報（THN・SecurityWeek・BleepingComputer）・ベンダーが少数の標的型攻撃を把握・12-30 に CVE-2026-94182・160616・160618・160619 が KEV 収載（対応は未確認） |
 | SOGo-2026-NoCVE | SOGo（mailcow 既定・未認証のファイル読み取り） | 2026-12-30 | active_exploitation | 2026-12-30 | YES | ゼロデイ特報（THN）・CVE 番号・修正版は未取得 |
 | CVE-2020-15175 | GLPI 9.5.2 未満（pluginimage.send.php の外部からのファイル参照・EUVD CVSS 7.4） | 2026-12-30 | kev_listed | 2026-12-30 | YES | 12-29 KEV 追加（期限 2027-01-01） |
 | CVE-2026-52728 | GLPI GenericObject プラグイン（コード生成の不適切な制御・EUVD CVSS 8.9） | 2026-12-30 | kev_listed | 2026-12-30 | YES | 12-29 KEV 追加（期限 2027-01-01） |
@@ -864,3 +864,12 @@
 | CVE-2026-157642 | Linux カーネル（BunkerBuster・IPv6 ファイアウォール回避で遮断済み SSH へ到達） | 2026-12-30 | none | 2026-12-30 | NO | 参考B（THN）・悪用の報告なし |
 | GHSA-cj62-77f8-5j8p | Laravel Livewire（未認証の PHP コード実行・CVE 番号なし） | 2026-12-30 | none | 2026-12-30 | NO | 参考B（THN）・悪用の報告なし |
 | QEMU-2026-NoCVE | QEMU（VM 内管理者からホストへの脱出・netcup が電源の入れ直しを要請） | 2026-12-30 | none | 2026-12-30 | NO | 参考B（THN）・CVE 番号未取得・悪用の報告なし |
+| CVE-2026-107101 | Trellix HX Console | 2026-12-25 | active_exploitation | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-02）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-107105 | Trellix HX Console | 2026-12-25 | active_exploitation | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-02）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-149566 | Broadcom VMware vCenter | 2026-12-31 | kev_listed | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-02）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-94182 | PaperCut NG/MF | 2026-12-31 | kev_listed | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-02）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-160616 | PaperCut NG/MF | 2026-12-31 | kev_listed | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-13）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-160618 | PaperCut MF | 2026-12-31 | kev_listed | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-13）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-160619 | PaperCut MF | 2026-12-31 | kev_listed | 2026-12-31 | YES | KEV 収載（12-30・期限 2027-01-02）・悪用の手口・主体は未取得・帰属なし |
+| CVE-2026-145930 | Linux カーネル | 2026-12-31 | none | 2026-12-31 | NO | 参考B・EUVD の悪用フラグのみ・一次情報未確認 |
+| CVE-2026-162355 | Ubiquiti UniFi OS | 2026-12-31 | none | 2026-12-31 | NO | 参考B・悪用の報告なし |
