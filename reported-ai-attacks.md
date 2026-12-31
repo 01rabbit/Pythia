@@ -287,5 +287,6 @@
 | Mistral AI Vibe サンドボックスの侵害（11 月上旬・顧客ソースコード等の露出が未確定） | C1 | 2026-12-29 | 参考B（X=5 Y=5・A-T） | 2026-12-29 | NO | THN/SecurityWeek/BleepingComputer・侵入経路・攻撃者は未取得・帰属なし |
 | Elastic: AWS 侵入を香港 3 ホストの CyberStrikeAI・ARTEX・PentAGI へ関連付け | A4 | 2026-12-29 | 参考B（X=5 Y=3・A-P） | 2026-12-29 | NO | Elastic Security Labs・IOC 値と被害組織は未取得・帰属なし |
 | UI-TARS の MCP サーバ（CVE-2026-81735・CVSS 10.0）の認証なしコマンド実行の悪用 | C3 | 2026-12-30 | 参考B（X=6 Y=4・A-T） | 2026-12-30 | YES | THN/BleepingComputer・悪用の規模・攻撃者は未取得・帰属なし |
-| Google Gemini 4（Hydrogen・Carbon）のコードが検証用クラウド環境への侵入で窃取（12-24〜25） | C4 | 2026-12-30 | 参考B（X=5 Y=5・A-T） | 2026-12-30 | NO | BleepingComputer/The Record/THN・攻撃者は未特定・帰属なし |
+| Google Gemini 4（Hydrogen・Carbon）のコードが検証用クラウド環境への侵入で窃取（12-24〜25） | C4 | 2026-12-30 | 参考B（X=5 Y=5・A-T） | 2027-01-01 | NO | BleepingComputer/The Record/THN・攻撃者は未特定・帰属なし／2027-01-01 Anthropic も同種の侵入を試みられ阻止と報道（Reuters 経由 THN・BleepingComputer）・重大な影響の証拠なし |
 | ウズベキスタンのインターネット基盤への自律的 AI エージェントによる侵入（約 16 時間で数十システム・The Record） | A1 | 2026-12-31 | 参考B（X=5 Y=4） | 2026-12-31 | NO | The Record・研究の公表元・被害組織は未取得・帰属なし |
+| AI エージェント基盤 Numa による HaloPSA 匿名チケット作成 API の悪用（12-03・Halo2Shell 公開の 24 日前・THN） | A1 | 2027-01-01 | 参考B（X=5 Y=5・A-T） | 2027-01-01 | NO | The Hacker News・ロシア語話者の運用者が使うと THN が評価・被害組織・CVE との対応は未取得・帰属なし |
