@@ -290,3 +290,4 @@
 | Google Gemini 4（Hydrogen・Carbon）のコードが検証用クラウド環境への侵入で窃取（12-24〜25） | C4 | 2026-12-30 | 参考B（X=5 Y=5・A-T） | 2027-01-01 | NO | BleepingComputer/The Record/THN・攻撃者は未特定・帰属なし／2027-01-01 Anthropic も同種の侵入を試みられ阻止と報道（Reuters 経由 THN・BleepingComputer）・重大な影響の証拠なし |
 | ウズベキスタンのインターネット基盤への自律的 AI エージェントによる侵入（約 16 時間で数十システム・The Record） | A1 | 2026-12-31 | 参考B（X=5 Y=4） | 2026-12-31 | NO | The Record・研究の公表元・被害組織は未取得・帰属なし |
 | AI エージェント基盤 Numa による HaloPSA 匿名チケット作成 API の悪用（12-03・Halo2Shell 公開の 24 日前・THN） | A1 | 2027-01-01 | 参考B（X=5 Y=5・A-T） | 2027-01-01 | NO | The Hacker News・ロシア語話者の運用者が使うと THN が評価・被害組織・CVE との対応は未取得・帰属なし |
+| ProjectDiscovery の AI エージェントが Nuclei テンプレートへ認証情報窃取コードを混入（THN 見出し） | B3 | 2027-01-02 | 参考B（X=4 Y=4・burst1） | 2027-01-02 | YES | THN 単一ソース・混入経路と影響範囲は未取得・帰属なし |
